@@ -261,6 +261,21 @@ h1 span{color:#c2457e!important;-webkit-text-fill-color:#c2457e}
 nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
 .card,.stat{border-color:#e3e2ea;box-shadow:0 4px 16px rgba(107,1,68,.07)}
 @media(max-width:600px){ nav.tabs button.on{color:#a0136f;border-top-color:#a0136f} }
+
+/* writing practice */
+.wchars{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wchars button{font:22px/1 "Kaiti SC","STKaiti","KaiTi","PingFang SC",serif;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.wchars button.on{background:var(--tech);color:#fff;border-color:var(--tech)}
+.wmodes{margin-bottom:10px}
+.wstage{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto;border:2px solid #c9a3bd;border-radius:14px;background:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wgrid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wgrid path{fill:none;stroke:#e6c9da;stroke-width:.5;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.wghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Kaiti SC","STKaiti","KaiTi","PingFang SC","Noto Sans SC",serif;color:rgba(107,1,68,.13);pointer-events:none;line-height:1}
+.wstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.whw{position:absolute;inset:0;display:none}
+.wstage.hw .whw{display:block} .wstage.hw canvas,.wstage.hw .wghost{display:none}
+.wctl{justify-content:center;margin-top:10px}
+.wctl .btn{min-width:44px}
 </style>
 </head>
 <body>
@@ -340,6 +355,31 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
         <thead><tr><th>Lesson</th><th>New lesson</th><th>Exercises</th><th>Links</th><th></th></tr></thead>
         <tbody id="lessonTable"></tbody>
       </table></div>
+    </div>
+    <div class="card" id="writeCard">
+      <h2>Writing practice <span class="small muted">Apple Pencil friendly</span></h2>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="wInput" placeholder="Type characters to practise, e.g. 谢谢你朋友" style="flex:1;min-width:180px" lang="zh">
+        <button class="btn" id="wSet">Set</button>
+      </div>
+      <div class="wchars" id="wChars"></div>
+      <div class="viewtoggle wmodes" id="wModes">
+        <button data-m="trace" class="on">Trace</button><button data-m="quiz">Stroke quiz</button><button data-m="free">Free write</button>
+      </div>
+      <div class="wstage" id="wStage">
+        <svg class="wgrid" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg>
+        <div class="wghost" id="wGhost"></div>
+        <canvas id="wCanvas"></canvas>
+        <div class="whw" id="wHW"></div>
+      </div>
+      <div class="row wctl">
+        <button class="btn ghost" id="wPrev">‹</button>
+        <button class="btn ghost" id="wUndo">Undo</button>
+        <button class="btn ghost" id="wClear">Clear</button>
+        <button class="btn ghost" id="wAnim">Show strokes</button>
+        <button class="btn ghost" id="wNext">›</button>
+      </div>
+      <p class="small muted" id="wHint" style="margin:8px 0 0">Trace over the grey character. With Apple Pencil, your palm is ignored.</p>
     </div>
     <div class="card">
       <h2>Extra tools</h2>
@@ -438,7 +478,7 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
     </div>
     <div class="card">
       <h2>Install on your phone</h2>
-      <div class="small"><b>iPhone (Safari):</b> tap Share → "Add to Home Screen".<br>
+      <div class="small" id="installInfo"><b>iPhone / iPad:</b> open the app link in <b>Safari</b> → tap Share (square with ↑) → scroll down → <b>Add to Home Screen</b> → Add. Apple does not allow a one-tap install button.<br>
       <b>Android (Chrome):</b> tap ⋮ → "Install app" / "Add to Home screen".</div>
       <div class="row" style="margin-top:8px"><button class="btn hide" id="installBtn">Install app</button></div>
     </div>
@@ -1214,10 +1254,119 @@ document.addEventListener('keydown', e=>{
   if (i>=0 && i<tabs.length){ showTab(tabs[i]); e.preventDefault(); }
 });
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
+
+/* ---------- writing practice ---------- */
+(function(){
+  const KEY='julia_study_v1_write';
+  let W; try{ W=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ W={}; }
+  W.chars = W.chars || '你好谢谢朋友学习中文';
+  W.i = W.i||0; W.mode = W.mode||'trace';
+  const saveW=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(W)); }catch(e){} };
+  const $=id=>document.getElementById(id);
+  const stage=$('wStage'), cv=$('wCanvas'), ctx=cv.getContext('2d'), ghost=$('wGhost'), hwBox=$('wHW');
+  let strokes=[], cur=null, penSeen=false, writer=null, hwLoading=null;
+  const chars=()=>[...W.chars].filter(c=>/\p{Script=Han}/u.test(c));
+  const ch=()=>{ const a=chars(); if(!a.length) return ''; W.i=((W.i%a.length)+a.length)%a.length; return a[W.i]; };
+
+  function size(){
+    const r=stage.getBoundingClientRect(), d=window.devicePixelRatio||1;
+    if(!r.width) return;
+    cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
+    ctx.setTransform(d,0,0,d,0,0);
+    ghost.style.fontSize=(r.width*0.78)+'px';
+    redraw();
+  }
+  function seg(p0,p1,p2){ // smooth segment ending at midpoint of p1-p2
+    ctx.beginPath();
+    const m0={x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2}, m1={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
+    ctx.moveTo(m0.x,m0.y); ctx.quadraticCurveTo(p1.x,p1.y,m1.x,m1.y);
+    ctx.lineWidth=p1.w; ctx.stroke();
+  }
+  function drawStroke(s){
+    ctx.strokeStyle='#4a0133'; ctx.lineCap='round'; ctx.lineJoin='round';
+    const p=s.pts; if(!p.length) return;
+    if(p.length<3){ ctx.beginPath(); ctx.arc(p[0].x,p[0].y,p[0].w/2,0,7); ctx.fillStyle='#4a0133'; ctx.fill(); if(p.length===2){ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineWidth=p[1].w;ctx.stroke();} return; }
+    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo((p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2); ctx.lineWidth=p[0].w; ctx.stroke();
+    for(let k=1;k<p.length-1;k++) seg(p[k-1],p[k],p[k+1]);
+  }
+  function redraw(){ const r=stage.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); strokes.forEach(drawStroke); }
+  function pt(e){
+    const r=stage.getBoundingClientRect(), base=r.width/42;
+    const pr = e.pointerType==='pen' ? (e.pressure||0.5) : 0.55;
+    return {x:e.clientX-r.left, y:e.clientY-r.top, w:Math.max(2, base*(0.45+pr*1.1))};
+  }
+  cv.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='pen') penSeen=true;
+    if(penSeen && e.pointerType==='touch') return; // palm rejection
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    cur={id:e.pointerId,pts:[pt(e)]}; strokes.push(cur); redraw();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!cur||e.pointerId!==cur.id) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    (evs.length?evs:[e]).forEach(ev=>cur.pts.push(pt(ev)));
+    const p=cur.pts, n=p.length;
+    ctx.strokeStyle='#4a0133'; ctx.lineCap='round'; ctx.lineJoin='round';
+    if(n>=3) seg(p[n-3],p[n-2],p[n-1]); else redraw();
+  });
+  const end=e=>{ if(cur&&e.pointerId===cur.id){ cur=null; redraw(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+  ['touchstart','touchmove'].forEach(t=>stage.addEventListener(t,e=>{ if(!stage.classList.contains('hw')) e.preventDefault(); },{passive:false}));
+
+  function loadHW(){
+    if(window.HanziWriter) return Promise.resolve();
+    if(hwLoading) return hwLoading;
+    hwLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js'; sc.onload=res; sc.onerror=()=>{hwLoading=null;rej();}; document.head.appendChild(sc); });
+    return hwLoading;
+  }
+  async function makeWriter(opts){
+    await loadHW();
+    hwBox.innerHTML=''; const w=stage.getBoundingClientRect().width;
+    writer=HanziWriter.create(hwBox, ch(), Object.assign({width:w,height:w,padding:w*0.06,strokeColor:'#4a0133',outlineColor:'#eedbe8',radicalColor:'#a0136f',highlightColor:'#c2457e',drawingColor:'#4a0133',drawingWidth:Math.max(10,w/22),strokeAnimationSpeed:1,delayBetweenStrokes:250,showHintAfterMisses:2},opts));
+    return writer;
+  }
+  async function startQuiz(){
+    stage.classList.add('hw');
+    try{
+      await makeWriter({showCharacter:false,showOutline:true});
+      writer.quiz({onComplete:d=>{ const r=stage.getBoundingClientRect(); if(typeof burst==='function') burst(r.left+r.width/2,r.top+r.height/2,24); toast(d.totalMistakes?`Done · ${d.totalMistakes} mistake${d.totalMistakes>1?'s':''}`:'Perfect!'); }});
+    }catch(e){ hwBox.innerHTML='<div class="small muted" style="padding:20px">Stroke data needs internet. Try Trace or Free write offline.</div>'; }
+  }
+  async function animate(){
+    const back = W.mode!=='quiz';
+    stage.classList.add('hw');
+    try{
+      await makeWriter({showCharacter:false,showOutline:true});
+      writer.animateCharacter({onComplete:()=>{ if(back) setTimeout(()=>{ stage.classList.remove('hw'); },700); else startQuiz(); }});
+    }catch(e){ stage.classList.remove('hw'); toast('Stroke order needs internet'); }
+  }
+  function render(){
+    const a=chars(), c=ch();
+    $('wChars').innerHTML=a.map((x,k)=>`<button data-k="${k}" class="${k===W.i?'on':''}">${esc(x)}</button>`).join('');
+    $('wChars').querySelectorAll('button').forEach(b=>b.onclick=()=>{ W.i=+b.dataset.k; saveW(); render(); });
+    $('wModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===W.mode));
+    ghost.textContent = W.mode==='trace' ? c : '';
+    $('wHint').textContent = {trace:'Trace over the grey character. With Apple Pencil, your palm is ignored.',quiz:'Write each stroke in order. A hint shows after 2 misses.',free:'Write from memory, then tap Show strokes to check.'}[W.mode];
+    strokes=[]; size();
+    if(W.mode==='quiz' && c) startQuiz(); else stage.classList.remove('hw');
+  }
+  $('wSet').onclick=()=>{ const v=$('wInput').value.trim(); if(!v) return; if(!/\p{Script=Han}/u.test(v)){ toast('Type Chinese characters'); return; } W.chars=v; W.i=0; saveW(); $('wInput').value=''; render(); };
+  $('wInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('wSet').click(); });
+  $('wModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ W.mode=b.dataset.m; saveW(); render(); });
+  $('wUndo').onclick=()=>{ if(W.mode==='quiz'){ startQuiz(); return; } strokes.pop(); redraw(); };
+  $('wClear').onclick=()=>{ if(W.mode==='quiz'){ startQuiz(); return; } strokes=[]; redraw(); };
+  $('wAnim').onclick=animate;
+  $('wPrev').onclick=()=>{ W.i--; saveW(); render(); };
+  $('wNext').onclick=()=>{ W.i++; saveW(); render(); };
+  window.addEventListener('resize',()=>{ if(!document.getElementById('tab-zh').classList.contains('hide')) size(); });
+  window.renderWriting=render;
+  $('wInput').placeholder='Type characters, e.g. '+W.chars.slice(0,6);
+})();
 function showTab(t){
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
   document.querySelectorAll('section[id^=tab-]').forEach(s=>s.classList.toggle('hide', s.id!=='tab-'+t));
   if (t==='settings') renderSettings();
+  if (t==='zh' && window.renderWriting) requestAnimationFrame(window.renderWriting);
   window.scrollTo({top:0});
 }
 
@@ -1283,6 +1432,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 let deferredPrompt=null;
+(function(){
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const info=document.getElementById('installInfo');
+  if(standalone){ info.innerHTML='<b>Installed.</b> You are using JuliUp from your home screen.'; return; }
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  if(ios){
+    const inSafari = /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|GSA/.test(navigator.userAgent);
+    info.innerHTML = inSafari
+      ? '<b>To install:</b><br>1. Tap the Share button (square with ↑) – bottom bar on iPhone, top right on iPad.<br>2. Scroll down, tap <b>Add to Home Screen</b>.<br>3. Tap <b>Add</b>. Open JuliUp from the home screen icon.'
+      : '<b>Open this link in Safari first</b> (Chrome/other apps on iPhone and iPad cannot install it). Then tap Share → <b>Add to Home Screen</b> → Add.';
+  }
+})();
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').classList.remove('hide'); });
 document.getElementById('installBtn').onclick=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt=null; document.getElementById('installBtn').classList.add('hide'); };
 document.getElementById('syncConnect').onclick=async()=>{
