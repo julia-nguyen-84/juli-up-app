@@ -262,20 +262,40 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
 .card,.stat{border-color:#e3e2ea;box-shadow:0 4px 16px rgba(107,1,68,.07)}
 @media(max-width:600px){ nav.tabs button.on{color:#a0136f;border-top-color:#a0136f} }
 
-/* writing practice */
-.wchars{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.wchars button{font:22px/1 "Kaiti SC","STKaiti","KaiTi","PingFang SC",serif;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.wchars button.on{background:var(--tech);color:#fff;border-color:var(--tech)}
-.wmodes{margin-bottom:10px}
-.wstage{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto;border:2px solid #c9a3bd;border-radius:14px;background:#fff;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wgrid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wgrid path{fill:none;stroke:#e6c9da;stroke-width:.5;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
-.wghost{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Kaiti SC","STKaiti","KaiTi","PingFang SC","Noto Sans SC",serif;color:rgba(107,1,68,.13);pointer-events:none;line-height:1}
-.wstage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.whw{position:absolute;inset:0;display:none}
-.wstage.hw .whw{display:block} .wstage.hw canvas,.wstage.hw .wghost{display:none}
+/* lesson practice */
+.ptitle{font-size:15px;margin:0 0 10px}.ptitle b{font-size:18px}
+.pmodes{margin-bottom:12px;flex-wrap:wrap}
+.gpt{border-top:1px solid var(--line);padding:10px 0}.gpt:first-child{border-top:none}
+.gpt h4{margin:0 0 4px;font-size:15px;color:var(--tech)}.gpt p{margin:0 0 6px}
+.gex{background:var(--tech-soft);border-radius:8px;padding:8px 10px;font-size:14px}.gex .zh{font-size:17px}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.vlist div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.vlist b{font-size:17px;display:block}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
+.qtype{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tech);background:var(--tech-soft);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.qprompt{font-size:16px;margin-bottom:12px}.qprompt .big{font-size:34px;font-weight:600;display:block;margin:4px 0}
+.qopts{display:grid;gap:8px}
+.qopts button{text-align:left;font:inherit;font-size:16px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.qopts button.zh{font-size:20px}
+.qopts button.ok{background:#e6f4e4;border-color:#3f7d3a;color:#245a20;font-weight:600}
+.qopts button.bad{background:#fde8ec;border-color:#c2457e;color:#8a1440}
+.qfb{margin-top:10px;font-size:14px;min-height:20px}
+.otray{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;padding:8px;border:1px dashed #c9a3bd;border-radius:10px;margin-bottom:8px}
+.otok{font:20px/1 inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.otok.used{opacity:.25;pointer-events:none}
+.qres{text-align:center;padding:10px 0}.qres .sc{font-size:44px;font-weight:800;color:var(--tech)}
+.qrev{text-align:left;font-size:14px;margin-top:10px}.qrev div{border-top:1px solid var(--line);padding:6px 0}
+.wcard{text-align:center;margin-bottom:10px}
+.wcard .py{font-size:18px;color:var(--tech)}.wcard .vi{font-size:15px}
+.wslots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.wslots span{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--ink);background:#fff}
+.wslots span.cur{border:2px solid var(--tech)}.wslots span.done{background:var(--tech-soft)}
+.wstage2{position:relative;width:min(100%,260px);aspect-ratio:1;margin:0 auto;border:2px solid #c9a3bd;border-radius:12px;background:#fff;overflow:hidden;touch-action:none}
+.wstage2 svg.wgrid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wstage2 svg.wgrid path{fill:none;stroke:#e6c9da;stroke-width:.5;stroke-dasharray:2 2;vector-effect:non-scaling-stroke}
+.wstage2 .hw{position:absolute;inset:0}
+.wphase{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}
+.wprog{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
 .wctl{justify-content:center;margin-top:10px}
-.wctl .btn{min-width:44px}
 </style>
 </head>
 <body>
@@ -356,30 +376,14 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
         <tbody id="lessonTable"></tbody>
       </table></div>
     </div>
-    <div class="card" id="writeCard">
-      <h2>Writing practice <span class="small muted">Apple Pencil friendly</span></h2>
-      <div class="row" style="margin-bottom:8px">
-        <input type="text" id="wInput" placeholder="Type characters to practise, e.g. 谢谢你朋友" style="flex:1;min-width:180px" lang="zh">
-        <button class="btn" id="wSet">Set</button>
+    <div class="card" id="pracCard">
+      <h2>Lesson practice <span class="small muted" id="pBook"></span></h2>
+      <div class="row" style="margin-bottom:10px"><select id="pLesson" style="flex:1;min-width:200px"></select></div>
+      <div class="ptitle" id="pTitle"></div>
+      <div class="viewtoggle pmodes" id="pModes">
+        <button data-m="grammar">Grammar</button><button data-m="quiz">Quiz</button><button data-m="words">Write words</button><button data-m="sent">Write sentences</button>
       </div>
-      <div class="wchars" id="wChars"></div>
-      <div class="viewtoggle wmodes" id="wModes">
-        <button data-m="trace" class="on">Trace</button><button data-m="quiz">Stroke quiz</button><button data-m="free">Free write</button>
-      </div>
-      <div class="wstage" id="wStage">
-        <svg class="wgrid" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100" /></svg>
-        <div class="wghost" id="wGhost"></div>
-        <canvas id="wCanvas"></canvas>
-        <div class="whw" id="wHW"></div>
-      </div>
-      <div class="row wctl">
-        <button class="btn ghost" id="wPrev">‹</button>
-        <button class="btn ghost" id="wUndo">Undo</button>
-        <button class="btn ghost" id="wClear">Clear</button>
-        <button class="btn ghost" id="wAnim">Show strokes</button>
-        <button class="btn ghost" id="wNext">›</button>
-      </div>
-      <p class="small muted" id="wHint" style="margin:8px 0 0">Trace over the grey character. With Apple Pencil, your palm is ignored.</p>
+      <div id="pBody"></div>
     </div>
     <div class="card">
       <h2>Extra tools</h2>
@@ -782,9 +786,9 @@ function exLinks(lv,n){
   const L = S.zh.links[lv+'-'+n] || {};
   if (L.ex) return [{label:'Exercises', url:L.ex}];
   return [
-    {label:'Quizlet', url:'https://quizlet.com/search?query='+encodeURIComponent(`HSK Standard Course ${lv} lesson ${n}`)+'&type=sets'},
-    {label:'Quiz', url:GG(`site:wayground.com HSK ${lv} lesson ${n} quiz`)},
-    {label:'Grammar', url:grammarLink(lv,n)}
+    {label:'Quizlet', url:'https://quizlet.com/search?query='+encodeURIComponent(`giáo trình chuẩn HSK ${lv} bài ${n}`)+'&type=sets'},
+    {label:'Quiz', url:GG(`bài tập bài ${n} giáo trình chuẩn HSK ${lv} có đáp án`)},
+    {label:'Grammar', url:GG(`ngữ pháp bài ${n} giáo trình chuẩn HSK ${lv}`)}
   ];
 }
 const exButtons = (lv,n,cls) => exLinks(lv,n).map(l=>`<a class="btn ${cls} sm" target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join('');
@@ -1255,118 +1259,321 @@ document.addEventListener('keydown', e=>{
 });
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 
-/* ---------- writing practice ---------- */
+// HSK Standard Course 2 – lesson practice data (vocab and grammar points follow the textbook's table of contents;
+// grammar notes and example sentences are written for JuliUp, not copied from the book).
+// sentences: tokens separated by spaces; each entry [zh, pinyin, vietnamese]
+const HSK2 = {
+1:{t:'九月去北京旅游最好。',vi:'Nếu đi Bắc Kinh du lịch thì tốt nhất là tháng chín.',sgk:15,sbt:7,
+ w:[['旅游','lǚyóu','du lịch'],['觉得','juéde','cảm thấy, thấy rằng'],['最','zuì','nhất'],['为什么','wèi shénme','tại sao'],['也','yě','cũng'],['运动','yùndòng','vận động, thể thao'],['踢足球','tī zúqiú','đá bóng'],['一起','yìqǐ','cùng nhau'],['要','yào','muốn'],['新','xīn','mới'],['它','tā','nó (đồ vật, con vật)'],['眼睛','yǎnjing','mắt']],
+ g:[['要 + động từ','Trợ động từ 要 = muốn làm gì. Phủ định thường dùng 不想, ít khi dùng 不要.','我要学汉语。 / 我不想去。','Tôi muốn học tiếng Trung. / Tôi không muốn đi.'],
+    ['最 + tính từ/động từ','Phó từ mức độ 最 = nhất, đứng trước tính từ hoặc động từ tâm lý (喜欢, 想…).','我最喜欢踢足球。','Tôi thích đá bóng nhất.'],
+    ['几 và 多 (số ước lượng)','几 + lượng từ = vài (dưới 10); 十几 = mười mấy. Số + lượng từ + 多 = hơn (số dưới 10): 三个多星期. Số chẵn chục + 多 + lượng từ: 二十多个人.','我想买几本书。车上有二十多个人。','Tôi muốn mua vài quyển sách. Trên xe có hơn 20 người.']],
+ s:[['我 最 喜欢 踢足球 。','Wǒ zuì xǐhuan tī zúqiú.','Tôi thích đá bóng nhất.'],['你 为什么 不 去 旅游 ？','Nǐ wèi shénme bú qù lǚyóu?','Tại sao bạn không đi du lịch?'],['我 觉得 九月 去 北京 最 好 。','Wǒ juéde jiǔyuè qù Běijīng zuì hǎo.','Tôi thấy tháng chín đi Bắc Kinh là tốt nhất.'],['我们 一起 去 运动 吧 。','Wǒmen yìqǐ qù yùndòng ba.','Chúng ta cùng đi tập thể thao nhé.'],['我 要 买 几 个 新 杯子 。','Wǒ yào mǎi jǐ ge xīn bēizi.','Tôi muốn mua vài cái cốc mới.'],['它 的 眼睛 也 很 漂亮 。','Tā de yǎnjing yě hěn piàoliang.','Mắt của nó cũng rất đẹp.']]},
+2:{t:'我每天六点起床。',vi:'Hằng ngày tôi thức dậy lúc 6 giờ.',sgk:23,sbt:17,
+ w:[['生病','shēngbìng','bị ốm'],['每','měi','mỗi'],['早上','zǎoshang','buổi sáng'],['跑步','pǎobù','chạy bộ'],['起床','qǐchuáng','thức dậy'],['药','yào','thuốc'],['身体','shēntǐ','cơ thể, sức khỏe'],['出院','chūyuàn','xuất viện'],['高','gāo','cao'],['米','mǐ','mét'],['知道','zhīdao','biết'],['休息','xiūxi','nghỉ ngơi'],['忙','máng','bận'],['时间','shíjiān','thời gian']],
+ g:[['Câu hỏi với 是不是','Dùng khi người nói đã đoán gần chắc và muốn xác nhận. 是不是 đặt trước vị ngữ, đầu câu hoặc cuối câu.','你是不是生病了？ / 你明天去北京，是不是？','Có phải bạn bị ốm không? / Mai bạn đi Bắc Kinh, phải không?'],
+    ['每 + lượng từ','每 = mỗi, đứng trước lượng từ (每天, 每个人, 每年), thường đi với 都 phía sau.','我每天都跑步。','Ngày nào tôi cũng chạy bộ.'],
+    ['多 + tính từ (hỏi mức độ)','多 đứng trước tính từ như 大, 高, 长, 远 để hỏi bao nhiêu. Trả lời bằng con số cụ thể.','你多高？——一米七。','Bạn cao bao nhiêu? – 1m70.']],
+ s:[['我 每天 早上 六点 起床 。','Wǒ měitiān zǎoshang liù diǎn qǐchuáng.','Mỗi sáng tôi dậy lúc 6 giờ.'],['你 是不是 生病 了 ？','Nǐ shì bu shì shēngbìng le?','Có phải bạn bị ốm rồi không?'],['你 多 高 ？','Nǐ duō gāo?','Bạn cao bao nhiêu?'],['我 每天 都 去 跑步 。','Wǒ měitiān dōu qù pǎobù.','Ngày nào tôi cũng đi chạy bộ.'],['他 很 忙 ，没有 时间 休息 。','Tā hěn máng, méiyǒu shíjiān xiūxi.','Anh ấy rất bận, không có thời gian nghỉ ngơi.'],['医生 说 我 明天 可以 出院 。','Yīshēng shuō wǒ míngtiān kěyǐ chūyuàn.','Bác sĩ nói mai tôi có thể xuất viện.']]},
+3:{t:'左边那个红色的是我的。',vi:'Cái màu đỏ ở bên trái là của tôi.',sgk:31,sbt:27,
+ w:[['手表','shǒubiǎo','đồng hồ đeo tay'],['千','qiān','nghìn'],['报纸','bàozhǐ','tờ báo'],['送','sòng','tặng, đưa'],['一下','yíxià','một chút, thử'],['牛奶','niúnǎi','sữa bò'],['房间','fángjiān','phòng'],['丈夫','zhàngfu','chồng'],['旁边','pángbiān','bên cạnh'],['真','zhēn','thật là'],['粉色','fěnsè','màu hồng'],['颜色','yánsè','màu sắc'],['左边','zuǒbian','bên trái'],['红色','hóngsè','màu đỏ']],
+ g:[['Cụm từ có 的','Đại từ / tính từ / động từ + 的 thay cho danh từ đã nhắc tới, không cần nói lại danh từ.','这本书是我的。红色的是我的。','Quyển sách này là của tôi. Cái màu đỏ là của tôi.'],
+    ['Động từ + 一下','Diễn tả làm một chút, làm thử, giọng nhẹ nhàng (giống lặp động từ 看看).','你看一下。我们休息一下吧。','Bạn xem chút đi. Mình nghỉ một lát nhé.'],
+    ['真 + tính từ','Câu cảm thán: thật là…','你真好！这个颜色真漂亮！','Bạn tốt thật! Màu này đẹp thật!']],
+ s:[['左边 那个 红色 的 是 我 的 。','Zuǒbian nàge hóngsè de shì wǒ de.','Cái màu đỏ bên trái là của tôi.'],['这 块 手表 是 我 丈夫 送 的 。','Zhè kuài shǒubiǎo shì wǒ zhàngfu sòng de.','Chiếc đồng hồ này là chồng tôi tặng.'],['你 看 一下 这个 房间 。','Nǐ kàn yíxià zhège fángjiān.','Bạn xem qua căn phòng này đi.'],['这个 颜色 真 漂亮 ！','Zhège yánsè zhēn piàoliang!','Màu này đẹp thật!'],['我 每天 早上 喝 牛奶 。','Wǒ měitiān zǎoshang hē niúnǎi.','Sáng nào tôi cũng uống sữa.'],['报纸 在 电脑 旁边 。','Bàozhǐ zài diànnǎo pángbiān.','Tờ báo ở bên cạnh máy tính.']]},
+4:{t:'这个工作是他帮我介绍的。',vi:'Anh ấy đã giới thiệu giúp tôi công việc này.',sgk:39,sbt:37,
+ w:[['生日','shēngrì','sinh nhật'],['快乐','kuàilè','vui vẻ'],['给','gěi','cho, đưa cho'],['接','jiē','đón'],['晚上','wǎnshang','buổi tối'],['问','wèn','hỏi'],['非常','fēicháng','rất, vô cùng'],['开始','kāishǐ','bắt đầu'],['已经','yǐjīng','đã'],['长','cháng','dài'],['两','liǎng','hai'],['帮','bāng','giúp'],['介绍','jièshào','giới thiệu']],
+ g:[['是……的 (nhấn mạnh)','Nhấn mạnh ai làm, làm lúc nào, ở đâu, bằng cách nào với việc đã xảy ra. 是 có thể lược, 的 thì không.','这个工作是他帮我介绍的。我是坐飞机来的。','Việc này là anh ấy giới thiệu giúp tôi. Tôi đến bằng máy bay.'],
+    ['……的时候','Khi…, lúc… Đặt sau một cụm động từ hoặc câu để chỉ thời gian.','我在家的时候，他来了。','Lúc tôi ở nhà thì anh ấy đến.'],
+    ['已经……了','Đã… rồi: việc đã xảy ra hoặc đã đạt tới.','我已经吃饭了。','Tôi ăn cơm rồi.']],
+ s:[['这个 工作 是 他 帮 我 介绍 的 。','Zhège gōngzuò shì tā bāng wǒ jièshào de.','Công việc này là anh ấy giới thiệu giúp tôi.'],['祝 你 生日 快乐 ！','Zhù nǐ shēngrì kuàilè!','Chúc bạn sinh nhật vui vẻ!'],['晚上 我 去 机场 接 你 。','Wǎnshang wǒ qù jīchǎng jiē nǐ.','Tối nay tôi ra sân bay đón bạn.'],['我 已经 学 了 两 年 汉语 了 。','Wǒ yǐjīng xué le liǎng nián Hànyǔ le.','Tôi đã học tiếng Trung hai năm rồi.'],['你 是 什么 时候 开始 工作 的 ？','Nǐ shì shénme shíhou kāishǐ gōngzuò de?','Bạn bắt đầu đi làm từ khi nào?'],['我 在 中国 的 时候 非常 快乐 。','Wǒ zài Zhōngguó de shíhou fēicháng kuàilè.','Hồi ở Trung Quốc tôi rất vui.']]},
+5:{t:'就买这件吧。',vi:'Mua chiếc áo này đi.',sgk:47,sbt:47,
+ w:[['外面','wàimian','bên ngoài'],['准备','zhǔnbèi','chuẩn bị'],['就','jiù','thì, chính là'],['鱼','yú','cá'],['吧','ba','nhé, đi (trợ từ)'],['件','jiàn','chiếc, việc (lượng từ)'],['还','hái','còn, cũng (tạm)'],['可以','kěyǐ','có thể, được'],['不错','búcuò','khá tốt, không tệ'],['考试','kǎoshì','thi, kỳ thi'],['咖啡','kāfēi','cà phê'],['对','duì','đúng'],['以后','yǐhòu','sau này, sau khi']],
+ g:[['就 (nhấn mạnh)','就 khẳng định, chốt lại: chính là, thì cứ.','就买这件吧。我家就在前面。','Mua chiếc này đi. Nhà tôi ở ngay phía trước.'],
+    ['还 (1): tạm, cũng được','还 + tính từ tích cực = ở mức chấp nhận được.','这件衣服还可以。','Chiếc áo này cũng tạm được.'],
+    ['有点儿 + tính từ','Hơi…, thường mang ý không hài lòng.','今天有点儿冷。这件有点儿贵。','Hôm nay hơi lạnh. Cái này hơi đắt.']],
+ s:[['这 件 衣服 不错 ，就 买 这 件 吧 。','Zhè jiàn yīfu búcuò, jiù mǎi zhè jiàn ba.','Chiếc áo này khá đẹp, mua chiếc này đi.'],['外面 有点儿 冷 。','Wàimian yǒudiǎnr lěng.','Bên ngoài hơi lạnh.'],['这 家 的 鱼 还 可以 。','Zhè jiā de yú hái kěyǐ.','Món cá quán này cũng tạm được.'],['我 在 准备 考试 。','Wǒ zài zhǔnbèi kǎoshì.','Tôi đang chuẩn bị thi.'],['以后 我们 一起 喝 咖啡 吧 。','Yǐhòu wǒmen yìqǐ hē kāfēi ba.','Sau này mình cùng uống cà phê nhé.'],['你 说 得 对 。','Nǐ shuō de duì.','Bạn nói đúng.']]},
+6:{t:'你怎么不吃了？',vi:'Sao bạn không ăn nữa?',sgk:55,sbt:57,
+ w:[['门','mén','cửa'],['外','wài','ngoài'],['自行车','zìxíngchē','xe đạp'],['羊肉','yángròu','thịt cừu, thịt dê'],['好吃','hǎochī','ngon'],['面条','miàntiáo','mì sợi'],['打篮球','dǎ lánqiú','chơi bóng rổ'],['因为','yīnwèi','bởi vì'],['所以','suǒyǐ','cho nên'],['游泳','yóuyǒng','bơi'],['经常','jīngcháng','thường xuyên'],['公斤','gōngjīn','ki-lô-gam'],['姐姐','jiějie','chị gái']],
+ g:[['怎么 hỏi nguyên nhân','怎么 + động từ/phủ định: sao lại…, hỏi lý do với ý ngạc nhiên.','你怎么不吃了？他怎么还没来？','Sao bạn không ăn nữa? Sao anh ấy vẫn chưa đến?'],
+    ['Lặp lượng từ','Lượng từ lặp lại (个个, 件件, 天天) = từng cái, tất cả, thường đi với 都.','他天天都去游泳。这些衣服件件都很漂亮。','Ngày nào anh ấy cũng đi bơi. Mấy cái áo này cái nào cũng đẹp.'],
+    ['因为……，所以……','Vì… nên…: vế đầu nguyên nhân, vế sau kết quả.','因为下雨，所以我没去。','Vì trời mưa nên tôi không đi.']],
+ s:[['你 怎么 不 吃 了 ？','Nǐ zěnme bù chī le?','Sao bạn không ăn nữa?'],['因为 下雨 ，所以 我 没 去 打篮球 。','Yīnwèi xià yǔ, suǒyǐ wǒ méi qù dǎ lánqiú.','Vì trời mưa nên tôi không đi chơi bóng rổ.'],['我 姐姐 经常 去 游泳 。','Wǒ jiějie jīngcháng qù yóuyǒng.','Chị tôi thường đi bơi.'],['这儿 的 羊肉 面条 很 好吃 。','Zhèr de yángròu miàntiáo hěn hǎochī.','Mì thịt cừu ở đây rất ngon.'],['他 天天 都 去 运动 。','Tā tiāntiān dōu qù yùndòng.','Ngày nào anh ấy cũng đi tập thể thao.'],['门 外 有 一 个 人 。','Mén wài yǒu yí ge rén.','Ngoài cửa có một người.']]},
+7:{t:'你家离公司远吗？',vi:'Nhà bạn có xa công ty không?',sgk:63,sbt:67,
+ w:[['教室','jiàoshì','phòng học'],['机场','jīchǎng','sân bay'],['路','lù','đường'],['离','lí','cách'],['公司','gōngsī','công ty'],['远','yuǎn','xa'],['公共汽车','gōnggòng qìchē','xe buýt'],['小时','xiǎoshí','tiếng (giờ đồng hồ)'],['慢','màn','chậm'],['快','kuài','nhanh'],['过','guò','qua, trải qua'],['走','zǒu','đi, đi bộ'],['到','dào','đến']],
+ g:[['还 (2): vẫn còn','还 + động từ = việc vẫn đang tiếp diễn.','他还在睡觉。','Anh ấy vẫn đang ngủ.'],
+    ['就 (sớm, nhanh)','就 cho biết việc xảy ra sớm hoặc nhanh hơn dự kiến, thường có 了 ở cuối.','我六点就起床了。坐飞机一个小时就到了。','Tôi 6 giờ đã dậy rồi. Đi máy bay một tiếng là tới.'],
+    ['A 离 B + 远/近','Nói khoảng cách giữa hai nơi.','我家离公司很远。','Nhà tôi cách công ty rất xa.'],
+    ['呢 cuối câu','Nhấn mạnh việc đang diễn ra (hay đi với 还/在), hoặc hỏi lại 你呢？','他还在教室呢。我很好，你呢？','Anh ấy vẫn còn ở lớp. Tôi khỏe, còn bạn?']],
+ s:[['你 家 离 公司 远 吗 ？','Nǐ jiā lí gōngsī yuǎn ma?','Nhà bạn có xa công ty không?'],['坐 公共汽车 一 个 小时 就 到 了 。','Zuò gōnggòng qìchē yí ge xiǎoshí jiù dào le.','Đi xe buýt một tiếng là tới.'],['他 还 在 教室 呢 。','Tā hái zài jiàoshì ne.','Anh ấy vẫn còn ở trong lớp.'],['机场 离 这儿 很 远 。','Jīchǎng lí zhèr hěn yuǎn.','Sân bay cách đây rất xa.'],['我们 走 路 去 吧 。','Wǒmen zǒu lù qù ba.','Chúng ta đi bộ đi.'],['我 六点 就 起床 了 。','Wǒ liù diǎn jiù qǐchuáng le.','Tôi 6 giờ đã dậy rồi.']]},
+8:{t:'让我想想再告诉你。',vi:'Để mình suy nghĩ rồi sẽ nói cho bạn biết.',sgk:71,sbt:76,
+ w:[['再','zài','lại, rồi mới'],['让','ràng','để, bảo, cho'],['告诉','gàosu','nói cho biết'],['等','děng','đợi'],['找','zhǎo','tìm'],['事情','shìqing','việc, sự việc'],['服务员','fúwùyuán','nhân viên phục vụ'],['白','bái','trắng'],['黑','hēi','đen'],['贵','guì','đắt']],
+ g:[['……，好吗？','Thêm 好吗 cuối câu để hỏi ý kiến, đề nghị lịch sự.','我们明天去，好吗？','Mai mình đi nhé, được không?'],
+    ['再','再 + động từ = lặp lại trong tương lai, hoặc "rồi mới" (làm việc này xong mới làm việc kia).','明天再来吧。让我想想再告诉你。','Mai lại đến nhé. Để mình nghĩ rồi mới nói bạn.'],
+    ['Câu kiêm ngữ (让/请)','A + 让/请 + B + động từ: A bảo/mời B làm gì. B vừa là tân ngữ vừa là chủ ngữ của động từ sau.','妈妈让我去买东西。','Mẹ bảo tôi đi mua đồ.'],
+    ['Lặp động từ','AA hoặc ABAB (想想, 看看, 休息休息) = làm thử, làm một chút.','你尝尝。我们休息休息吧。','Bạn nếm thử đi. Mình nghỉ chút đi.']],
+ s:[['让 我 想想 再 告诉 你 。','Ràng wǒ xiǎngxiang zài gàosu nǐ.','Để mình nghĩ đã rồi nói bạn biết.'],['服务员 ，再 来 一 杯 茶 。','Fúwùyuán, zài lái yì bēi chá.','Phục vụ ơi, cho thêm một cốc trà.'],['妈妈 让 我 去 买 东西 。','Māma ràng wǒ qù mǎi dōngxi.','Mẹ bảo tôi đi mua đồ.'],['你 等 我 一下 ，好 吗 ？','Nǐ děng wǒ yíxià, hǎo ma?','Bạn đợi mình một chút được không?'],['这 件 白色 的 太 贵 了 。','Zhè jiàn báisè de tài guì le.','Cái màu trắng này đắt quá.'],['你 在 找 什么 ？','Nǐ zài zhǎo shénme?','Bạn đang tìm gì vậy?']]},
+9:{t:'题太多，我没做完。',vi:'Câu hỏi quá nhiều nên mình không làm hết.',sgk:79,sbt:85,
+ w:[['错','cuò','sai'],['从','cóng','từ'],['跳舞','tiàowǔ','nhảy múa'],['第一','dì-yī','thứ nhất'],['希望','xīwàng','hy vọng'],['问题','wèntí','vấn đề, câu hỏi'],['欢迎','huānyíng','hoan nghênh, chào mừng'],['上班','shàngbān','đi làm'],['懂','dǒng','hiểu'],['完','wán','xong, hết'],['题','tí','câu hỏi, đề bài']],
+ g:[['Bổ ngữ kết quả','Động từ + 完/懂/错/到/好 cho biết kết quả của hành động. Phủ định: 没 + động từ + bổ ngữ.','我做完了。我没听懂。你写错了。','Tôi làm xong rồi. Tôi nghe không hiểu. Bạn viết sai rồi.'],
+    ['从……到……','Từ… đến… (thời gian hoặc nơi chốn).','我从九点到五点上班。','Tôi làm từ 9 giờ đến 5 giờ.'],
+    ['第 + số','Chỉ thứ tự: 第一, 第二, 第一次.','这是我第一次来中国。','Đây là lần đầu tôi đến Trung Quốc.']],
+ s:[['题 太 多 ，我 没 做 完 。','Tí tài duō, wǒ méi zuò wán.','Câu hỏi nhiều quá, tôi làm không hết.'],['你 听 懂 了 吗 ？','Nǐ tīng dǒng le ma?','Bạn nghe hiểu chưa?'],['我 从 九点 到 五点 上班 。','Wǒ cóng jiǔ diǎn dào wǔ diǎn shàngbān.','Tôi đi làm từ 9 giờ đến 5 giờ.'],['这 是 我 第一 次 来 中国 。','Zhè shì wǒ dì-yī cì lái Zhōngguó.','Đây là lần đầu tôi đến Trung Quốc.'],['欢迎 你 来 我 家 ！','Huānyíng nǐ lái wǒ jiā!','Chào mừng bạn đến nhà mình!'],['我 希望 你 明天 来 。','Wǒ xīwàng nǐ míngtiān lái.','Tôi hy vọng mai bạn đến.']]},
+10:{t:'别找了，手机在桌子上呢。',vi:'Đừng tìm nữa, điện thoại ở trên bàn kìa.',sgk:87,sbt:94,
+ w:[['课','kè','bài, tiết học'],['帮助','bāngzhù','giúp đỡ'],['别','bié','đừng'],['哥哥','gēge','anh trai'],['鸡蛋','jīdàn','trứng gà'],['西瓜','xīguā','dưa hấu'],['正在','zhèngzài','đang'],['手机','shǒujī','điện thoại di động'],['洗','xǐ','rửa, giặt']],
+ g:[['不要……了 / 别……了','Câu cầu khiến: đừng… nữa (khuyên, bảo dừng việc đang làm).','别找了。不要看电视了。','Đừng tìm nữa. Đừng xem ti vi nữa.'],
+    ['对 (giới từ)','对 + người/vật + tính từ/động từ = đối với…','运动对身体很好。他对我很好。','Tập thể dục rất tốt cho sức khỏe. Anh ấy rất tốt với tôi.']],
+ s:[['别 找 了 ，手机 在 桌子 上 呢 。','Bié zhǎo le, shǒujī zài zhuōzi shang ne.','Đừng tìm nữa, điện thoại ở trên bàn kìa.'],['不要 看 电视 了 。','Búyào kàn diànshì le.','Đừng xem ti vi nữa.'],['运动 对 身体 很 好 。','Yùndòng duì shēntǐ hěn hǎo.','Tập thể dục rất tốt cho sức khỏe.'],['哥哥 正在 洗 西瓜 。','Gēge zhèngzài xǐ xīguā.','Anh trai đang rửa dưa hấu.'],['谢谢 你 的 帮助 。','Xièxie nǐ de bāngzhù.','Cảm ơn bạn đã giúp đỡ.'],['我 早上 吃 了 两 个 鸡蛋 。','Wǒ zǎoshang chī le liǎng ge jīdàn.','Sáng nay tôi ăn hai quả trứng.']]},
+11:{t:'他比我大三岁。',vi:'Anh ấy lớn hơn mình ba tuổi.',sgk:95,sbt:103,
+ w:[['唱歌','chànggē','hát'],['男','nán','nam'],['女','nǚ','nữ'],['孩子','háizi','đứa trẻ, con'],['右边','yòubian','bên phải'],['比','bǐ','so với, hơn'],['便宜','piányi','rẻ'],['说话','shuōhuà','nói chuyện'],['可能','kěnéng','có lẽ, có thể'],['去年','qùnián','năm ngoái'],['姓','xìng','họ']],
+ g:[['Động từ làm định ngữ','Động từ/cụm động từ + 的 + danh từ: bổ nghĩa cho danh từ.','唱歌的那个女孩子是谁？我买的衣服很便宜。','Cô bé đang hát kia là ai? Áo tôi mua rất rẻ.'],
+    ['比 (1)','A 比 B + tính từ (+ chênh lệch). Không dùng 很/非常 trước tính từ trong câu 比.','他比我大三岁。今天比昨天冷。','Anh ấy lớn hơn tôi 3 tuổi. Hôm nay lạnh hơn hôm qua.'],
+    ['可能','Có lẽ, có khả năng (dự đoán).','明天可能下雨。','Mai có lẽ sẽ mưa.']],
+ s:[['他 比 我 大 三 岁 。','Tā bǐ wǒ dà sān suì.','Anh ấy lớn hơn tôi ba tuổi.'],['这个 比 那个 便宜 。','Zhège bǐ nàge piányi.','Cái này rẻ hơn cái kia.'],['唱歌 的 那个 女 孩子 是 谁 ？','Chànggē de nàge nǚ háizi shì shéi?','Cô bé đang hát kia là ai?'],['明天 可能 下雨 。','Míngtiān kěnéng xià yǔ.','Mai có lẽ trời mưa.'],['你 姓 什么 ？','Nǐ xìng shénme?','Bạn họ gì?'],['去年 我 在 北京 工作 。','Qùnián wǒ zài Běijīng gōngzuò.','Năm ngoái tôi làm việc ở Bắc Kinh.']]},
+12:{t:'你穿得太少了。',vi:'Bạn mặc ít quần áo quá.',sgk:103,sbt:112,
+ w:[['得','de','trợ từ (bổ ngữ trạng thái)'],['妻子','qīzi','vợ'],['雪','xuě','tuyết'],['零','líng','số không'],['度','dù','độ'],['穿','chuān','mặc'],['进','jìn','vào'],['弟弟','dìdi','em trai'],['近','jìn','gần']],
+ g:[['Bổ ngữ trạng thái (得)','Động từ + 得 + tính từ: đánh giá hành động. Có tân ngữ thì lặp động từ: 说汉语说得很好.','你穿得太少了。他说汉语说得很好。','Bạn mặc ít quá. Anh ấy nói tiếng Trung rất giỏi.'],
+    ['比 (2)','So sánh kèm bổ ngữ trạng thái: A + động từ + 得 + 比 B + tính từ. Hoặc A 比 B + tính từ + 多了/一点儿.','他跑得比我快。今天比昨天冷多了。','Anh ấy chạy nhanh hơn tôi. Hôm nay lạnh hơn hôm qua nhiều.']],
+ s:[['你 穿 得 太 少 了 。','Nǐ chuān de tài shǎo le.','Bạn mặc ít quá.'],['今天 零 下 五 度 。','Jīntiān líng xià wǔ dù.','Hôm nay âm năm độ.'],['我 弟弟 跑 得 比 我 快 。','Wǒ dìdi pǎo de bǐ wǒ kuài.','Em trai tôi chạy nhanh hơn tôi.'],['他 说 汉语 说 得 很 好 。','Tā shuō Hànyǔ shuō de hěn hǎo.','Anh ấy nói tiếng Trung rất giỏi.'],['外面 下 雪 了 ，快 进 来 吧 。','Wàimian xià xuě le, kuài jìn lái ba.','Ngoài trời có tuyết rồi, mau vào đi.'],['我 家 离 公司 很 近 。','Wǒ jiā lí gōngsī hěn jìn.','Nhà tôi rất gần công ty.']]},
+13:{t:'门开着呢。',vi:'Cửa đang mở.',sgk:111,sbt:121,
+ w:[['着','zhe','trợ từ (trạng thái tiếp diễn)'],['手','shǒu','tay'],['拿','ná','cầm, lấy'],['铅笔','qiānbǐ','bút chì'],['班长','bānzhǎng','lớp trưởng'],['笑','xiào','cười'],['宾馆','bīnguǎn','khách sạn'],['一直','yìzhí','cứ, luôn, thẳng'],['往','wǎng','về phía'],['路口','lùkǒu','ngã tư, giao lộ']],
+ g:[['Động từ + 着','Trạng thái đang được duy trì, thường có 呢 cuối câu.','门开着呢。他手里拿着一本书。','Cửa đang mở. Trên tay anh ấy cầm một quyển sách.'],
+    ['不是……吗？','Câu hỏi tu từ: chẳng phải… sao? Thực chất là khẳng định, thường kèm ngạc nhiên.','你不是去北京了吗？','Chẳng phải bạn đi Bắc Kinh rồi sao?'],
+    ['往 + phương hướng','往 = về phía: 往前走, 往左/右走.','一直往前走。','Cứ đi thẳng về phía trước.']],
+ s:[['门 开 着 呢 。','Mén kāi zhe ne.','Cửa đang mở.'],['一直 往 前 走 ，到 路口 往 右 走 。','Yìzhí wǎng qián zǒu, dào lùkǒu wǎng yòu zǒu.','Cứ đi thẳng, tới ngã tư thì rẽ phải.'],['他 手 里 拿 着 一 支 铅笔 。','Tā shǒu li ná zhe yì zhī qiānbǐ.','Trên tay anh ấy cầm một cây bút chì.'],['你 不 是 去 宾馆 了 吗 ？','Nǐ bú shì qù bīnguǎn le ma?','Chẳng phải bạn về khách sạn rồi sao?'],['班长 笑 着 说 ：欢迎 ！','Bānzhǎng xiào zhe shuō: huānyíng!','Lớp trưởng cười nói: Chào mừng!']]},
+14:{t:'你看过那个电影吗？',vi:'Bạn đã từng xem phim đó chưa?',sgk:119,sbt:130,
+ w:[['有意思','yǒu yìsi','thú vị'],['但是','dànshì','nhưng'],['虽然','suīrán','tuy, mặc dù'],['次','cì','lần'],['玩儿','wánr','chơi'],['晴','qíng','nắng, quang đãng'],['百','bǎi','trăm']],
+ g:[['Động từ + 过','Đã từng trải qua. Phủ định: 没 + động từ + 过.','我去过中国。我没吃过羊肉。','Tôi từng đến Trung Quốc. Tôi chưa từng ăn thịt cừu.'],
+    ['虽然……，但是……','Tuy… nhưng…','虽然很累，但是很有意思。','Tuy mệt nhưng rất thú vị.'],
+    ['Bổ ngữ số lần 次','Động từ (+ 过) + số + 次: làm bao nhiêu lần.','我去过北京两次。','Tôi đã đến Bắc Kinh hai lần.']],
+ s:[['你 看 过 那个 电影 吗 ？','Nǐ kàn guo nàge diànyǐng ma?','Bạn đã xem bộ phim đó chưa?'],['虽然 很 累 ，但是 很 有意思 。','Suīrán hěn lèi, dànshì hěn yǒu yìsi.','Tuy mệt nhưng rất thú vị.'],['我 去 过 北京 两 次 。','Wǒ qù guo Běijīng liǎng cì.','Tôi đã đến Bắc Kinh hai lần.'],['我 没 吃 过 羊肉 。','Wǒ méi chī guo yángròu.','Tôi chưa từng ăn thịt cừu.'],['明天 是 晴天 ，我们 去 玩儿 吧 。','Míngtiān shì qíngtiān, wǒmen qù wánr ba.','Mai trời nắng, mình đi chơi nhé.'],['这 本 书 一百 块 。','Zhè běn shū yìbǎi kuài.','Quyển sách này một trăm tệ.']]},
+15:{t:'新年就要到了。',vi:'Năm mới sắp đến rồi.',sgk:127,sbt:139,
+ w:[['日','rì','ngày'],['新年','xīnnián','năm mới'],['票','piào','vé'],['火车站','huǒchēzhàn','ga tàu hỏa'],['大家','dàjiā','mọi người'],['更','gèng','càng, hơn nữa'],['妹妹','mèimei','em gái'],['阴','yīn','âm u, nhiều mây']],
+ g:[['要……了 / 就要……了 / 快要……了','Sắp… rồi. Có từ chỉ thời gian cụ thể thì dùng 就要, không dùng 快要.','新年就要到了。火车快要开了。明天就要考试了。','Năm mới sắp đến rồi. Tàu sắp chạy rồi. Mai là thi rồi.'],
+    ['都……了','Đã… rồi, nhấn mạnh đã muộn hoặc đã nhiều.','都十二点了，快睡觉吧。','12 giờ rồi đấy, mau đi ngủ đi.']],
+ s:[['新年 就要 到 了 。','Xīnnián jiù yào dào le.','Năm mới sắp đến rồi.'],['都 十二 点 了 ，快 睡觉 吧 。','Dōu shí\'èr diǎn le, kuài shuìjiào ba.','12 giờ rồi đấy, mau đi ngủ đi.'],['我 去 火车站 买 票 。','Wǒ qù huǒchēzhàn mǎi piào.','Tôi ra ga tàu mua vé.'],['今天 是 阴天 ，比 昨天 更 冷 。','Jīntiān shì yīntiān, bǐ zuótiān gèng lěng.','Hôm nay trời âm u, lạnh hơn hôm qua.'],['祝 大家 新年 快乐 ！','Zhù dàjiā xīnnián kuàilè!','Chúc mọi người năm mới vui vẻ!'],['我 妹妹 下 个 月 就要 来 了 。','Wǒ mèimei xià ge yuè jiù yào lái le.','Tháng sau em gái tôi sẽ đến rồi.']]}
+};
+// grammar words that may be blanked in fill-in questions
+const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下','真','是','已经','就','还','有点儿','怎么','因为','所以','离','呢','再','让','吗','完','懂','从','第一','别','不要','对','比','可能','得','着','往','不','过','虽然','但是','次','就要','了'];
+
+/* ---------- lesson practice: grammar, quiz, writing drill ---------- */
 (function(){
-  const KEY='julia_study_v1_write';
-  let W; try{ W=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ W={}; }
-  W.chars = W.chars || '你好谢谢朋友学习中文';
-  W.i = W.i||0; W.mode = W.mode||'trace';
-  const saveW=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(W)); }catch(e){} };
+  const KEY='julia_study_v1_prac';
+  let P; try{ P=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ P={}; }
+  P.best=P.best||{}; P.mast=P.mast||{}; P.mode=P.mode||'grammar';
+  const saveP=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} };
   const $=id=>document.getElementById(id);
-  const stage=$('wStage'), cv=$('wCanvas'), ctx=cv.getContext('2d'), ghost=$('wGhost'), hwBox=$('wHW');
-  let strokes=[], cur=null, penSeen=false, writer=null, hwLoading=null;
-  const chars=()=>[...W.chars].filter(c=>/\p{Script=Han}/u.test(c));
-  const ch=()=>{ const a=chars(); if(!a.length) return ''; W.i=((W.i%a.length)+a.length)%a.length; return a[W.i]; };
+  const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const pick=(a,n)=>shuffle(a).slice(0,n);
+  const isHan=c=>/\p{Script=Han}/u.test(c);
+  const L=()=>HSK2[P.n];
+  if(!P.n){ P.n=1; try{ const u=undoneSteps()[0]; if(u && u.lv===2) P.n=u.n; }catch(e){} }
 
-  function size(){
-    const r=stage.getBoundingClientRect(), d=window.devicePixelRatio||1;
-    if(!r.width) return;
-    cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d);
-    ctx.setTransform(d,0,0,d,0,0);
-    ghost.style.fontSize=(r.width*0.78)+'px';
-    redraw();
-  }
-  function seg(p0,p1,p2){ // smooth segment ending at midpoint of p1-p2
-    ctx.beginPath();
-    const m0={x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2}, m1={x:(p1.x+p2.x)/2,y:(p1.y+p2.y)/2};
-    ctx.moveTo(m0.x,m0.y); ctx.quadraticCurveTo(p1.x,p1.y,m1.x,m1.y);
-    ctx.lineWidth=p1.w; ctx.stroke();
-  }
-  function drawStroke(s){
-    ctx.strokeStyle='#4a0133'; ctx.lineCap='round'; ctx.lineJoin='round';
-    const p=s.pts; if(!p.length) return;
-    if(p.length<3){ ctx.beginPath(); ctx.arc(p[0].x,p[0].y,p[0].w/2,0,7); ctx.fillStyle='#4a0133'; ctx.fill(); if(p.length===2){ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineWidth=p[1].w;ctx.stroke();} return; }
-    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y); ctx.lineTo((p[0].x+p[1].x)/2,(p[0].y+p[1].y)/2); ctx.lineWidth=p[0].w; ctx.stroke();
-    for(let k=1;k<p.length-1;k++) seg(p[k-1],p[k],p[k+1]);
-  }
-  function redraw(){ const r=stage.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); strokes.forEach(drawStroke); }
-  function pt(e){
-    const r=stage.getBoundingClientRect(), base=r.width/42;
-    const pr = e.pointerType==='pen' ? (e.pressure||0.5) : 0.55;
-    return {x:e.clientX-r.left, y:e.clientY-r.top, w:Math.max(2, base*(0.45+pr*1.1))};
-  }
-  cv.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='pen') penSeen=true;
-    if(penSeen && e.pointerType==='touch') return; // palm rejection
-    e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    cur={id:e.pointerId,pts:[pt(e)]}; strokes.push(cur); redraw();
-  });
-  cv.addEventListener('pointermove',e=>{
-    if(!cur||e.pointerId!==cur.id) return; e.preventDefault();
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    (evs.length?evs:[e]).forEach(ev=>cur.pts.push(pt(ev)));
-    const p=cur.pts, n=p.length;
-    ctx.strokeStyle='#4a0133'; ctx.lineCap='round'; ctx.lineJoin='round';
-    if(n>=3) seg(p[n-3],p[n-2],p[n-1]); else redraw();
-  });
-  const end=e=>{ if(cur&&e.pointerId===cur.id){ cur=null; redraw(); } };
-  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-  ['touchstart','touchmove'].forEach(t=>stage.addEventListener(t,e=>{ if(!stage.classList.contains('hw')) e.preventDefault(); },{passive:false}));
+  function speak(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+  const canSpeak = 'speechSynthesis' in window;
+  const sentZh = s => s[0].replace(/ /g,'');
 
+  /* ---------- header ---------- */
+  function header(){
+    const l=L();
+    $('pLesson').value=P.n;
+    $('pBook').textContent=`Textbook p.${l.sgk} · Workbook p.${l.sbt}`;
+    $('pTitle').innerHTML=`<b>${esc(l.t)}</b><br><span class="muted">${esc(l.vi)}</span>`;
+    $('pModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.mode));
+  }
+
+  /* ---------- grammar ---------- */
+  function renderGrammar(){
+    const l=L();
+    $('pBody').innerHTML = l.g.map((g,i)=>`<div class="gpt"><h4>${i+1}. ${esc(g[0])}</h4><p>${esc(g[1])}</p><div class="gex"><div class="zh">${esc(g[2])}</div><div class="muted">${esc(g[3])}</div></div></div>`).join('')
+      + `<h3>Vocabulary (${l.w.length})</h3><div class="vlist">${l.w.map(w=>`<div><b>${esc(w[0])}</b>${esc(w[1])}<br><span class="muted">${esc(w[2])}</span></div>`).join('')}</div>`
+      + `<div class="row" style="margin-top:12px"><button class="btn" data-go2="quiz">Start quiz</button><button class="btn ghost" data-go2="words">Practise writing</button></div>`;
+    $('pBody').querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.go2; saveP(); render(); });
+  }
+
+  /* ---------- quiz ---------- */
+  let Q=null;
+  function buildQuiz(){
+    const l=L(), W=l.w, S=l.s, qs=[];
+    const allW = Object.values(HSK2).flatMap(x=>x.w);
+    const distract=(correct,pool,key,n=3)=>pick(pool.filter(x=>x[key]!==correct[key]),n);
+    const mk=(type,label,prompt,opts,ans,why,zh)=>({type,label,prompt,opts:shuffle(opts),ans,why,zh});
+    // vocab questions
+    shuffle(W).forEach((w,i)=>{
+      const pool = W.length>=6 ? W : W.concat(allW);
+      const t = ['mean','char','pin','listen'][i%4];
+      if(t==='mean') qs.push(mk('mc','Meaning',`<span class="big">${esc(w[0])}</span>Chọn nghĩa đúng`,[w,...distract(w,pool,2)].map(x=>x[2]),w[2],`${w[0]} (${w[1]}) = ${w[2]}`));
+      if(t==='char') qs.push(mk('mc','Which word',`Từ nào nghĩa là <b>“${esc(w[2])}”</b>?`,[w,...distract(w,pool,0)].map(x=>x[0]),w[0],`${w[0]} (${w[1]}) = ${w[2]}`,1));
+      if(t==='pin') qs.push(mk('mc','Pinyin',`<span class="big">${esc(w[0])}</span>Đọc là gì?`,[w,...distract(w,pool,1)].map(x=>x[1]),w[1],`${w[0]} đọc là ${w[1]}`));
+      if(t==='listen'){ if(canSpeak) qs.push(Object.assign(mk('mc','Listening',`Nghe rồi chọn từ đúng <button class="btn ghost sm" data-say="${esc(w[0])}">▶ Play</button>`,[w,...distract(w,pool,0)].map(x=>x[0]),w[0],`${w[0]} (${w[1]}) = ${w[2]}`,1),{say:w[0]}));
+        else qs.push(mk('mc','Meaning',`<span class="big">${esc(w[0])}</span>Chọn nghĩa đúng`,[w,...distract(w,pool,2)].map(x=>x[2]),w[2],`${w[0]} (${w[1]}) = ${w[2]}`)); }
+    });
+    // fill in the blank (lesson words + grammar words)
+    const wordSet=new Set(W.map(w=>w[0]));
+    shuffle(S).forEach(s=>{
+      const toks=s[0].split(' ');
+      const cand=toks.map((t,i)=>[t,i]).filter(([t])=>wordSet.has(t)||HSK2_GRAM.includes(t));
+      if(!cand.length) return;
+      const [tok,idx]=cand[Math.floor(Math.random()*cand.length)];
+      const pool=W.map(w=>w[0]).filter(x=>x!==tok && !toks.includes(x));
+      const shown=toks.map((t,i)=>i===idx?'<u>&nbsp;＿＿&nbsp;</u>':esc(t)).join('');
+      qs.push(mk('mc','Fill in the blank',`<span class="big" style="font-size:24px">${shown}</span>${esc(s[2])}`,[tok,...pick(pool,3)],tok,`${sentZh(s)} — ${s[1]}`,1));
+    });
+    // sentence order
+    pick(S,Math.min(4,S.length)).forEach(s=>{
+      const toks=s[0].split(' ').filter(t=>!/^[，。？！：]$/.test(t));
+      if(toks.length<3) return;
+      qs.push({type:'order',label:'Sentence order',prompt:`Sắp xếp thành câu: <b>${esc(s[2])}</b>`,toks:shuffle(toks),ans:toks.join(''),why:`${sentZh(s)} — ${s[1]}`});
+    });
+    // translation: pick the right Chinese sentence
+    pick(S,Math.min(3,S.length)).forEach(s=>{
+      const others=pick(S.filter(x=>x!==s),2).map(sentZh);
+      const toks=s[0].split(' '); let scr=sentZh(s);
+      for(let k=0;k<5 && scr===sentZh(s);k++){ const t=shuffle(toks.filter(t=>!/^[，。？！：]$/.test(t))); scr=t.join('')+(toks[toks.length-1].match(/[。？！]/)?toks[toks.length-1]:''); }
+      qs.push(mk('mc','Translate',`Câu nào nghĩa là: <b>“${esc(s[2])}”</b>`,[sentZh(s),scr,...others],sentZh(s),`${sentZh(s)} — ${s[1]}`,1));
+    });
+    // listening to a sentence
+    if(canSpeak) pick(S,2).forEach(s=>{
+      const others=pick(S.filter(x=>x!==s),3).map(x=>x[2]);
+      qs.push(Object.assign(mk('mc','Listen to a sentence',`Nghe câu rồi chọn nghĩa <button class="btn ghost sm" data-say="${esc(sentZh(s))}">▶ Play</button>`,[s[2],...others],s[2],`${sentZh(s)} — ${s[1]}`),{say:sentZh(s)}));
+    });
+    // interleave types
+    const byType={}; qs.forEach(q=>(byType[q.label]=byType[q.label]||[]).push(q));
+    const out=[]; let more=true;
+    while(more){ more=false; Object.values(byType).forEach(a=>{ if(a.length){ out.push(a.shift()); more=true; } }); }
+    return out;
+  }
+  function startQuiz(){ Q={list:buildQuiz(),i:0,ok:0,wrong:[]}; drawQ(); }
+  function drawQ(){
+    const b=$('pBody');
+    if(!Q) return startQuiz();
+    if(Q.i>=Q.list.length) return drawResult();
+    const q=Q.list[Q.i];
+    let h=`<div class="qhead"><span>Question ${Q.i+1}/${Q.list.length}</span><span>Score ${Q.ok}</span></div><div class="bar" style="margin-bottom:10px"><b style="width:${Q.i/Q.list.length*100}%"></b></div><span class="qtype">${q.label}</span><div class="qprompt">${q.prompt}</div>`;
+    if(q.type==='mc') h+=`<div class="qopts">${q.opts.map((o,i)=>`<button data-i="${i}" class="${q.zh?'zh':''}">${esc(o)}</button>`).join('')}</div>`;
+    else h+=`<div class="otray" id="oAns"></div><div class="otray" id="oPool" style="border-style:solid">${q.toks.map((t,i)=>`<button class="otok" data-i="${i}">${esc(t)}</button>`).join('')}</div><div class="row"><button class="btn ghost sm" id="oReset">Reset</button><button class="btn sm" id="oCheck">Check</button></div>`;
+    h+=`<div class="qfb" id="qfb"></div>`;
+    b.innerHTML=h;
+    b.querySelectorAll('[data-say]').forEach(x=>x.onclick=()=>speak(x.dataset.say));
+    if(q.say) setTimeout(()=>speak(q.say),300);
+    if(q.type==='mc') b.querySelectorAll('.qopts button').forEach(btn=>btn.onclick=()=>answer(q.opts[+btn.dataset.i]===q.ans, btn));
+    else{
+      const seq=[];
+      const draw=()=>{ $('oAns').innerHTML=seq.map(i=>`<button class="otok" data-j="${i}">${esc(q.toks[i])}</button>`).join(''); $('oAns').querySelectorAll('.otok').forEach(t=>t.onclick=()=>{ seq.splice(seq.indexOf(+t.dataset.j),1); $('oPool').querySelector(`[data-i="${t.dataset.j}"]`).classList.remove('used'); draw(); }); };
+      $('oPool').querySelectorAll('.otok').forEach(t=>t.onclick=()=>{ seq.push(+t.dataset.i); t.classList.add('used'); draw(); });
+      $('oReset').onclick=()=>{ seq.length=0; $('oPool').querySelectorAll('.otok').forEach(t=>t.classList.remove('used')); draw(); };
+      $('oCheck').onclick=()=>{ if(seq.length<q.toks.length){ toast('Use all the words'); return; } answer(seq.map(i=>q.toks[i]).join('')===q.ans, null); };
+    }
+  }
+  function answer(ok, btn){
+    const q=Q.list[Q.i], b=$('pBody');
+    b.querySelectorAll('.qopts button,.otok,#oCheck,#oReset').forEach(x=>x.disabled=true);
+    if(q.type==='mc') b.querySelectorAll('.qopts button').forEach(x=>{ if(q.opts[+x.dataset.i]===q.ans) x.classList.add('ok'); });
+    if(btn && !ok) btn.classList.add('bad');
+    if(ok){ Q.ok++; if(typeof buzz==='function') buzz(15); } else Q.wrong.push(q);
+    $('qfb').innerHTML=(ok?'<b style="color:#3f7d3a">Đúng rồi!</b> ':'<b style="color:#c2457e">Chưa đúng.</b> ')+esc(q.why)+`<div class="row" style="margin-top:8px"><button class="btn sm" id="qNext">${Q.i+1<Q.list.length?'Next':'See result'}</button></div>`;
+    $('qNext').onclick=()=>{ Q.i++; drawQ(); };
+  }
+  function drawResult(){
+    const pct=Math.round(Q.ok/Q.list.length*100);
+    const prev=P.best[P.n]||0; if(pct>prev){ P.best[P.n]=pct; saveP(); }
+    $('pBody').innerHTML=`<div class="qres"><div class="sc">${pct}%</div><div>${Q.ok}/${Q.list.length} correct · best ${Math.max(pct,prev)}%</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="qAgain">New quiz</button>${Q.wrong.length?'<button class="btn ghost" id="qRetry">Redo mistakes</button>':''}</div></div>
+      ${Q.wrong.length?`<div class="qrev"><b>Review</b>${Q.wrong.map(q=>`<div>${esc(q.why)}</div>`).join('')}</div>`:''}`;
+    if(pct>=80){ const r=$('pBody').getBoundingClientRect(); if(typeof burst==='function') burst(r.left+r.width/2,r.top+60,30); }
+    $('qAgain').onclick=startQuiz;
+    if($('qRetry')) $('qRetry').onclick=()=>{ Q={list:shuffle(Q.wrong).map(q=>Object.assign({},q,{opts:q.opts?shuffle(q.opts):undefined,toks:q.toks?shuffle(q.toks):undefined})),i:0,ok:0,wrong:[]}; drawQ(); };
+  }
+
+  /* ---------- writing drill ---------- */
+  let D=null, writer=null, hwLoading=null;
   function loadHW(){
     if(window.HanziWriter) return Promise.resolve();
     if(hwLoading) return hwLoading;
     hwLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js'; sc.onload=res; sc.onerror=()=>{hwLoading=null;rej();}; document.head.appendChild(sc); });
     return hwLoading;
   }
-  async function makeWriter(opts){
-    await loadHW();
-    hwBox.innerHTML=''; const w=stage.getBoundingClientRect().width;
-    writer=HanziWriter.create(hwBox, ch(), Object.assign({width:w,height:w,padding:w*0.06,strokeColor:'#4a0133',outlineColor:'#eedbe8',radicalColor:'#a0136f',highlightColor:'#c2457e',drawingColor:'#4a0133',drawingWidth:Math.max(10,w/22),strokeAnimationSpeed:1,delayBetweenStrokes:250,showHintAfterMisses:2},opts));
-    return writer;
+  const mkey=w=>P.n+':'+w;
+  function startDrill(kind){
+    const l=L();
+    let items = kind==='words'
+      ? l.w.map(w=>({zh:w[0],py:w[1],vi:w[2]}))
+      : l.s.map(s=>({zh:sentZh(s),py:s[1],vi:s[2]}));
+    const unm=items.filter(it=>!(P.mast[mkey(it.zh)]>=2));
+    D={kind,items,queue:(unm.length?unm:items).slice(),cur:null,ci:0,phase:'learn',miss:0,total:items.length};
+    nextItem();
   }
-  async function startQuiz(){
-    stage.classList.add('hw');
-    try{
-      await makeWriter({showCharacter:false,showOutline:true});
-      writer.quiz({onComplete:d=>{ const r=stage.getBoundingClientRect(); if(typeof burst==='function') burst(r.left+r.width/2,r.top+r.height/2,24); toast(d.totalMistakes?`Done · ${d.totalMistakes} mistake${d.totalMistakes>1?'s':''}`:'Perfect!'); }});
-    }catch(e){ hwBox.innerHTML='<div class="small muted" style="padding:20px">Stroke data needs internet. Try Trace or Free write offline.</div>'; }
+  function nextItem(){
+    if(!D.queue.length){ drawDrillDone(); return; }
+    D.cur=D.queue.shift(); D.chars=[...D.cur.zh].filter(isHan); D.ci=0; D.miss=0;
+    D.phase = D.kind==='sent' ? 'recall' : ((P.mast[mkey(D.cur.zh)]||0)>=1 ? 'recall':'learn');
+    drawDrill();
   }
-  async function animate(){
-    const back = W.mode!=='quiz';
-    stage.classList.add('hw');
-    try{
-      await makeWriter({showCharacter:false,showOutline:true});
-      writer.animateCharacter({onComplete:()=>{ if(back) setTimeout(()=>{ stage.classList.remove('hw'); },700); else startQuiz(); }});
-    }catch(e){ stage.classList.remove('hw'); toast('Stroke order needs internet'); }
+  function mastered(){ return D.items.filter(it=>P.mast[mkey(it.zh)]>=2).length; }
+  function drawDrill(){
+    const it=D.cur, b=$('pBody');
+    let hi=0;
+    const slotHtml=[...it.zh].map(c=>{ if(!isHan(c)) return `<span style="border:none;background:none;width:12px">${esc(c)}</span>`; const i=hi++; const done=i<D.ci; return `<span class="${i===D.ci?'cur':''} ${done?'done':''}">${done||D.phase==='learn'?esc(c):''}</span>`; }).join('');
+    b.innerHTML=`<div class="wprog"><span>${D.kind==='words'?'Words':'Sentences'} · mastered ${mastered()}/${D.total}</span><span>${D.phase==='learn'?'Step 1: learn':'Step 2: from memory'}</span></div>
+      <div class="wcard"><div class="py">${esc(it.py)} ${canSpeak?`<button class="btn ghost sm" id="dSay">▶</button>`:''}</div><div class="vi">${esc(it.vi)}</div></div>
+      <div class="wslots">${slotHtml}</div>
+      <div class="wstage2" id="dStage"><svg class="wgrid" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M50 0V100M0 50H100M0 0L100 100M100 0L0 100"/></svg><div class="hw" id="dHW"></div></div>
+      <p class="wphase" id="dMsg">${D.phase==='learn'?'Viết theo nét mờ. Sai 1 lần sẽ hiện gợi ý.':'Tự viết theo trí nhớ. Sai 3 lần mới hiện gợi ý.'}</p>
+      <div class="row wctl"><button class="btn ghost sm" id="dShow">Show strokes</button><button class="btn ghost sm" id="dRetry">Restart char</button><button class="btn ghost sm" id="dSkip">Skip</button></div>`;
+    if($('dSay')) $('dSay').onclick=()=>speak(it.zh);
+    $('dShow').onclick=()=>{ if(writer) writer.animateCharacter({onComplete:()=>quizChar()}); D.miss+=1; };
+    $('dRetry').onclick=quizChar;
+    $('dSkip').onclick=()=>{ D.queue.push(D.cur); nextItem(); };
+    quizChar();
   }
+  async function quizChar(){
+    const box=$('dHW'); if(!box) return;
+    try{ await loadHW(); }catch(e){ $('dMsg').textContent='Cần có mạng để tải dữ liệu nét chữ.'; return; }
+    box.innerHTML=''; const w=$('dStage').getBoundingClientRect().width;
+    const learn=D.phase==='learn';
+    writer=HanziWriter.create(box, D.chars[D.ci], {width:w,height:w,padding:w*.07,showCharacter:false,showOutline:learn,strokeColor:'#4a0133',outlineColor:'#ead7e4',highlightColor:'#c2457e',drawingColor:'#4a0133',drawingWidth:Math.max(12,w/16),showHintAfterMisses:learn?1:3,highlightOnComplete:true});
+    writer.quiz({onComplete:d=>{
+      D.miss+=d.totalMistakes; D.ci++;
+      if(D.ci<D.chars.length){ setTimeout(drawDrill,350); return; }
+      setTimeout(finishItem,450);
+    }});
+  }
+  function finishItem(){
+    const it=D.cur, score=Math.max(0,100-D.miss*12), k=mkey(it.zh);
+    let msg;
+    if(D.phase==='learn'){ P.mast[k]=Math.max(P.mast[k]||0,1); msg='Tốt! Giờ viết lại không nhìn mẫu.'; D.queue.splice(Math.min(2,D.queue.length),0,it); }
+    else if(score>=80){ P.mast[k]=(P.mast[k]||1)+1; msg=P.mast[k]>=2?'Thuộc rồi!':'Đúng rồi! Lát nữa viết lại lần nữa.'; if(P.mast[k]<2) D.queue.splice(Math.min(3,D.queue.length),0,it); }
+    else { P.mast[k]=1; msg='Chưa thuộc, sẽ hỏi lại sau.'; D.queue.splice(Math.min(2,D.queue.length),0,it); }
+    saveP();
+    $('dMsg').innerHTML=`<b>${it.zh}</b> · ${D.miss} lỗi · điểm ${score}. ${msg}`;
+    if(score>=80 && D.phase==='recall' && typeof buzz==='function') buzz(20);
+    setTimeout(nextItem,1300);
+  }
+  function drawDrillDone(){
+    $('pBody').innerHTML=`<div class="qres"><div class="sc">${mastered()}/${D.total}</div><div>${D.kind==='words'?'words':'sentences'} mastered in this lesson</div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="dAgain">Practise again</button><button class="btn ghost" id="dReset">Reset progress</button></div></div>`;
+    const r=$('pBody').getBoundingClientRect(); if(typeof burst==='function') burst(r.left+r.width/2,r.top+60,30);
+    $('dAgain').onclick=()=>startDrill(D.kind);
+    $('dReset').onclick=()=>{ D.items.forEach(it=>delete P.mast[mkey(it.zh)]); saveP(); startDrill(D.kind); };
+  }
+
+  /* ---------- wiring ---------- */
   function render(){
-    const a=chars(), c=ch();
-    $('wChars').innerHTML=a.map((x,k)=>`<button data-k="${k}" class="${k===W.i?'on':''}">${esc(x)}</button>`).join('');
-    $('wChars').querySelectorAll('button').forEach(b=>b.onclick=()=>{ W.i=+b.dataset.k; saveW(); render(); });
-    $('wModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===W.mode));
-    ghost.textContent = W.mode==='trace' ? c : '';
-    $('wHint').textContent = {trace:'Trace over the grey character. With Apple Pencil, your palm is ignored.',quiz:'Write each stroke in order. A hint shows after 2 misses.',free:'Write from memory, then tap Show strokes to check.'}[W.mode];
-    strokes=[]; size();
-    if(W.mode==='quiz' && c) startQuiz(); else stage.classList.remove('hw');
+    header();
+    if(P.mode==='grammar') renderGrammar();
+    else if(P.mode==='quiz') startQuiz();
+    else startDrill(P.mode==='words'?'words':'sent');
   }
-  $('wSet').onclick=()=>{ const v=$('wInput').value.trim(); if(!v) return; if(!/\p{Script=Han}/u.test(v)){ toast('Type Chinese characters'); return; } W.chars=v; W.i=0; saveW(); $('wInput').value=''; render(); };
-  $('wInput').addEventListener('keydown',e=>{ if(e.key==='Enter') $('wSet').click(); });
-  $('wModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ W.mode=b.dataset.m; saveW(); render(); });
-  $('wUndo').onclick=()=>{ if(W.mode==='quiz'){ startQuiz(); return; } strokes.pop(); redraw(); };
-  $('wClear').onclick=()=>{ if(W.mode==='quiz'){ startQuiz(); return; } strokes=[]; redraw(); };
-  $('wAnim').onclick=animate;
-  $('wPrev').onclick=()=>{ W.i--; saveW(); render(); };
-  $('wNext').onclick=()=>{ W.i++; saveW(); render(); };
-  window.addEventListener('resize',()=>{ if(!document.getElementById('tab-zh').classList.contains('hide')) size(); });
-  window.renderWriting=render;
-  $('wInput').placeholder='Type characters, e.g. '+W.chars.slice(0,6);
+  $('pLesson').innerHTML=Object.keys(HSK2).map(n=>`<option value="${n}">HSK 2 · Lesson ${n}${P.best[n]?` · quiz best ${P.best[n]}%`:''}</option>`).join('');
+  $('pLesson').onchange=()=>{ P.n=+$('pLesson').value; saveP(); Q=null; render(); };
+  $('pModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.m; saveP(); render(); });
+  window.renderPractice=render;
 })();
+
 function showTab(t){
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
   document.querySelectorAll('section[id^=tab-]').forEach(s=>s.classList.toggle('hide', s.id!=='tab-'+t));
   if (t==='settings') renderSettings();
-  if (t==='zh' && window.renderWriting) requestAnimationFrame(window.renderWriting);
+  if (t==='zh' && window.renderPractice) requestAnimationFrame(window.renderPractice);
   window.scrollTo({top:0});
 }
 
