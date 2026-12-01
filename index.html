@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffe4f0">
+<meta name="theme-color" content="#f2f2f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,26 +14,26 @@
 <title>JuliUp</title>
 <style>
 :root{
-  --bg:#fff0f6; --card:#ffffff; --ink:#5a1340; --mute:#a0708a; --line:#f7d6e6;
-  --zh:#e0115f; --zh-soft:#ffd6e7; --tech:#9b2c8e; --tech-soft:#f5dcf1;
-  --blush:#ffe3ef;
+  --bg:#f1f1f5; --card:#ffffff; --ink:#4a0133; --mute:#8a6a80; --line:#e4e3ea;
+  --zh:#c2457e; --zh-soft:#f8dff0; --tech:#6b0144; --tech-soft:#f2dcec;
+  --blush:#f8e6f1;
   --ok:#3f7d3a; --warn:#b5651d; --r:12px;
 }
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#ffe4f0 0,#fff0f6 260px,#fff6fa 100%) fixed;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif}
+body{margin:0;background:radial-gradient(900px 520px at 0% 0%,#ffffff 0%,rgba(255,255,255,0) 70%),radial-gradient(900px 650px at 100% 0%,#e9e9f0 0%,rgba(233,233,240,0) 70%),linear-gradient(180deg,#f2f2f6 0,#eeeef3 100%) fixed;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif}
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 18px 60px}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 h1{font-size:26px;margin:0;letter-spacing:-.3px}
-h1{background:linear-gradient(90deg,#e0115f,#9b2c8e);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{background:linear-gradient(90deg,#a0136f,#6b0144);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1 span{color:var(--zh);-webkit-text-fill-color:var(--zh)}
 .sub{color:var(--mute);font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-.stat{background:linear-gradient(160deg,#fff 0,#fff3f8 100%);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 2px 10px rgba(224,17,95,.06)}
+.stat{background:linear-gradient(160deg,#fff 0,#f7f7fa 100%);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:0 2px 10px rgba(74,1,51,.07)}
 .stat .n{font-size:30px;font-weight:700;line-height:1.1}
 .stat .l{color:var(--mute);font-size:13px}
 .stat.zh .n{color:var(--zh)} .stat.tech .n{color:var(--tech)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(224,17,95,.05)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(74,1,51,.06)}
 .card h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .card h3{font-size:14px;margin:14px 0 6px}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--line)}
@@ -50,21 +50,21 @@ nav.tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:6
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;margin-right:6px;vertical-align:1px;letter-spacing:.3px}
 .tag.zh{background:var(--zh-soft);color:var(--zh)}
 .tag.tech{background:var(--tech-soft);color:var(--tech)}
-.btn{display:inline-block;background:linear-gradient(135deg,#e0115f,#9b2c8e);color:#fff;border:none;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{display:inline-block;background:linear-gradient(135deg,#a0136f,#6b0144);color:#fff;border:none;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{padding:4px 9px;font-size:12px}
 .btn:hover{opacity:.88}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=text],input[type=url],input[type=date],select,textarea,input[type=number]{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
 textarea{width:100%;min-height:90px;resize:vertical}
-.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);gap:3px;overflow-x:auto;padding-bottom:4px}
-.heat i{width:13px;height:13px;border-radius:3px;background:#f7dce9;display:block}
-.heat i.l1{background:#ffc2db}.heat i.l2{background:#ff7aae}.heat i.l3{background:var(--zh)}
+.heat{--cell:13px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--cell));grid-auto-columns:var(--cell);gap:3px;overflow-x:auto;padding-bottom:4px}
+.heat i{width:var(--cell);height:var(--cell);border-radius:3px;background:#f1e0ec;display:block}
+.heat i.l1{background:#f0b3dc}.heat i.l2{background:#c8479a}.heat i.l3{background:var(--zh)}
 .heat i.fut{background:transparent}
 .heat i.today{outline:2px solid var(--ink);outline-offset:1px}
 .legend{display:flex;gap:10px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap;align-items:center}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-.bar{height:8px;background:#f7dce9;border-radius:10px;overflow:hidden}
+.bar{height:8px;background:#f1e0ec;border-radius:10px;overflow:hidden}
 .bar b{display:block;height:100%;background:var(--ink);border-radius:10px}
 .bar.zh b{background:var(--zh)} .bar.tech b{background:var(--tech)}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -100,7 +100,39 @@ tr.cur td{background:var(--blush)}
 .week select{width:100%}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .tblwrap table{min-width:520px}
-@media(max-width:780px){
+.ov-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ov-nav{display:flex;align-items:center;gap:6px}
+.ov-nav b{min-width:130px;text-align:center;font-size:16px}
+.ov-nav button{border:1px solid var(--line);background:#fff;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:16px;color:var(--ink)}
+.ov-nav button:disabled{opacity:.3;cursor:default}
+.ov-stats{font-size:13px;color:var(--mute)}
+.span-row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:5px 0}
+.span-row .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.span-track{position:relative;height:22px;background:#f6e8f1;border-radius:6px}
+.span-bar{position:absolute;top:0;bottom:0;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:11.5px;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden}
+.span-today{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.35;border-radius:2px;pointer-events:none}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.cal .wd{font-size:11px;color:var(--mute);text-align:center;padding-bottom:2px}
+.cal .day{min-width:0;overflow:hidden;min-height:54px;border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:var(--ink)}
+.cal .day.out{visibility:hidden}
+.cal .day.today{border:2px solid var(--zh)}
+.cal .day.sel{background:var(--blush)}
+.cal .day .dn{font-size:12px;font-weight:600}
+.cal .chips{display:flex;flex-direction:column;gap:2px;margin-top:3px;min-width:0}
+.cal .chip{display:block;max-width:100%;font-size:10.5px;line-height:1.25;border-radius:4px;padding:1px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .chip.done{opacity:.35;text-decoration:line-through}
+.cal .dots{display:none;gap:3px;flex-wrap:wrap;margin-top:4px}
+.cal .dots i{width:7px;height:7px;border-radius:50%;display:block}
+.cal .dots i.done{opacity:.3}
+.ov-day{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ov-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:10px}
+.ov-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+@media(max-width:600px){
+  .span-row{grid-template-columns:96px 1fr}
+  .cal .chips{display:none}.cal .dots{display:flex}
+  .cal .day{min-height:44px}
+}
+@media(max-width:600px){
   .stats{grid-template-columns:repeat(2,1fr);gap:8px}
   .stat{padding:10px 12px}.stat .n{font-size:24px}
   .grid2{grid-template-columns:1fr}
@@ -118,6 +150,117 @@ tr.cur td{background:var(--blush)}
   .card h2{flex-wrap:wrap}
   input,select,textarea{font-size:16px!important}
 }
+
+/* ---------- responsive: tablet, laptop, touch ---------- */
+@media(min-width:601px){
+  nav.tabs{position:sticky;top:0;z-index:20;background:rgba(242,242,246,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding-top:6px;margin-left:-6px;margin-right:-6px;padding-left:6px;padding-right:6px}
+}
+@media(min-width:601px) and (max-width:899px){
+  .wrap{padding:calc(20px + env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom))}
+  .grid2{grid-template-columns:1fr}
+  .heat{--cell:clamp(13px,calc((100vw - 140px)/16 - 3px),26px)}
+}
+@media(min-width:900px){
+  .heat{--cell:clamp(13px,calc((100vw * .4 - 120px)/16 - 3px),20px)}
+}
+@media(min-width:1200px){
+  .wrap{max-width:1240px}
+  body{font-size:15.5px}
+  .card{padding:20px 22px}
+  .stat .n{font-size:34px}
+  .cal .day{min-height:66px}
+}
+@media(max-width:380px){
+  .stat{padding:9px 10px}.stat .n{font-size:21px}.stat .l{font-size:12px}
+  nav.tabs button{font-size:11px}
+  .wrap{padding-left:10px;padding-right:10px}
+  .card{padding:12px}
+  .span-row{grid-template-columns:80px 1fr}
+}
+@media(pointer:coarse){
+  .btn{padding:9px 14px;min-height:38px;display:inline-flex;align-items:center;justify-content:center}
+  .btn.sm{padding:7px 12px;min-height:34px}
+  .item input[type=checkbox],.task input[type=checkbox],.mod input[type=checkbox]{width:24px;height:24px}
+  input,select,textarea{font-size:16px!important}
+  .x{font-size:20px;padding:4px 8px}
+  .cal .day{min-height:50px}
+}
+@media(hover:hover){
+  .btn:hover{filter:brightness(1.08)}
+  .cal .day:hover{border-color:var(--zh)}
+  nav.tabs button:hover{color:var(--ink)}
+}
+@media(min-width:1440px){ body{font-size:16.5px} .wrap{max-width:1320px} .small{font-size:14px} }
+.kbd-hint{display:none}
+@media(min-width:900px) and (hover:hover){ .kbd-hint{display:inline} }
+
+/* ---------- motion ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes sway{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes glow{0%,100%{box-shadow:0 2px 10px rgba(107,1,68,.08)}50%{box-shadow:0 4px 22px rgba(107,1,68,.30)}}
+@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+@keyframes cellIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes strike{from{background-size:0 2px}to{background-size:100% 2px}}
+.stat.hot{animation:glow 2.6s ease-in-out infinite;position:relative}
+.stat.hot::after{content:'✦';position:absolute;top:10px;right:14px;color:var(--zh);font-size:18px;animation:twinkle 1.8s ease-in-out infinite}
+.stat .n.bump{animation:pop .5s ease}
+h1 img{transition:transform .3s}
+h1:hover img, h1 img.sway{animation:sway .9s ease-in-out}
+.btn{transition:transform .12s ease, filter .15s ease, box-shadow .2s ease}
+.btn:active{transform:scale(.95)}
+.card{transition:box-shadow .25s ease, transform .25s ease}
+@media(hover:hover){ .card:hover{box-shadow:0 6px 22px rgba(107,1,68,.10)} .stat:hover{transform:translateY(-2px)} }
+.stat{transition:transform .25s ease}
+.bar b{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.item{transition:background .3s ease, opacity .3s ease}
+.item.justdone{animation:pop .45s ease}
+.item.done .t{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(160,112,138,.7)}
+nav.tabs button{transition:color .2s}
+nav.tabs button.on{position:relative}
+.toast{transition:opacity .25s, transform .3s cubic-bezier(.2,.8,.2,1);transform:translateX(-50%) translateY(16px)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;pointer-events:none;z-index:999;width:8px;height:8px;border-radius:2px;will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+.viewtoggle{display:flex;align-items:center;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.viewtoggle button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 16px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.viewtoggle button.on{background:linear-gradient(135deg,#a0136f,#6b0144);color:#fff;border-color:transparent}
+.card.thisweek{border:2px solid var(--zh)}
+@media(max-width:600px){ .mod>.row{flex-direction:column;align-items:stretch;gap:6px} .mod>.row .btn{min-width:84px} }
+
+.goal{position:relative;overflow:hidden;border-radius:18px;padding:22px 24px;margin-bottom:14px;color:#fff;
+  background:
+    radial-gradient(70% 60% at 12% 0%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 60%),
+    radial-gradient(60% 70% at 100% 100%, rgba(255,140,220,.18) 0%, rgba(255,140,220,0) 60%),
+    linear-gradient(140deg,#7a0150 0%,#5e0140 55%,#4a0133 100%);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 10px 28px rgba(74,1,51,.3), inset 0 1px 0 rgba(255,255,255,.25)}
+.goal::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.12) 47%,rgba(255,255,255,0) 58%)}
+.goal *{position:relative;z-index:1}
+.goal .glabel{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.9;font-weight:700}
+.goal .gtitle{font-size:28px;font-weight:800;line-height:1.15;margin:6px 0 2px;text-shadow:0 2px 12px rgba(80,0,60,.25)}
+.goal .gcount{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700;margin-top:6px}
+.goal .gquote{margin:14px 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:14.5px;line-height:1.55}
+.goal .gtiers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.goal .gtier{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.3}
+.goal .gtier b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.goal .gmiles{display:flex;gap:6px;flex-wrap:wrap}
+.goal .gmile{font-size:12px;border-radius:20px;padding:4px 10px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1)}
+.goal .gmile.ok{background:#fff;color:#6b0144;font-weight:700;border-color:#fff}
+.goal .gmile.next{background:rgba(255,255,255,.3);font-weight:700}
+.goal .gbar{height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden;margin:4px 0 12px}
+.goal .gbar i{display:block;height:100%;background:#fff;border-radius:8px}
+.goal .gsmall{font-size:12.5px;opacity:.92}
+@media(max-width:600px){ .goal{padding:18px} .goal .gtitle{font-size:23px} }
+
+/* light theme around the plum goal card */
+h1{background-image:linear-gradient(90deg,#a0136f,#6b0144);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+h1 span{color:#c2457e!important;-webkit-text-fill-color:#c2457e}
+nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
+.card,.stat{border-color:#e3e2ea;box-shadow:0 4px 16px rgba(107,1,68,.07)}
+@media(max-width:600px){ nav.tabs button.on{color:#a0136f;border-top-color:#a0136f} }
 </style>
 </head>
 <body>
@@ -128,23 +271,23 @@ tr.cur td{background:var(--blush)}
       <div class="sub" id="todayLabel"></div>
       <div class="sub small syncStatus"></div>
     </div>
-    <div class="sub" id="quote"></div>
+    <div class="sub" style="text-align:right"><div id="quote"></div><div class="kbd-hint small">Press 1–6 to switch tabs</div></div>
   </header>
 
   <div class="stats">
-    <div class="stat zh"><div class="n" id="zhStreak">0</div><div class="l">streak 中文 (ngày)</div></div>
-    <div class="stat tech"><div class="n" id="techStreak">0</div><div class="l">streak kỹ năng (CN nghỉ)</div></div>
-    <div class="stat"><div class="n" id="bestStreak">0</div><div class="l">kỷ lục streak 中文</div></div>
-    <div class="stat"><div class="n" id="hskPos">–</div><div class="l" id="hskPct">tiến độ HSK</div></div>
+    <div class="stat zh"><div class="n" id="zhStreak">0</div><div class="l">中文 streak (days)</div></div>
+    <div class="stat tech"><div class="n" id="techStreak">0</div><div class="l">skills streak (Sun off)</div></div>
+    <div class="stat"><div class="n" id="bestStreak">0</div><div class="l">best 中文 streak</div></div>
+    <div class="stat"><div class="n" id="hskPos">–</div><div class="l" id="hskPct">HSK progress</div></div>
   </div>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="today" class="on">Hôm nay</button>
+    <button data-tab="today" class="on">Today</button>
     <button data-tab="zh">中文</button>
-    <button data-tab="road">Kỹ năng</button>
-    <button data-tab="notes">Ghi chú</button>
-    <button data-tab="tasks">Task</button>
-    <button data-tab="settings">Cài đặt</button>
+    <button data-tab="road">Skills</button>
+    <button data-tab="notes">Notes</button>
+    <button data-tab="tasks">Tasks</button>
+    <button data-tab="settings">Settings</button>
   </nav>
 
   <!-- TODAY -->
@@ -152,35 +295,35 @@ tr.cur td{background:var(--blush)}
     <div class="grid2">
       <div>
         <div class="card">
-          <h2>Kế hoạch hôm nay <span class="row"><button class="btn ghost sm" id="extraZh">+ Học thêm 1 bước tiếng Trung</button></span></h2>
+          <h2><span>Today's plan<span class="small muted" id="todaySum" style="display:block;font-weight:400;margin-top:2px"></span></span> <span class="row"><button class="btn ghost sm" id="extraZh">+ One more Chinese step</button></span></h2>
           <div id="todayList"></div>
         </div>
         <div class="card">
-          <h2>Ghi chú nhanh</h2>
+          <h2>Quick note</h2>
           <div class="row" style="margin-bottom:8px">
             <select id="qnTrack"></select>
           </div>
-          <textarea id="qnText" placeholder="Từ mới, cấu trúc câu, insight, query hay..."></textarea>
-          <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" id="qnSave">Lưu ghi chú</button></div>
+          <textarea id="qnText" placeholder="New words, sentence patterns, insights, a good query..."></textarea>
+          <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" id="qnSave">Save note</button></div>
         </div>
       </div>
       <div>
         <div class="card">
-          <h2>16 tuần gần nhất</h2>
+          <h2>Last 16 weeks</h2>
           <div class="heat" id="heat"></div>
           <div class="legend">
-            <span><i style="background:#f7dce9"></i>chưa học</span>
-            <span><i style="background:#ffc2db"></i>làm 1 phần</span>
-            <span><i style="background:#ff7aae"></i>xong tiếng Trung</span>
-            <span><i style="background:var(--zh)"></i>xong hết</span>
+            <span><i style="background:#f1e0ec"></i>nothing</span>
+            <span><i style="background:#f0b3dc"></i>partly done</span>
+            <span><i style="background:#c8479a"></i>Chinese done</span>
+            <span><i style="background:var(--zh)"></i>all done</span>
           </div>
         </div>
         <div class="card">
-          <h2>Task sắp tới <button class="btn ghost sm" data-go="tasks">Xem hết</button></h2>
+          <h2>Upcoming tasks <button class="btn ghost sm" data-go="tasks">See all</button></h2>
           <div id="todayTasks"></div>
         </div>
         <div class="card">
-          <h2>Lịch tuần</h2>
+          <h2>Weekly schedule</h2>
           <div id="weekView" class="small"></div>
         </div>
       </div>
@@ -190,30 +333,33 @@ tr.cur td{background:var(--blush)}
   <!-- CHINESE -->
   <section id="tab-zh" class="hide">
     <div class="card">
-      <h2>Tiến độ HSK <span class="small muted" id="zhRule"></span></h2>
+      <h2>HSK progress <span class="small muted" id="zhRule"></span></h2>
       <div class="lvtabs" id="lvTabs"></div>
       <div class="bar zh" style="margin-bottom:12px"><b id="lvBar" style="width:0"></b></div>
       <div class="tblwrap"><table>
-        <thead><tr><th>Bài</th><th>Học bài mới</th><th>Bài tập</th><th>Link</th><th></th></tr></thead>
+        <thead><tr><th>Lesson</th><th>New lesson</th><th>Exercises</th><th>Links</th><th></th></tr></thead>
         <tbody id="lessonTable"></tbody>
       </table></div>
     </div>
     <div class="card">
-      <h2>Công cụ đi kèm</h2>
+      <h2>Extra tools</h2>
       <div class="row">
-        <a class="btn ghost" target="_blank" rel="noopener" href="https://www.pleco.com/">Pleco (từ điển)</a>
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://www.pleco.com/">Pleco (dictionary)</a>
         <a class="btn ghost" target="_blank" rel="noopener" href="https://ankiweb.net/shared/decks?search=HSK">Anki deck HSK</a>
-        <a class="btn ghost" target="_blank" rel="noopener" id="lvYt" href="#">Playlist cả level (Lý Dinh Trân)</a>
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://hsk-exam.com/">HSK level quizzes</a>
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://mandarinbean.com/hsk-chinese-test-online/">HSK sample tests</a>
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://hskuniversity.com/hsk-practice-test/">Full mock test (1 free)</a>
+        <a class="btn ghost" target="_blank" rel="noopener" id="lvYt" href="#">Full level playlist (Lý Dinh Trân)</a>
       </div>
-      <p class="small muted" style="margin-bottom:0">Mẹo: vào Cài đặt dán link playlist YouTube m đang học, hoặc bấm "Sửa link" từng bài để gắn đúng video. Không gắn thì nút "Video" sẽ tìm đúng bài đó trên kênh Tiếng Trung Lý Dinh Trân.</p>
+      <p class="small muted" style="margin-bottom:0">Tip: paste your YouTube playlist link in Settings, or tap "Edit links" on a lesson to attach the exact video. Without a link, the "Video" button searches for that lesson on the Tiếng Trung Lý Dinh Trân channel. Exercises open Quizlet sets and quizzes made for that exact HSK Standard Course lesson. Finished a level? Take a full mock test before moving on.</p>
     </div>
   </section>
 
   <!-- ROADMAP -->
   <section id="tab-road" class="hide">
     <div class="card">
-      <h2>Lộ trình kỹ năng</h2>
-      <p class="small muted" style="margin:0">Theo kế hoạch trong <a href="https://claude.ai/artifact/HKi8usNSMwrnZ83kXWweWU" target="_blank" rel="noopener">doc lộ trình tìm việc</a>. T2–T6 mỗi ngày 1 bài (~1 giờ), app tự lấy bài có hạn sớm nhất chưa xong. Thứ 7 làm 1 bước project (~3 giờ). Chủ nhật nghỉ. Muốn học vượt hoặc bù bài trễ thì bấm "+ Hôm nay".</p>
+      <h2>Skills roadmap</h2>
+      <p class="small muted" style="margin:0">Based on the <a href="https://claude.ai/artifact/HKi8usNSMwrnZ83kXWweWU" target="_blank" rel="noopener">job search plan</a>. Mon–Fri: one lesson a day (~1 hour); the app picks the unfinished item with the earliest deadline. Saturday: one project step (~3 hours). Sunday off. To get ahead or catch up, tap "+ Today".</p>
     </div>
     <div id="roadList"></div>
   </section>
@@ -221,14 +367,14 @@ tr.cur td{background:var(--blush)}
   <!-- NOTES -->
   <section id="tab-notes" class="hide">
     <div class="card">
-      <h2>Viết ghi chú</h2>
+      <h2>Write a note</h2>
       <div class="row" style="margin-bottom:8px"><select id="nTrack"></select></div>
-      <textarea id="nText" placeholder="Ghi gì cũng được..."></textarea>
-      <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" id="nSave">Lưu</button></div>
+      <textarea id="nText" placeholder="Anything goes..."></textarea>
+      <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn" id="nSave">Save</button></div>
     </div>
     <div class="card">
-      <h2>Tất cả ghi chú
-        <span class="row"><select id="nFilter"></select><input type="text" id="nSearch" placeholder="Tìm..."></span>
+      <h2>All notes
+        <span class="row"><select id="nFilter"></select><input type="text" id="nSearch" placeholder="Search..."></span>
       </h2>
       <div id="noteList"></div>
     </div>
@@ -237,16 +383,16 @@ tr.cur td{background:var(--blush)}
   <!-- TASKS -->
   <section id="tab-tasks" class="hide">
     <div class="card">
-      <h2>Thêm task</h2>
+      <h2>Add a task</h2>
       <div class="row">
-        <input type="text" id="tText" placeholder="VD: Nộp bài NMC5342, sửa CV, ôn từ HSK 2..." style="flex:1;min-width:220px">
+        <input type="text" id="tText" placeholder="e.g. Submit NMC5342, update CV, review HSK 2 words..." style="flex:1;min-width:220px">
         <input type="date" id="tDue">
         <select id="tTrack"></select>
-        <button class="btn" id="tAdd">Thêm</button>
+        <button class="btn" id="tAdd">Add</button>
       </div>
     </div>
     <div class="card">
-      <h2>Đang làm <label class="small muted"><input type="checkbox" id="tShowDone"> hiện task đã xong</label></h2>
+      <h2>To do <label class="small muted"><input type="checkbox" id="tShowDone"> show completed</label></h2>
       <div id="taskList"></div>
     </div>
   </section>
@@ -254,56 +400,56 @@ tr.cur td{background:var(--blush)}
   <!-- SETTINGS -->
   <section id="tab-settings" class="hide">
     <div class="card">
-      <h2>Vị trí đang học tiếng Trung</h2>
+      <h2>Where you are in Chinese</h2>
       <div class="row">
-        HSK <select id="sLv"></select> bài <input type="number" id="sLesson" min="1" style="width:80px">
-        <button class="btn" id="sSetPos">Đặt làm bài bắt đầu</button>
+        HSK <select id="sLv"></select> lesson <input type="number" id="sLesson" min="1" style="width:80px">
+        <button class="btn" id="sSetPos">Set as starting lesson</button>
       </div>
-      <p class="small muted">Các bài trước đó sẽ được đánh dấu là xong. Kế hoạch hôm nay sẽ tự cập nhật.</p>
+      <p class="small muted">Earlier lessons will be marked as done. Today's plan updates automatically.</p>
     </div>
     <div class="card">
-      <h2>Link playlist YouTube theo level</h2>
+      <h2>YouTube playlist per level</h2>
       <div id="plList"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="plSave">Lưu link</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="plSave">Save links</button></div>
     </div>
     <div class="card">
-      <h2>Lịch tuần cho kỹ năng</h2>
+      <h2>Weekly skills schedule</h2>
       <div class="week" id="weekEdit"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="weekSave">Lưu lịch</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="weekSave">Save schedule</button></div>
     </div>
     <div class="card">
-      <h2>Đồng bộ giữa điện thoại và laptop</h2>
+      <h2>Sync between phone and laptop</h2>
       <div class="small syncStatus" style="margin-bottom:8px"></div>
       <div id="syncOff">
         <ol class="small" style="padding-left:18px;margin:0 0 10px">
-          <li>Bấm <a href="https://github.com/settings/tokens/new?scopes=gist&description=JuliUp%20app" target="_blank" rel="noopener"><b>tạo token GitHub</b></a> (đã chọn sẵn quyền <b>gist</b>, không cần tick thêm gì).</li>
-          <li>Expiration chọn <b>No expiration</b> (hoặc 1 năm) → kéo xuống bấm <b>Generate token</b>.</li>
-          <li>Copy token (bắt đầu bằng <code>ghp_</code>), dán vào ô dưới rồi bấm Kết nối.</li>
-          <li>Trên máy còn lại làm y vậy, dán <b>cùng token</b> đó là 2 máy dùng chung dữ liệu.</li>
+          <li>Tap <a href="https://github.com/settings/tokens/new?scopes=gist&description=JuliUp%20app" target="_blank" rel="noopener"><b>create a GitHub token</b></a> (the <b>gist</b> scope is already ticked, nothing else needed).</li>
+          <li>Set Expiration to <b>No expiration</b> (or 1 year) → scroll down and tap <b>Generate token</b>.</li>
+          <li>Copy the token (starts with <code>ghp_</code>), paste it below and tap Connect.</li>
+          <li>On your other device, paste the <b>same token</b> and both share the same data.</li>
         </ol>
-        <div class="row"><input type="password" id="syncToken" placeholder="ghp_..." style="flex:1;min-width:200px" autocomplete="off"><button class="btn" id="syncConnect">Kết nối</button></div>
-        <p class="small muted" style="margin-bottom:0">Token chỉ lưu trên máy này, không nằm trong file backup. Dữ liệu lưu ở 1 gist bí mật trong tài khoản GitHub của m.</p>
+        <div class="row"><input type="password" id="syncToken" placeholder="ghp_..." style="flex:1;min-width:200px" autocomplete="off"><button class="btn" id="syncConnect">Connect</button></div>
+        <p class="small muted" style="margin-bottom:0">The token is stored only on this device and is not included in backups. Your data lives in a secret gist in your GitHub account.</p>
       </div>
       <div id="syncOn" class="row hide">
-        <button class="btn" id="syncBtn">Đồng bộ ngay</button>
-        <a class="btn ghost" id="gistLink" target="_blank" rel="noopener" href="#">Xem gist</a>
-        <button class="btn ghost" id="syncOffBtn">Ngắt kết nối</button>
+        <button class="btn" id="syncBtn">Sync now</button>
+        <a class="btn ghost" id="gistLink" target="_blank" rel="noopener" href="#">View gist</a>
+        <button class="btn ghost" id="syncOffBtn">Disconnect</button>
       </div>
     </div>
     <div class="card">
-      <h2>Cài lên điện thoại</h2>
-      <div class="small"><b>iPhone (Safari):</b> bấm nút Chia sẻ → "Thêm vào MH chính" (Add to Home Screen).<br>
-      <b>Android (Chrome):</b> bấm menu ⋮ → "Cài đặt ứng dụng" / "Thêm vào màn hình chính".</div>
-      <div class="row" style="margin-top:8px"><button class="btn hide" id="installBtn">Cài app</button></div>
+      <h2>Install on your phone</h2>
+      <div class="small"><b>iPhone (Safari):</b> tap Share → "Add to Home Screen".<br>
+      <b>Android (Chrome):</b> tap ⋮ → "Install app" / "Add to Home screen".</div>
+      <div class="row" style="margin-top:8px"><button class="btn hide" id="installBtn">Install app</button></div>
     </div>
     <div class="card">
-      <h2>Sao lưu dữ liệu</h2>
-      <p class="small muted" style="margin-top:0">Dữ liệu lưu trong trình duyệt này. Đổi máy, đổi trình duyệt hoặc xoá cache là mất, nên thỉnh thoảng bấm Xuất file để backup.</p>
+      <h2>Backup</h2>
+      <p class="small muted" style="margin-top:0">Data is stored in this browser. Switching devices or browsers, or clearing the cache, wipes it, so export a backup now and then (or turn on sync).</p>
       <div class="row">
-        <button class="btn" id="exp">Xuất file backup</button>
-        <label class="btn ghost">Nhập file backup<input type="file" id="imp" accept=".json" class="hide"></label>
-        <button class="btn ghost" id="replan">Tạo lại kế hoạch hôm nay</button>
-        <button class="btn ghost" id="reset" style="color:var(--zh)">Xoá hết dữ liệu</button>
+        <button class="btn" id="exp">Export backup</button>
+        <label class="btn ghost">Import backup<input type="file" id="imp" accept=".json" class="hide"></label>
+        <button class="btn ghost" id="replan">Rebuild today's plan</button>
+        <button class="btn ghost" id="reset" style="color:var(--zh)">Delete all data</button>
       </div>
     </div>
   </section>
@@ -322,112 +468,103 @@ const TRACKS = {
   ga4:    {name:'GA4 & Tracking'},
   sql:    {name:'SQL'},
   growth: {name:'A/B test & Growth metrics'},
-  ads:    {name:'Paid media'},
   crm:    {name:'CRM, Automation & AI'},
-  job:    {name:'Tìm việc & Visa'},
-  proj:   {name:'Portfolio project (thứ 7)'}
+  job:    {name:'Job search & Visa'},
+  proj:   {name:'Portfolio project (Sat)'}
 };
-const LEGACY_TRACKS = {py:'Python', data:'Data & Thống kê', mkt:'Digital & Social Marketing'};
-const NOTE_TRACKS = {zh:'Tiếng Trung', ...Object.fromEntries(Object.entries(TRACKS).map(([k,v])=>[k,v.name])), ...LEGACY_TRACKS, other:'Khác'};
+const LEGACY_TRACKS = {py:'Python', data:'Data & Stats', mkt:'Digital & Social Marketing'};
+const NOTE_TRACKS = {zh:'Chinese', ...Object.fromEntries(Object.entries(TRACKS).map(([k,v])=>[k,v.name])), ...LEGACY_TRACKS, other:'Other'};
 const DOC = 'https://claude.ai/artifact/HKi8usNSMwrnZ83kXWweWU';
 const SK_GA = 'https://skillshop.exceedlms.com/student/path/525060';
 const KG = s => 'https://www.kaggle.com/learn/' + s;
+const GA_CERT = 'https://skillshop.docebosaas.com/learn/courses/18609/google-analytics-certification-2026';
+const GADS = 'https://skillshop.docebosaas.com/learn/courses/8692/google-ads-search-certification';
 const GA4BQ = 'https://developers.google.com/analytics/bigquery/web-ecommerce-demo-dataset';
 
 // mỗi bài: [id, hạn (YYYY-MM-DD), tiêu đề, link, mô tả]
 const RAW = {
   ga4: [
-    ['g1','2026-12-03','Analytics Academy: xem tổng quan, đăng nhập Skillshop','https://support.google.com/analytics/answer/15440208','Đăng nhập Skillshop bằng Gmail, lướt danh sách khoá GA4.'],
-    ['g2','2026-12-05','GA Certification – phần 1',SK_GA,'Property, data stream, event. Ghi khái niệm vào Ghi chú.'],
-    ['g3','2026-12-08','GA Certification – phần 2',SK_GA,'Thu thập, quản lý dữ liệu, key events.'],
-    ['g4','2026-12-10','GA Certification – phần 3',SK_GA,'Reports, dimensions & metrics.'],
-    ['g5','2026-12-12','GA Certification – phần 4',SK_GA,'Audiences, attribution, liên kết Google Ads.'],
-    ['g6','2026-12-15','GA4 demo account: đi một vòng Reports','https://support.google.com/analytics/answer/6367342','Acquisition, Engagement, Monetization của Google Merchandise Store.'],
-    ['g7','2026-12-17','Explorations: Funnel & Path',YT('GA4 funnel exploration tutorial'),'Dựng lại 1 funnel trên demo account.'],
-    ['g8','2026-12-19','Google Tag Manager cơ bản',YT('Google Tag Manager GA4 beginner tutorial'),'Tag, trigger, variable. Hiểu cách gắn 1 event click.'],
-    ['g9','2026-12-22','UTM & Campaign URL Builder','https://ga-dev-tools.google/campaign-url-builder/','Tự tạo UTM cho 1 bài post IG/TikTok.'],
-    ['g10','2026-12-24','Looker Studio cơ bản','https://lookerstudio.google.com/','Nối GA4 demo, làm 1 trang báo cáo đơn giản.'],
-    ['g11','2026-12-31','Ôn và thi Google Analytics Certification',SK_GA,'50 câu, cần đúng 80%. Đậu thì thêm vào LinkedIn.']
+    ['g1','2026-12-03','Analytics Academy: what the 4 GA courses cover','https://support.google.com/analytics/answer/15440208','Read this page, then click through to Skillshop and sign in with Gmail.'],
+    ['g2','2026-12-05','GA Certification course – Section 1: Get started using GA',GA_CERT,'Open the course, do Section 1. Write the key terms (property, data stream, event) in Notes.'],
+    ['g3','2026-12-08','GA Certification course – Section 2',GA_CERT,'Same course page, Section 2.'],
+    ['g4','2026-12-10','GA Certification course – Section 3',GA_CERT,'Same course page, Section 3.'],
+    ['g5','2026-12-12','GA Certification course – Section 4',GA_CERT,'Same course page, Section 4.'],
+    ['g6','2026-12-15','GA4 demo account: tour the Reports','https://support.google.com/analytics/answer/6367342','Click "Access the demo account" → GA4 Google Merchandise Store. Look at Acquisition, Engagement, Monetization.'],
+    ['g7','2026-12-17','Funnel exploration in GA4','https://support.google.com/analytics/answer/9327974','Read the guide, then build one funnel in the demo account: view item → add to cart → purchase.'],
+    ['g8','2026-12-19','Google Tag Manager basics (free 90-min course)','https://www.analyticsmania.com/courses/free-google-analytics-and-google-tag-manager-courses/','Analytics Mania → "Free Google Tag Manager Course". Tags, triggers, variables.'],
+    ['g9','2026-12-22','UTM & Campaign URL Builder','https://ga-dev-tools.google/campaign-url-builder/','Build UTMs for an IG/TikTok post and save them in Notes.'],
+    ['g10','2026-12-24','Looker Studio: create your first report','https://docs.cloud.google.com/looker/docs/studio/tutorial-create-a-new-report','Follow the official tutorial with the [Sample] GA4 – Google Merchandise Store data.'],
+    ['g11','2026-12-31','Take the Google Analytics Certification',GA_CERT,'Same course page → assessment at the end. 50 questions, 75 min, 80% to pass.']
   ],
   sql: [
-    ['s1','2026-12-18','SQLBolt bài 1–3: SELECT, WHERE','https://sqlbolt.com/','Làm hết bài tập trên web.'],
-    ['s2','2026-12-23','SQLBolt bài 4–5: ORDER BY, LIMIT','https://sqlbolt.com/',''],
-    ['s3','2026-12-29','SQLBolt bài 6–7: JOIN','https://sqlbolt.com/','Phần quan trọng nhất, làm chậm cũng được.'],
-    ['s4','2027-01-05','SQLBolt bài 8–12: NULL, GROUP BY, HAVING','https://sqlbolt.com/',''],
-    ['s5','2027-01-08','Kaggle Intro to SQL – bài 1–2',KG('intro-to-sql'),'Làm quen BigQuery.'],
-    ['s6','2027-01-12','Kaggle Intro to SQL – bài 3–4',KG('intro-to-sql'),'GROUP BY, ORDER BY trên BigQuery.'],
-    ['s7','2027-01-20','Kaggle Intro to SQL – bài 5–6',KG('intro-to-sql'),'CTE (WITH), JOIN.'],
-    ['s8','2027-01-24','Kaggle Advanced SQL – bài 1–2',KG('advanced-sql'),'JOIN nâng cao, UNION.'],
-    ['s9','2027-01-28','Kaggle Advanced SQL – bài 3–4',KG('advanced-sql'),'Window function, nested data giống GA4 export.'],
-    ['s10','2027-01-31','Luyện thêm trên GA4 sample dataset',GA4BQ,'Tự đặt 3 câu hỏi và viết query.']
+    ['s1','2026-12-18','SQLBolt lessons 1–3: SELECT, WHERE','https://sqlbolt.com/lesson/select_queries_introduction','Do lessons 1, 2, 3 (Next button at the bottom). All exercises run in the browser.'],
+    ['s2','2026-12-23','SQLBolt lessons 4–5: sorting + review','https://sqlbolt.com/lesson/filtering_sorting_query_results','Lesson 4 and the review lesson after it.'],
+    ['s3','2026-12-29','SQLBolt lessons 6–7: JOIN, OUTER JOIN','https://sqlbolt.com/lesson/select_queries_with_joins','The most important part. Take it slow.'],
+    ['s4','2027-01-05','SQLBolt lessons 8–12: NULL, expressions, GROUP BY','https://sqlbolt.com/lesson/select_queries_with_nulls','Lessons 8 to 12. Skip 13–18 (inserting/creating tables).'],
+    ['s5','2027-01-08','Kaggle Intro to SQL – lessons 1–2',KG('intro-to-sql'),'"Getting Started With SQL and BigQuery" + "Select, From & Where" (tutorial + exercise each).'],
+    ['s6','2027-01-12','Kaggle Intro to SQL – lessons 3–4',KG('intro-to-sql'),'"Group By, Having & Count" + "Order By".'],
+    ['s7','2027-01-20','Kaggle Intro to SQL – lessons 5–6',KG('intro-to-sql'),'"As & With" + "Joining Data".'],
+    ['s8','2027-01-24','Kaggle Advanced SQL – lessons 1–2',KG('advanced-sql'),'"JOINs and UNIONs" + "Analytic Functions".'],
+    ['s9','2027-01-28','Kaggle Advanced SQL – lessons 3–4',KG('advanced-sql'),'"Nested and Repeated Data" (same shape as GA4 data) + "Writing Efficient Queries".'],
+    ['s10','2027-01-31','Practice on the GA4 sample dataset',GA4BQ,'Copy one sample query from this page, run it in BigQuery, then change it to answer your own question.']
   ],
   growth: [
-    ['a1','2027-02-03','Thống kê mô tả: mean, median, phân phối','https://www.khanacademy.org/math/statistics-probability','Khan Academy, phần Summarizing quantitative data.'],
-    ['a2','2027-02-05','Kiểm định giả thuyết, p-value','https://www.khanacademy.org/math/statistics-probability','Hiểu ý nghĩa, không cần tính tay.'],
-    ['a3','2027-02-08','A/B testing cho marketing',YT('A/B testing explained marketing statistical significance'),'Sample size, significance, lỗi hay gặp.'],
-    ['a4','2027-02-10','Tính sample size cho A/B test',GG('A/B test sample size calculator Evan Miller'),'Thử: conversion 3%, muốn lên 3,5%.'],
-    ['a5','2027-02-13','Growth metrics: CAC, LTV, retention, cohort',YT('growth marketing metrics CAC LTV cohort retention'),'Ghi công thức vào Ghi chú.'],
-    ['a6','2027-02-15','Viết 1 test plan mẫu',GG('A/B test plan template hypothesis'),'Giả thuyết, metric chính, sample size, thời gian chạy.']
-  ],
-  ads: [
-    ['m1','2027-02-19','Meta Blueprint: Ads Manager cơ bản','https://www.facebook.com/business/learn','Campaign, ad set, ad, objective.'],
-    ['m2','2027-02-23','Meta: đo lường (Pixel, Conversions API)','https://www.facebook.com/business/learn',''],
-    ['m3','2027-02-27','Google Ads: Search campaign cơ bản',GG('Skillshop Google Ads Search certification'),'Keyword, match type, Quality Score.'],
-    ['m4','2027-03-05','Thi 1 chứng chỉ (Meta hoặc Google Ads Search)',GG('Skillshop Google Ads Search certification'),''],
-    ['m5','2027-03-12','Theo dõi campaign test của Project 2','https://adsmanager.facebook.com/','Ghi CTR, CPC, chi phí mỗi kết quả.'],
-    ['m6','2027-03-15','Đọc kết quả, rút 3 bài học','','Viết vào case study Project 2.']
+    ['a1','2027-02-03','Descriptive stats: mean, median, spread','https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data','Khan Academy unit "Summarizing quantitative data". Videos + practice.'],
+    ['a2','2027-02-05','Intro to A/B Testing (Google, free) – lesson 1','https://www.udacity.com/course/ab-testing--ud257','Udacity free course by Google. Lesson 1: overview, significance, confidence intervals.'],
+    ['a3','2027-02-08','Intro to A/B Testing – lesson 2–3','https://www.udacity.com/course/ab-testing--ud257','Same course: policy & ethics, choosing metrics.'],
+    ['a4','2027-02-10','Calculate sample size for an A/B test','https://www.evanmiller.org/ab-testing/sample-size.html','Try: baseline 3%, minimum effect 0.5%. How many users per variant?'],
+    ['a5','2027-02-13','Growth metrics: CAC, LTV, cohorts, churn','https://a16z.com/16-startup-metrics/','Read #5 LTV, #8 CAC, #13 and the churn/cohort part. Write the formulas in Notes.'],
+    ['a6','2027-02-15','Intro to A/B Testing – lesson 4: designing an experiment','https://www.udacity.com/course/ab-testing--ud257','Then write your own test plan: hypothesis, metric, sample size, duration.']
   ],
   crm: [
-    ['c1','2027-03-17','HubSpot free CRM: tạo tài khoản, import contact mẫu','https://www.hubspot.com/products/crm','Hiểu contact, list, property.'],
-    ['c2','2027-03-22','HubSpot: email + workflow đơn giản','https://academy.hubspot.com/courses','1 chuỗi 3 email theo phân khúc.'],
-    ['c3','2027-03-25','n8n hoặc Make cơ bản',YT('n8n tutorial for beginners marketing automation'),'Trigger, node, schedule.'],
-    ['c4','2027-03-30','Gọi LLM trong workflow',YT('n8n OpenAI Claude node tutorial summarize'),'Cho AI tóm tắt dữ liệu thành insight.'],
-    ['c5','2027-04-06','Viết prompt template cho báo cáo tuần','','Lưu vào Ghi chú, dùng cho Project 3.']
+    ['c1','2027-02-17','HubSpot free CRM: sign up, import sample contacts','https://www.hubspot.com/products/crm','Create a free account, add 20 fake contacts with "segment" and "last purchase" properties.'],
+    ['c2','2027-02-20','HubSpot Email Marketing course (free certification)','https://academy.hubspot.com/courses/email-marketing','Lessons on segmentation, personalization, automation and email A/B testing.'],
+    ['c3','2027-02-24','n8n Academy: first free course','https://learn.n8n.io/courses','Start the beginner course: triggers, nodes, your first workflow.'],
+    ['c4','2027-02-27','n8n Academy: the AI course','https://learn.n8n.io/courses','Pick the course on AI in workflows. Make AI summarise data into insights.'],
+    ['c5','2027-03-03','Write a prompt template for the weekly report','','Save it in Notes for Project 2.']
   ],
   job: [
-    ['j1','2026-12-15','Trả lời 3 câu hỏi trong doc lộ trình',DOC,'Số liệu LivWell, đã chạy ads chưa, kết quả Shopline.'],
-    ['j2','2027-01-08','Viết lại CV: mỗi dòng kinh nghiệm có số liệu',DOC,''],
-    ['j3','2027-01-22','Nộp LTVP, chọn xin PLOC luôn','https://www.mom.gov.sg/passes-and-permits/pre-approved-letter-of-consent/eligibility','Sau đám cưới 13/1.'],
-    ['j4','2027-01-29','LinkedIn: headline mới + dòng work authorisation','https://www.linkedin.com/in/','"LTVP with Pre-approved LOC – no sponsorship or quota required."'],
-    ['j5','2027-02-04','Lập danh sách 30 công ty mục tiêu (3 nhóm)',DOC,'Tech/platform, fintech/insurtech, agency social/data.'],
-    ['j6','2027-02-26','CV + cover letter mẫu cho 3 nhóm vị trí',DOC,'Growth/CRM, Social & Content Strategist, Marketing analyst.']
+    ['j1','2026-12-15','Save the LivWell numbers somewhere safe',DOC,'Keep the March/April reports + Master File. Numbers and ads experience: done. Still open: Shopline result.'],
+    ['j2','2027-01-08','Rewrite your CV: a number in every experience line',DOC,'Use the 7 LivWell bullets from our 1 Dec chat: OKRs, +49% impressions, 30.7% ER, Threads hook test, tracking framework, 5.9% CTR, MCQ minigame.'],
+    ['j3','2027-01-22','Apply for LTVP and opt in to PLOC','https://www.mom.gov.sg/passes-and-permits/pre-approved-letter-of-consent/eligibility','After the wedding on 13/1.'],
+    ['j4','2027-01-29','LinkedIn: new headline + work authorisation line','https://www.linkedin.com/in/','"LTVP with Pre-approved LOC – no sponsorship or quota required."'],
+    ['j5','2027-02-04','List 30 target companies (3 groups)',DOC,'Tech/platform, fintech/insurtech, agency social/data.'],
+    ['j6','2027-02-26','CV + cover letter templates for growth roles',DOC,'Two versions: Growth/CRM, Marketing analyst. Lead with the LivWell funnel story.'],
+    ['j7','2027-03-24','Interview prep: 3 STAR stories','','LivWell content funnel, P1 funnel audit, P2 lifecycle automation. Hypothesis → test → result.'],
+    ['j8','2027-04-07','Mock interview (NUS career office or mentor)','','Practise the growth case question: "metric X dropped 15%, what do you do?"']
   ],
   proj: [
-    ['p1a','2026-12-05','P1: chọn câu hỏi, mở BigQuery sandbox',GA4BQ,'Viết ra 3 câu hỏi cho funnel e-commerce.'],
-    ['p1b','2026-12-12','P1: query traffic theo kênh','https://console.cloud.google.com/bigquery','Sessions, users, doanh thu theo source/medium.'],
+    ['p1a','2026-12-05','P1: open BigQuery sandbox + pick your questions','https://docs.cloud.google.com/bigquery/docs/sandbox','Set up the free sandbox (no card needed), then write 3 questions about the e-commerce funnel.'],
+    ['p1b','2026-12-12','P1: query traffic by channel','https://console.cloud.google.com/bigquery','Sessions, users, revenue by source/medium.'],
     ['p1c','2026-12-19','P1: query funnel','https://console.cloud.google.com/bigquery','view_item → add_to_cart → begin_checkout → purchase.'],
-    ['p1d','2026-12-26','P1: thiết bị và giá trị khách','https://console.cloud.google.com/bigquery','Mobile vs desktop, khách mới vs cũ.'],
-    ['p1e','2027-01-02','P1: dashboard Looker Studio','https://lookerstudio.google.com/','1–2 trang, filter theo ngày và kênh.'],
-    ['p1f','2027-01-09','P1: memo 1 trang + A/B test plan','','3 đề xuất, 1 test plan.'],
-    ['p1g','2027-01-30','P1: đưa lên GitHub + đăng LinkedIn','https://github.com/new','README ngắn, link dashboard.'],
-    ['w1','2027-02-06','Website portfolio: dựng khung','https://pages.github.com/','1 trang, mỗi project 1 card.'],
-    ['p2a','2027-02-13','P2: chọn brand SG + thu 100–200 bài đăng','','Brand + 2 đối thủ, IG/TikTok.'],
-    ['w2','2027-02-20','Website: thêm P1 + 2 case NUS (DBS, TikTok)','https://pages.github.com/','Phải xong trước 28/2.'],
-    ['p2b','2027-02-27','P2: phân tích bằng R','','Loại content, format, giờ đăng nào hiệu quả.'],
-    ['p2c','2027-03-06','P2: chạy campaign Meta S$50–100 test 2 creative','https://adsmanager.facebook.com/',''],
-    ['p2d','2027-03-13','P2: deck chiến lược 10 slide + kết quả test','','Content pillars, KPI, test plan, kết quả.'],
-    ['p3a','2027-03-20','P3: thiết kế workflow automation','','Vẽ sơ đồ: nguồn dữ liệu → AI tóm tắt → gửi email/Slack.'],
-    ['p3b','2027-03-27','P3: build workflow','https://n8n.io/',''],
-    ['p3c','2027-04-03','P3: thêm bước LLM + chạy thử 2 tuần','',''],
-    ['p3d','2027-04-10','P3: quay video demo 2 phút + đăng','','Ghi rõ tiết kiệm bao nhiêu giờ/tuần.'],
-    ['w3','2027-04-17','Website: thêm P2, P3 + app JuliUp','https://pages.github.com/','']
+    ['p1d','2026-12-26','P1: devices and customer value','https://console.cloud.google.com/bigquery','Mobile vs desktop, new vs returning.'],
+    ['p1e','2027-01-02','P1: Looker Studio dashboard','https://docs.cloud.google.com/looker/docs/studio/tutorial-create-a-new-report','Connect your BigQuery results instead of the sample data. 1–2 pages, filters for date and channel.'],
+    ['p1f','2027-01-09','P1: one-page memo + A/B test plan','','3 recommendations, 1 test plan.'],
+    ['p1g','2027-01-30','P1: publish on GitHub + post on LinkedIn','https://github.com/new','Short README, dashboard link.'],
+    ['w1','2027-02-06','Portfolio website: build the skeleton','https://pages.github.com/','One page, one card per project.'],
+    ['p2a','2027-02-13','P2: pick a lifecycle problem from P1','','E.g. win back cart abandoners from the GA4 data. Sketch the journey: trigger → message → goal.'],
+    ['w2','2027-02-20','Website: add P1 + 2 NUS cases (DBS, TikTok)','https://pages.github.com/','Must be done by 28/2.'],
+    ['p2b','2027-02-27','P2: build the journey in HubSpot + n8n','https://learn.n8n.io/courses','3 emails by segment, one subject-line A/B test, n8n sends a weekly summary.'],
+    ['p2c','2027-03-06','P2: add the AI step + run it for 2 weeks','','AI writes the weekly insight from the data. Note what it gets right and wrong.'],
+    ['p2d','2027-03-13','P2: 2-min demo video + one-page case study','','Problem → journey → test plan → expected lift → hours saved.'],
+    ['w3','2027-03-20','Website: add P2 + the JuliUp app','https://pages.github.com/','Then the portfolio is done. Saturdays from here go to applications.']
   ]
 };
 // việc lặp hằng tuần: coffee chat từ tháng 2, apply từ tháng 3
 (function(){
   const fmt = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   for (let d=new Date(2027,1,10); d<=new Date(2027,4,31); d.setDate(d.getDate()+7))
-    RAW.job.push(['jc'+fmt(d).replace(/-/g,''), fmt(d), 'Coffee chat tuần này: nhắn 3 người, gặp 2 người', 'https://www.linkedin.com/search/results/people/?keywords=NUS%20growth%20marketing', 'Xin 1 lời khuyên và 1 người nên gặp tiếp.']);
+    RAW.job.push(['jc'+fmt(d).replace(/-/g,''), fmt(d), "This week's coffee chats: message 3, meet 2", 'https://www.linkedin.com/search/results/people/?keywords=NUS%20growth%20marketing', 'Ask for one piece of advice and one person to meet next.']);
   for (let d=new Date(2027,2,5); d<=new Date(2027,4,31); d.setDate(d.getDate()+7))
-    RAW.job.push(['ja'+fmt(d).replace(/-/g,''), fmt(d), 'Apply 8–10 đơn chỉnh riêng tuần này', 'https://www.mycareersfuture.gov.sg/', 'Mỗi đơn kèm link project liên quan nhất. Ghi vào tab Task.']);
+    RAW.job.push(['ja'+fmt(d).replace(/-/g,''), fmt(d), "This week: 8–10 tailored applications", 'https://www.mycareersfuture.gov.sg/', 'Attach the most relevant project link to each. Log them in Tasks.']);
 })();
 const CURR = {};
 for (const k in RAW) CURR[k] = RAW[k].map(([id,due,t,u,d])=>({id, due, t, u, d, track:k})).sort((a,b)=>a.due.localeCompare(b.due));
 const PLAN = Object.values(CURR).flat().sort((a,b)=>a.due.localeCompare(b.due));
 
 const DEFAULT_WEEK = {0:'rest',1:'learn',2:'learn',3:'learn',4:'learn',5:'learn',6:'proj'};
-const WEEK_MODES = {learn:'Học kỹ năng', proj:'Project', rest:'Nghỉ'};
-const WD = ['CN','T2','T3','T4','T5','T6','T7'];
+const WEEK_MODES = {learn:'Skills', proj:'Project', rest:'Rest'};
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const QUOTES = ['千里之行，始于足下','每天进步一点点','学而时习之','不怕慢，就怕停','坚持就是胜利'];
 
 /* ================== STATE ================== */
@@ -453,7 +590,7 @@ for (const l in LDT_PLAYLISTS) if (!S.zh.playlists[l] || S.zh.playlists[l]===OLD
 function normalize(x){ x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; x.week=x.week||{...DEFAULT_WEEK}; return x; }
 normalize(S);
 let snap = JSON.stringify(S);
-function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Không lưu được dữ liệu'); } }
+function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Could not save data'); } }
 function save(){ stampChanges(JSON.parse(snap), S); saveLocal(); scheduleSync(); }
 
 /* ---- đánh dấu thời gian thay đổi để gộp dữ liệu giữa các máy ---- */
@@ -538,13 +675,13 @@ function setSyncStatus(msg, bad){
   document.querySelectorAll('.syncStatus').forEach(el=>{ el.textContent=msg; el.style.color = bad?'var(--zh)':''; });
 }
 function syncLabel(){
-  if (!SY.token || !SY.gist) return 'Chưa bật đồng bộ';
-  return SY.last ? 'Đã đồng bộ lúc '+new Date(SY.last).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}) : 'Đã kết nối';
+  if (!SY.token || !SY.gist) return 'Sync is off';
+  return SY.last ? 'Synced at '+new Date(SY.last).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) : 'Connected';
 }
 async function syncNow(overwrite){
   if (!SY.token || !SY.gist) return;
   if (syncing){ syncAgain=true; return; }
-  syncing=true; clearTimeout(syncTimer); syncTimer=null; setSyncStatus('Đang đồng bộ...');
+  syncing=true; clearTimeout(syncTimer); syncTimer=null; setSyncStatus('Syncing...');
   try{
     if (!overwrite){
       const remote = await pullRemote();
@@ -553,7 +690,7 @@ async function syncNow(overwrite){
     await gh('/gists/'+SY.gist, {method:'PATCH', body:J({files:{[GFILE]:{content:J(S)}}})});
     SY.last = Date.now(); saveSync(); renderAll(); setSyncStatus(syncLabel());
   }catch(e){
-    setSyncStatus(e.message==='401' ? 'Token sai hoặc hết hạn, vào Cài đặt kết nối lại' : 'Chưa đồng bộ được (mất mạng?), sẽ thử lại', true);
+    setSyncStatus(e.message==='401' ? 'Token invalid or expired, reconnect in Settings' : 'Could not sync (offline?), will retry', true);
   }
   syncing=false;
   if (syncAgain){ syncAgain=false; syncNow(); }
@@ -584,18 +721,33 @@ function currentLesson(){
   return u.length ? u[0] : null;
 }
 function zhLabel(it){
-  if (it.ph==='learn') return `HSK ${it.lv} · Bài ${it.n}: học bài mới`;
-  return it.lv<=3 ? `HSK ${it.lv} · Bài ${it.n}: làm bài tập` : `HSK ${it.lv} · Bài ${it.n}: bài tập + ôn lại`;
+  if (it.ph==='learn') return `HSK ${it.lv} · Lesson ${it.n}: new lesson`;
+  return it.lv<=3 ? `HSK ${it.lv} · Lesson ${it.n}: exercises` : `HSK ${it.lv} · Lesson ${it.n}: exercises + review`;
 }
 function zhDesc(it){
-  if (it.ph==='learn') return 'Xem video, chép từ mới + 2 câu mẫu vào Ghi chú.';
-  return it.lv<=3 ? 'Làm workbook bài này, đọc to bài khoá 1 lần.' : 'Làm workbook, ôn lại từ vựng hôm qua, tự đặt 3 câu.';
+  if (it.ph==='learn') return 'Watch the video, copy new words + 2 example sentences into Notes.';
+  return it.lv<=3 ? 'Quizlet set (Learn + Test) or a quiz for this lesson, check the Grammar page, read the text aloud once.' : "Quizlet set or quiz, check the Grammar page, review yesterday's words, write 3 sentences with the new grammar.";
 }
 function zhLink(lv,n,ph){
   const L = S.zh.links[lv+'-'+n] || {};
   if (ph==='learn') return L.learn || YT(`Tiếng Trung Lý Dinh Trân HSK${lv} bài ${n}`);
-  return L.ex || YT(`Tiếng Trung Lý Dinh Trân HSK${lv} bài tập bài ${n}`);
+  return L.ex || exLinks(lv,n)[0].url;
 }
+function grammarLink(lv,n){
+  const vol = lv<=3 ? String(lv) : lv===4 ? (n<=10?'4上':'4下') : (n<=18?'5上':'5下');
+  return 'https://resources.allsetlearning.com/chinese/grammar/HSK_Standard_Course_'+encodeURIComponent(vol);
+}
+// bài tập theo đúng bài của HSK Standard Course: Quizlet (từ vựng, test) + quiz Wayground/Quizizz
+function exLinks(lv,n){
+  const L = S.zh.links[lv+'-'+n] || {};
+  if (L.ex) return [{label:'Exercises', url:L.ex}];
+  return [
+    {label:'Quizlet', url:'https://quizlet.com/search?query='+encodeURIComponent(`HSK Standard Course ${lv} lesson ${n}`)+'&type=sets'},
+    {label:'Quiz', url:GG(`site:wayground.com HSK ${lv} lesson ${n} quiz`)},
+    {label:'Grammar', url:grammarLink(lv,n)}
+  ];
+}
+const exButtons = (lv,n,cls) => exLinks(lv,n).map(l=>`<a class="btn ${cls} sm" target="_blank" rel="noopener" href="${esc(l.url)}">${esc(l.label)}</a>`).join('');
 function zhItem(x){ return {kind:'zh', key:stepKey(x), lv:x.lv, n:x.n, ph:x.ph, done:false}; }
 function genZh(){
   const u = undoneSteps();
@@ -613,6 +765,19 @@ function genTech(dateKey, exclude){
   const m = nextPlanItem(mode==='proj', exclude);
   return [{kind:'tech', track: m ? m.track : (mode==='proj'?'proj':'ga4'), id: m?m.id:null, done:false}];
 }
+const EST_OVERRIDE = {g1:30, j1:30, j3:45, j4:45, g11:120, m4:90, s10:60};
+function estMin(it){
+  if (it.kind==='zh') return it.ph==='learn' ? (it.lv<=3?30:45) : (it.lv<=3?25:40);
+  const m = it.id ? MOD[it.id] : null; if (!m) return 60;
+  return modMin(m);
+}
+function modMin(m){
+  if (EST_OVERRIDE[m.id]) return EST_OVERRIDE[m.id];
+  if (m.id.startsWith('ja')) return 240;
+  if (m.track==='proj') return 180;
+  return 60;
+}
+const fmtMin = n => n<60 ? n+' min' : (n%60 ? Math.floor(n/60)+'h '+(n%60)+'m' : (n/60)+'h');
 const MOD = Object.fromEntries(PLAN.map(m=>[m.id,m]));
 const modById = id => MOD[id] || null;
 const overdue = () => PLAN.filter(m=>!S.tech.done[m.id] && m.due < TODAY);
@@ -688,50 +853,91 @@ function dayLevel(k){
 }
 
 /* ================== RENDER ================== */
+
+/* ---------- motion helpers ---------- */
+const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CONF_COLORS = ['#a0136f','#c8479a','#6b0144','#f0b3dc','#ffffff','#f0a6d8'];
+function burst(x, y, n=18, spread=1){
+  if (REDUCED) return;
+  for (let i=0;i<n;i++){
+    const el=document.createElement('i'); el.className='confetti';
+    el.style.left=x+'px'; el.style.top=y+'px'; el.style.background=CONF_COLORS[i%CONF_COLORS.length];
+    if (i%3===0) el.style.borderRadius='50%';
+    document.body.appendChild(el);
+    const a=Math.random()*Math.PI*2, v=(60+Math.random()*90)*spread, dx=Math.cos(a)*v, dy=Math.sin(a)*v-60*spread;
+    el.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+140*spread}px) rotate(${Math.random()*720}deg)`,opacity:0}],
+      {duration:900+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>el.remove();
+  }
+}
+function bigCelebrate(){
+  if (REDUCED) return;
+  const w=innerWidth;
+  [0.2,0.5,0.8].forEach((f,i)=>setTimeout(()=>burst(w*f, innerHeight*0.35, 36, 1.6), i*180));
+  const img=document.querySelector('h1 img'); if (img){ img.classList.remove('sway'); void img.offsetWidth; img.classList.add('sway'); }
+}
+function buzz(){ try{ navigator.vibrate && navigator.vibrate(12); }catch(e){} }
+const _num = {};
+function setNum(id, val){
+  const el=document.getElementById(id); if (!el) return;
+  const prev = _num[id];
+  _num[id]=val;
+  if (REDUCED || prev===undefined || prev===val || typeof val!=='number'){ el.textContent=val; if (prev!==undefined && prev!==val) bump(el); return; }
+  const start=performance.now(), from=prev, dur=500;
+  const step=t=>{ const k=Math.min(1,(t-start)/dur); el.textContent=Math.round(from+(val-from)*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); bump(el);
+}
+function bump(el){ el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function checkBurst(cb){ const r=cb.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2); buzz(); }
+
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('on'),1800); }
 function trackOptions(sel, withAll){
-  sel.innerHTML = (withAll?'<option value="all">Tất cả</option>':'') + Object.entries(NOTE_TRACKS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  sel.innerHTML = (withAll?'<option value="all">All</option>':'') + Object.entries(NOTE_TRACKS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 }
 
 function renderHeader(){
   const d = new Date();
-  document.getElementById('todayLabel').textContent = `${WD[d.getDay()]==='CN'?'Chủ nhật':'Thứ '+(d.getDay()+1)}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+  document.getElementById('todayLabel').textContent = d.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long', year:'numeric'});
   document.getElementById('quote').textContent = QUOTES[d.getDate()%QUOTES.length];
-  document.getElementById('zhStreak').textContent = streakZh();
-  document.getElementById('techStreak').textContent = streakTech();
-  document.getElementById('bestStreak').textContent = bestZh();
+  const zs=streakZh(), ts=streakTech();
+  setNum('zhStreak', zs); setNum('techStreak', ts); setNum('bestStreak', bestZh());
+  document.getElementById('zhStreak').parentElement.classList.toggle('hot', zs>0);
+  document.getElementById('techStreak').parentElement.classList.toggle('hot', ts>0);
   const cur = currentLesson(), total = allSteps().length, done = total-undoneSteps().length;
-  document.getElementById('hskPos').textContent = cur ? `HSK${cur.lv}·B${cur.n}` : 'Xong!';
-  document.getElementById('hskPct').textContent = `tiến độ HSK 2–5: ${Math.round(done/total*100)}%`;
+  document.getElementById('hskPos').textContent = cur ? `HSK${cur.lv}·L${cur.n}` : 'Done!';
+  document.getElementById('hskPct').textContent = `HSK 2–5 progress: ${Math.round(done/total*100)}%`;
 }
 
 function renderToday(){
   const day = ensureToday();
   const box = document.getElementById('todayList');
-  if (!day.items.length){ box.innerHTML='<div class="empty">Hôm nay không có gì trong kế hoạch.</div>'; return; }
+  if (!day.items.length){ box.innerHTML='<div class="empty">Nothing planned for today.</div>'; return; }
   box.innerHTML = day.items.map((it,i)=>{
     let tag,title,desc,url;
     if (it.kind==='zh'){
-      tag='<span class="tag zh">中文</span>'; title=zhLabel(it); desc=zhDesc(it); url=zhLink(it.lv,it.n,it.ph);
+      tag='<span class="tag zh">中文</span>'; title=zhLabel(it); desc=zhDesc(it); url = it.ph==='learn' ? zhLink(it.lv,it.n,'learn') : '';
     } else {
       const m = it.id ? modById(it.id) : null;
       tag=`<span class="tag tech">${esc(TRACKS[it.track].name)}</span>`;
-      title = m ? m.t : 'Hết lộ trình: ôn lại hoặc tự chọn bài';
-      desc = m ? [m.d, (m.due<TODAY && !it.done ? '<span style="color:var(--zh);font-weight:600">trễ </span>' : '') + 'hạn ' + dmy(m.due)].filter(Boolean).join(' · ') : ''; url = m ? m.u : '';
+      title = m ? m.t : 'Roadmap finished: review or pick your own lesson';
+      desc = m ? [m.d, (m.due<TODAY && !it.done ? '<span style="color:var(--zh);font-weight:600">overdue · </span>' : '') + 'due ' + dmy(m.due)].filter(Boolean).join(' · ') : ''; url = m ? m.u : '';
     }
     return `<div class="item ${it.done?'done':''}">
       <input type="checkbox" data-i="${i}" ${it.done?'checked':''}>
-      <div class="body"><div class="t">${tag}${esc(title)}</div>${desc?`<div class="d">${it.kind==='tech'?desc.replace(/^([^<]*?)( · |$)/,(a,b,c)=>esc(b)+c):esc(desc)}</div>`:''}</div>
-      ${url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(url)}">Mở bài</a>`:''}
+      <div class="body"><div class="t">${tag}${esc(title)} <span class="small muted" style="font-weight:400;white-space:nowrap">· ~${fmtMin(estMin(it))}${it.id&&it.id.startsWith('ja')?' (spread over the week)':''}</span></div>${desc?`<div class="d">${it.kind==='tech'?desc.replace(/^([^<]*?)( · |$)/,(a,b,c)=>esc(b)+c):esc(desc)}</div>`:''}</div>
+      ${url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(url)}">Open</a>`:''}${it.kind==='zh'&&it.ph==='ex'?`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px">${exButtons(it.lv,it.n,'')}</div>`:''}
     </div>`;
-  }).join('') + (day.rest ? '<div class="d muted small" style="margin-top:8px">Hôm nay nghỉ kỹ năng, chỉ giữ chuỗi tiếng Trung.</div>' : '')
-    + (()=>{ const o=overdue().length; return o ? `<div class="small" style="margin-top:8px;color:var(--zh)">Đang có ${o} mục trễ hạn trong lộ trình. Bấm "+ Hôm nay" ở tab Kỹ năng để bù.</div>` : '<div class="small muted" style="margin-top:8px">Lộ trình đang đúng tiến độ.</div>'; })();
+  }).join('') + (day.rest ? '<div class="d muted small" style="margin-top:8px">Skills day off. Just keep your Chinese streak.</div>' : '')
+    + (()=>{ const o=overdue().length; return o ? `<div class="small" style="margin-top:8px;color:var(--zh)">${o} roadmap item${o>1?'s are':' is'} overdue. Tap "+ Today" in Skills to catch up.</div>` : '<div class="small muted" style="margin-top:8px">Roadmap on track.</div>'; })();
+  { const tot = day.items.reduce((a,i)=>a+estMin(i),0), left = day.items.filter(i=>!i.done).reduce((a,i)=>a+estMin(i),0), dn = day.items.filter(i=>i.done).length;
+    document.getElementById('todaySum').textContent = `${day.items.length} tasks · ~${fmtMin(tot)} total · ${dn}/${day.items.length} done${left&&dn?` · ~${fmtMin(left)} left`:''}`; }
   box.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
-    const it = day.items[+cb.dataset.i]; it.done = cb.checked;
+    const idx=+cb.dataset.i, it = day.items[idx]; it.done = cb.checked;
     if (it.kind==='zh'){ if(it.done) S.zh.done[it.key]=TODAY; else delete S.zh.done[it.key]; }
     else if (it.id){ if(it.done) S.tech.done[it.id]=TODAY; else delete S.tech.done[it.id]; }
+    if (it.done) checkBurst(cb);
     save(); renderAll();
-    if (day.items.every(x=>x.done)) toast('Xong hết hôm nay. 加油!');
+    if (it.done){ const row=document.querySelectorAll('#todayList .item')[idx]; row && row.classList.add('justdone'); }
+    if (it.done && day.items.every(x=>x.done)){ toast('All done for today. 加油!'); bigCelebrate(); }
   });
 }
 
@@ -747,18 +953,19 @@ function renderHeat(){
     k=addDays(k,1);
   }
   h.innerHTML = html;
+
 }
 
 function renderWeek(){
   document.getElementById('weekView').innerHTML = [1,2,3,4,5,6,0].map(d=>{
     const t=S.week[d]; const on = d===new Date().getDay();
-    return `<div style="display:flex;justify-content:space-between;padding:4px 0;${on?'font-weight:700':''}"><span>${WD[d]}</span><span>中文 + ${esc((WEEK_MODES[t]||'nghỉ').toLowerCase())}</span></div>`;
+    return `<div style="display:flex;justify-content:space-between;padding:4px 0;${on?'font-weight:700':''}"><span>${WD[d]}</span><span>中文 + ${esc((WEEK_MODES[t]||'rest').toLowerCase())}</span></div>`;
   }).join('');
 }
 
 function renderTodayTasks(){
   const list = S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);
-  document.getElementById('todayTasks').innerHTML = list.length ? list.map(taskRow).join('') : '<div class="empty">Không có task nào.</div>';
+  document.getElementById('todayTasks').innerHTML = list.length ? list.map(taskRow).join('') : '<div class="empty">No tasks.</div>';
   bindTasks(document.getElementById('todayTasks'));
 }
 
@@ -766,7 +973,7 @@ let viewLv = null;
 function renderZh(){
   const cur = currentLesson();
   if (viewLv===null) viewLv = cur ? cur.lv : 5;
-  document.getElementById('zhRule').textContent = viewLv<=3 ? 'HSK 2–3: mỗi ngày 1 bài mới + 1 bài tập' : 'HSK 4–5: 1 ngày bài mới, 1 ngày bài tập';
+  document.getElementById('zhRule').textContent = viewLv<=3 ? 'HSK 2–3: one new lesson + one exercise set a day' : 'HSK 4–5: new lesson one day, exercises the next';
   document.getElementById('lvTabs').innerHTML = [2,3,4,5].map(l=>`<button data-lv="${l}" class="${l===viewLv?'on':''}">HSK ${l}</button>`).join('');
   document.querySelectorAll('#lvTabs button').forEach(b=>b.onclick=()=>{viewLv=+b.dataset.lv; renderZh();});
   document.getElementById('lvYt').href = S.zh.playlists[viewLv] || YT(`Tiếng Trung Lý Dinh Trân HSK${viewLv}`);
@@ -775,48 +982,157 @@ function renderZh(){
     const a=S.zh.done[`${viewLv}-${n}-learn`], b=S.zh.done[`${viewLv}-${n}-ex`];
     if (a&&b) doneCnt++;
     const isCur = cur && cur.lv===viewLv && cur.n===n;
-    const fmt = v => v ? (v==='pre'?'đã học':v.slice(5).split('-').reverse().join('/')) : '';
+    const fmt = v => v ? (v==='pre'?'done':v.slice(5).split('-').reverse().join('/')) : '';
     rows += `<tr class="${isCur?'cur':''}">
-      <td><b>Bài ${n}</b>${isCur?' <span class="tag zh">đang học</span>':''}</td>
+      <td><b>Lesson ${n}</b>${isCur?' <span class="tag zh">current</span>':''}</td>
       <td><label><input type="checkbox" data-k="${viewLv}-${n}-learn" ${a?'checked':''}> <span class="small muted">${fmt(a)}</span></label></td>
       <td><label><input type="checkbox" data-k="${viewLv}-${n}-ex" ${b?'checked':''}> <span class="small muted">${fmt(b)}</span></label></td>
-      <td class="row"><a class="btn sm" target="_blank" rel="noopener" href="${esc(zhLink(viewLv,n,'learn'))}">Video</a><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(zhLink(viewLv,n,'ex'))}">Bài tập</a></td>
-      <td><button class="btn ghost sm" data-edit="${viewLv}-${n}">Sửa link</button></td>
+      <td class="row"><a class="btn sm" target="_blank" rel="noopener" href="${esc(zhLink(viewLv,n,'learn'))}">Video</a>${exButtons(viewLv,n,'ghost')}</td>
+      <td><button class="btn ghost sm" data-edit="${viewLv}-${n}">Edit links</button></td>
     </tr>`;
   }
   document.getElementById('lessonTable').innerHTML = rows;
   document.getElementById('lvBar').style.width = (doneCnt/HSK[viewLv]*100)+'%';
-  document.querySelectorAll('#lessonTable input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+  document.querySelectorAll('#lessonTable input[type=checkbox]').forEach(cb=>cb.onchange=()=>{ if (cb.checked) checkBurst(cb);
     if (cb.checked) S.zh.done[cb.dataset.k]=TODAY; else delete S.zh.done[cb.dataset.k];
     const it = (S.days[TODAY]?.items||[]).find(i=>i.key===cb.dataset.k); if (it) it.done=cb.checked;
     save(); renderAll();
   });
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
     const k=b.dataset.edit; const L=S.zh.links[k]||{};
-    const v1 = prompt('Link video bài này (để trống = dùng mặc định):', L.learn||''); if (v1===null) return;
-    const v2 = prompt('Link bài tập (để trống = dùng mặc định):', L.ex||''); if (v2===null) return;
-    S.zh.links[k] = {learn:v1.trim(), ex:v2.trim()}; save(); renderAll(); toast('Đã lưu link');
+    const v1 = prompt('Video link for this lesson (leave empty for default):', L.learn||''); if (v1===null) return;
+    const v2 = prompt('Exercise link (leave empty for default):', L.ex||''); if (v2===null) return;
+    S.zh.links[k] = {learn:v1.trim(), ex:v2.trim()}; save(); renderAll(); toast('Links saved');
   });
 }
 
+const TRACK_COLOR = {ga4:'#a0136f', sql:'#6b0144', growth:'#c8479a', ads:'#850155', crm:'#b0307e', job:'#00897b', proj:'#f0a6d8'};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PLAN_FIRST = PLAN[0].due.slice(0,7), PLAN_LAST = PLAN[PLAN.length-1].due.slice(0,7);
+let ovMonth = (TODAY.slice(0,7) < PLAN_FIRST) ? PLAN_FIRST : (TODAY.slice(0,7) > PLAN_LAST ? PLAN_LAST : TODAY.slice(0,7));
+let ovSel = TODAY;
+const dnum = k => Date.parse(k)/864e5;
+const addM = (ym, n) => { const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+// ước tính ngày bắt đầu của mỗi bài = ngày sau hạn của bài trước cùng môn
+const START = (()=>{ const o={}; for (const k in CURR){ let prev=null; for (const m of CURR[k]){ o[m.id] = prev ? addDays(prev,1) : (m.due < '2026-12-01' ? m.due : (m.due.slice(0,7)===PLAN_FIRST ? PLAN_FIRST+'-01' : addDays(m.due,-6))); prev=m.due; } } return o; })();
+function renderOverview(){
+  const ym = ovMonth, [y,mo] = ym.split('-').map(Number);
+  const first = ym+'-01', dim = new Date(y,mo,0).getDate(), last = ym+'-'+String(dim).padStart(2,'0');
+  const inMonth = PLAN.filter(m=>m.due>=first && m.due<=last);
+  const doneN = inMonth.filter(m=>S.tech.done[m.id]).length, lateN = inMonth.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
+  const pos = k => (Math.max(0, Math.min(dim, dnum(k)-dnum(first)))/dim*100);
+  // spans per track
+  const spans = Object.keys(TRACKS).map(k=>{
+    const items = CURR[k].filter(m=>START[m.id]<=last && m.due>=first);
+    if (!items.length) return '';
+    const st = items.map(m=>START[m.id]).sort()[0], en = items.map(m=>m.due).sort().at(-1);
+    const s0 = st<first?first:st, e0 = en>last?last:en;
+    const days = Math.round(dnum(e0)-dnum(s0))+1;
+    const due = items.filter(m=>m.due>=first && m.due<=last), dn = due.filter(m=>S.tech.done[m.id]).length;
+    const left = pos(s0), width = Math.max(4, pos(addDays(e0,1))-left);
+    const hrs = due.reduce((a,m)=>a+modMin(m),0);
+    const label = `${due.length} item${due.length>1?'s':''} · ~${fmtMin(hrs)} · ${days} day${days>1?'s':''} · ${dmy(s0)}–${dmy(e0)}${dn?` · ${dn} done`:''}`;
+    return `<div class="span-row"><div class="nm" title="${esc(TRACKS[k].name)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[k]};margin-right:6px"></i>${esc(TRACKS[k].name)}</div>
+      <div class="span-track"><div class="span-bar" style="left:${left}%;width:${width}%;background:${TRACK_COLOR[k]}" title="${esc(label)}">${esc(label)}</div>${TODAY>=first&&TODAY<=last?`<div class="span-today" style="left:${pos(TODAY)+50/dim}%"></div>`:''}</div></div>`;
+  }).join('');
+  // calendar
+  const lead = (new Date(y,mo-1,1).getDay()+6)%7; let cells='';
+  for (let i=0;i<lead;i++) cells+='<div class="day out"></div>';
+  for (let d=1; d<=dim; d++){
+    const k = ym+'-'+String(d).padStart(2,'0'); const items = inMonth.filter(m=>m.due===k);
+    cells += `<button class="day ${k===TODAY?'today':''} ${k===ovSel?'sel':''}" data-day="${k}"><div class="dn">${d}</div>
+      <div class="chips">${items.slice(0,3).map(m=>`<span class="chip ${S.tech.done[m.id]?'done':''}" style="background:${TRACK_COLOR[m.track]}">${esc(m.t)}</span>`).join('')}${items.length>3?`<span class="small muted">+${items.length-3}</span>`:''}</div>
+      <div class="dots">${items.map(m=>`<i class="${S.tech.done[m.id]?'done':''}" style="background:${TRACK_COLOR[m.track]}"></i>`).join('')}</div></button>`;
+  }
+  const selItems = PLAN.filter(m=>m.due===ovSel);
+  const selMin = selItems.reduce((a,m)=>a+modMin(m),0);
+  const selHtml = ovSel.slice(0,7)===ym ? `<div class="ov-day"><div class="small" style="font-weight:600;margin-bottom:4px">${selItems.length?`${selItems.length} due · ~${fmtMin(selMin)} · `:''}Due ${new Date(dnum(ovSel)*864e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</div>${
+    selItems.length ? selItems.map(m=>`<div class="small" style="padding:3px 0"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[m.track]};margin-right:6px"></i>${S.tech.done[m.id]?'<s>':''}${esc(m.t)}${S.tech.done[m.id]?'</s>':''} <span class="muted">· ${esc(TRACKS[m.track].name)} · ~${fmtMin(modMin(m))}</span></div>`).join('') : '<div class="small muted">Nothing due this day.</div>'}</div>` : '';
+  return `<div class="card">
+    <div class="ov-head"><h2 style="margin:0">Month overview</h2>
+      <div class="ov-nav"><button data-ov="-1" ${ym<=PLAN_FIRST?'disabled':''}>‹</button><b>${MONTHS[mo-1]} ${y}</b><button data-ov="1" ${ym>=PLAN_LAST?'disabled':''}>›</button></div></div>
+    <div class="ov-stats">${inMonth.length} items due this month · ~${fmtMin(inMonth.reduce((a,m)=>a+modMin(m),0))} of skills work + ~55 min/day Chinese · ${doneN} done${lateN?` · <span style="color:var(--zh);font-weight:600">${lateN} overdue</span>`:''}</div>
+    <div style="margin-top:10px">${spans || '<div class="small muted">No roadmap items this month.</div>'}</div>
+    <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
+    ${selHtml}
+  </div>`;
+}
+
+const GOAL = {
+  date:'2027-05-31',
+  title:'Offer by 31 May 2027',
+  quote:'A content strategist who runs content like a growth program. At LivWell I set OKRs, tested hypotheses and tracked the funnel from reach to leads. Now I\'m adding GA4, SQL and CRM automation.',
+  tiers:[['Main','CRM / Lifecycle Marketing Associate'],['Safe','Content Strategist, data-driven'],['Stretch','Growth Marketing Associate']],
+  miles:[['GA cert','2026-12-31','g11'],['LTVP + PLOC','2027-01-22','j3'],['Project 1','2027-01-31','p1g'],['Website','2027-02-28','w2'],['Apply from 1/3','2027-03-01',null],['Portfolio done','2027-03-20','w3'],['Offer','2027-05-31',null]]
+};
+function renderGoal(){
+  const left = Math.max(0, Math.round(dnum(GOAL.date)-dnum(TODAY)));
+  const all = PLAN.filter(m=>!m.id.startsWith('jc')&&!m.id.startsWith('ja'));
+  const pct = Math.round(all.filter(m=>S.tech.done[m.id]).length/all.length*100);
+  let nextSet=false;
+  const miles = GOAL.miles.map(([n,d,id])=>{
+    const ok = id ? !!S.tech.done[id] : d<TODAY;
+    let cls = ok?'ok':''; if(!ok && !nextSet){ cls='next'; nextSet=true; }
+    return `<span class="gmile ${cls}">${ok?'✓ ':''}${esc(n)} · ${dmy(d)}</span>`;
+  }).join('');
+  return `<div class="goal">
+    <div class="glabel">My goal</div>
+    <div class="gtitle">${esc(GOAL.title)}</div>
+    <span class="gcount">${left} days left</span>
+    <div class="gquote">“${esc(GOAL.quote)}”</div>
+    <div class="gtiers">${GOAL.tiers.map(([k,v])=>`<div class="gtier"><b>${esc(k)}</b>${esc(v)}</div>`).join('')}</div>
+    <div class="gsmall">Roadmap ${pct}% done</div>
+    <div class="gbar"><i style="width:${pct}%"></i></div>
+    <div class="gmiles">${miles}</div>
+  </div>`;
+}
+let roadView = 'track', hideDone = false;
+try{ roadView = localStorage.getItem(LS+'_view') || 'track'; hideDone = !!localStorage.getItem(LS+'_hide'); }catch(e){}
 function renderRoad(){
   const plannedIds = new Set((S.days[TODAY]?.items||[]).map(i=>i.id).filter(Boolean));
-  document.getElementById('roadList').innerHTML = Object.entries(TRACKS).map(([k,tr])=>{
-    const mods = CURR[k]; const done = mods.filter(m=>S.tech.done[m.id]).length;
-    const late = mods.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
-    const last = mods.length ? dmy(mods[mods.length-1].due) : '';
-    return `<div class="card">
-      <h2>${esc(tr.name)} <span class="small muted">${done}/${mods.length} · xong trước ${last}${late?` · <span style="color:var(--zh)">${late} trễ</span>`:''}</span></h2>
-      <div class="bar tech" style="margin-bottom:8px"><b style="width:${done/mods.length*100}%"></b></div>
-      ${mods.map(m=>`<div class="mod ${S.tech.done[m.id]?'done':''}">
+  const modRow = (m, showTrack) => `<div class="mod ${S.tech.done[m.id]?'done':''}">
         <input type="checkbox" data-m="${m.id}" ${S.tech.done[m.id]?'checked':''} style="margin-top:3px">
-        <div style="flex:1"><div class="mt">${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">hạn ${dmy(m.due)}</span>${m.d?' · '+esc(m.d):''}</div></div>
-        <div class="row">${m.u?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(m.u)}">Mở</a>`:''}
-        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${k}">+ Hôm nay</button>`:''}</div>
-      </div>`).join('')}
-    </div>`;
-  }).join('');
-  document.querySelectorAll('#roadList [data-m]').forEach(cb=>cb.onchange=()=>{
+        <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]}22;color:${TRACK_COLOR[m.track]}">${esc(TRACKS[m.track].name)}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due ${dmy(m.due)}</span> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
+        <div class="row">${m.u?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(m.u)}">Open</a>`:''}
+        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}</div>
+      </div>`;
+  const toggle = `<div class="viewtoggle"><span class="small muted">View by</span>
+      <button data-view="track" class="${roadView==='track'?'on':''}">Track</button>
+      <button data-view="date" class="${roadView==='date'?'on':''}">Date</button>
+      ${roadView==='date'?`<label class="small muted" style="margin-left:auto"><input type="checkbox" id="hideDone" ${hideDone?'checked':''}> hide done</label>`:''}</div>`;
+  let body = '';
+  if (roadView==='track'){
+    body = Object.entries(TRACKS).map(([k,tr])=>{
+      const mods = CURR[k]; const done = mods.filter(m=>S.tech.done[m.id]).length;
+      const late = mods.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
+      const last = mods.length ? dmy(mods[mods.length-1].due) : '';
+      return `<div class="card">
+        <h2>${esc(tr.name)} <span class="small muted">${done}/${mods.length} · finish by ${last}${late?` · <span style="color:var(--zh)">${late} overdue</span>`:''}</span></h2>
+        <div class="bar tech" style="margin-bottom:8px"><b style="width:${done/mods.length*100}%"></b></div>
+        ${mods.map(m=>modRow(m,false)).join('')}
+      </div>`;
+    }).join('');
+  } else {
+    // group by week (Mon–Sun)
+    const monday = k => { let d=k; while (wday(d)!==1) d=addDays(d,-1); return d; };
+    const weeks = {};
+    PLAN.filter(m=>!(hideDone && S.tech.done[m.id])).forEach(m=>{ const w=monday(m.due); (weeks[w]=weeks[w]||[]).push(m); });
+    const thisWeek = monday(TODAY);
+    body = Object.keys(weeks).sort().map(w=>{
+      const items = weeks[w], mins = items.reduce((a,m)=>a+modMin(m),0), dn = items.filter(m=>S.tech.done[m.id]).length;
+      const label = w===thisWeek ? 'This week' : w===addDays(thisWeek,7) ? 'Next week' : `Week of ${dmy(w)}`;
+      return `<div class="card ${w===thisWeek?'thisweek':''}" ${w===thisWeek?'id="wk-now"':''}>
+        <h2>${label} <span class="small muted">${dmy(w)}–${dmy(addDays(w,6))} · ${items.length} items · ~${fmtMin(mins)}${dn?` · ${dn} done`:''}</span></h2>
+        ${items.map(m=>modRow(m,true)).join('')}
+      </div>`;
+    }).join('') || '<div class="card"><div class="empty">Everything is done.</div></div>';
+  }
+  document.getElementById('roadList').innerHTML = renderGoal() + renderOverview() + toggle + body;
+  document.querySelectorAll('#roadList [data-view]').forEach(b=>b.onclick=()=>{ roadView=b.dataset.view; try{localStorage.setItem(LS+'_view',roadView);}catch(e){} renderRoad(); if(roadView==='date'){ const el=document.getElementById('wk-now'); el && el.scrollIntoView({behavior:'smooth',block:'start'}); } });
+  const hd=document.getElementById('hideDone'); if (hd) hd.onchange=()=>{ hideDone=hd.checked; try{localStorage.setItem(LS+'_hide',hideDone?'1':'');}catch(e){} renderRoad(); };
+  document.querySelectorAll('#roadList [data-ov]').forEach(b=>b.onclick=()=>{ ovMonth = addM(ovMonth, +b.dataset.ov); ovSel = ovMonth===TODAY.slice(0,7) ? TODAY : (PLAN.find(m=>m.due.startsWith(ovMonth))||{due:ovMonth+'-01'}).due; renderRoad(); });
+  document.querySelectorAll('#roadList [data-day]').forEach(b=>b.onclick=()=>{ ovSel=b.dataset.day; renderRoad(); });
+  document.querySelectorAll('#roadList [data-m]').forEach(cb=>cb.onchange=()=>{ if (cb.checked) checkBurst(cb);
     if (cb.checked) S.tech.done[cb.dataset.m]=TODAY; else delete S.tech.done[cb.dataset.m];
     const it=(S.days[TODAY]?.items||[]).find(i=>i.id===cb.dataset.m); if(it) it.done=cb.checked;
     save(); renderAll();
@@ -825,7 +1141,7 @@ function renderRoad(){
     const day=ensureToday();
     // nếu môn hôm nay chưa làm và đang trỏ bài khác, giữ nguyên; chỉ thêm bài mới
     day.items.push({kind:'tech', track:b.dataset.tr, id:b.dataset.add, done:false});
-    day.rest=false; save(); renderAll(); toast('Đã thêm vào hôm nay');
+    day.rest=false; save(); renderAll(); toast('Added to today');
   });
 }
 
@@ -834,10 +1150,10 @@ function renderNotes(){
   const q = (document.getElementById('nSearch').value||'').toLowerCase();
   const list = S.notes.filter(n=>(f==='all'||n.track===f) && (!q || n.text.toLowerCase().includes(q))).sort((a,b)=>b.ts-a.ts);
   document.getElementById('noteList').innerHTML = list.length ? list.map(n=>`<div class="note">
-    <div class="meta"><span><span class="tag ${n.track==='zh'?'zh':'tech'}">${esc(NOTE_TRACKS[n.track]||n.track)}</span>${n.date.split('-').reverse().join('/')}</span><button class="x" data-del="${n.id}" title="Xoá">×</button></div>
-    <div class="tx">${esc(n.text)}</div></div>`).join('') : '<div class="empty">Chưa có ghi chú.</div>';
+    <div class="meta"><span><span class="tag ${n.track==='zh'?'zh':'tech'}">${esc(NOTE_TRACKS[n.track]||n.track)}</span>${n.date.split('-').reverse().join('/')}</span><button class="x" data-del="${n.id}" title="Delete">×</button></div>
+    <div class="tx">${esc(n.text)}</div></div>`).join('') : '<div class="empty">No notes yet.</div>';
   document.querySelectorAll('#noteList [data-del]').forEach(b=>b.onclick=()=>{
-    if (!confirm('Xoá ghi chú này?')) return;
+    if (!confirm('Delete this note?')) return;
     S.notes = S.notes.filter(n=>n.id!==b.dataset.del); save(); renderNotes();
   });
 }
@@ -851,18 +1167,18 @@ function taskRow(t){
   return `<div class="task ${t.done?'done':''}">
     <input type="checkbox" data-t="${t.id}" ${t.done?'checked':''}>
     <span class="tt">${t.track && t.track!=='other'?`<span class="tag ${t.track==='zh'?'zh':'tech'}">${esc(NOTE_TRACKS[t.track])}</span>`:''}${esc(t.text)}</span>
-    ${t.due?`<span class="due ${over?'over':''}">${over?'trễ · ':''}${t.due.split('-').reverse().slice(0,2).join('/')}</span>`:''}
-    <button class="x" data-tdel="${t.id}" title="Xoá">×</button></div>`;
+    ${t.due?`<span class="due ${over?'over':''}">${over?'overdue · ':''}${t.due.split('-').reverse().slice(0,2).join('/')}</span>`:''}
+    <button class="x" data-tdel="${t.id}" title="Delete">×</button></div>`;
 }
 function bindTasks(root){
-  root.querySelectorAll('[data-t]').forEach(cb=>cb.onchange=()=>{ const t=S.tasks.find(x=>x.id===cb.dataset.t); t.done=cb.checked; save(); renderAll(); });
+  root.querySelectorAll('[data-t]').forEach(cb=>cb.onchange=()=>{ const t=S.tasks.find(x=>x.id===cb.dataset.t); t.done=cb.checked; if(t.done) checkBurst(cb); save(); renderAll(); });
   root.querySelectorAll('[data-tdel]').forEach(b=>b.onclick=()=>{ S.tasks=S.tasks.filter(x=>x.id!==b.dataset.tdel); save(); renderAll(); });
 }
 function renderTasks(){
   const show = document.getElementById('tShowDone').checked;
   const list = S.tasks.filter(t=>show||!t.done).sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));
   const box=document.getElementById('taskList');
-  box.innerHTML = list.length ? list.map(taskRow).join('') : '<div class="empty">Trống. Thêm task ở trên.</div>';
+  box.innerHTML = list.length ? list.map(taskRow).join('') : '<div class="empty">Empty. Add a task above.</div>';
   bindTasks(box);
 }
 
@@ -890,6 +1206,13 @@ function renderAll(){
 
 /* ================== EVENTS ================== */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+// laptop: phím 1–6 để chuyển tab
+document.addEventListener('keydown', e=>{
+  if (e.metaKey||e.ctrlKey||e.altKey) return;
+  const t=e.target; if (t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)) return;
+  const tabs=['today','zh','road','notes','tasks','settings'], i=+e.key-1;
+  if (i>=0 && i<tabs.length){ showTab(tabs[i]); e.preventDefault(); }
+});
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showTab(b.dataset.go));
 function showTab(t){
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
@@ -902,14 +1225,14 @@ document.getElementById('extraZh').onclick=()=>{
   const day=ensureToday();
   const have=new Set(day.items.filter(i=>i.kind==='zh').map(i=>i.key));
   const next=undoneSteps(have)[0];
-  if(!next){ toast('Hết bài rồi!'); return; }
-  day.items.push(zhItem(next)); save(); renderAll(); toast('Đã thêm: '+zhLabel(next));
+  if(!next){ toast('No lessons left!'); return; }
+  day.items.push(zhItem(next)); save(); renderAll(); toast('Added: '+zhLabel(next));
 };
 
 [['qnTrack',false],['nTrack',false],['nFilter',true],['tTrack',false]].forEach(([id,all])=>trackOptions(document.getElementById(id),all));
 document.getElementById('tTrack').value='other';
-document.getElementById('qnSave').onclick=()=>{ if(addNote(qnTrack.value, qnText.value)){ qnText.value=''; renderNotes(); toast('Đã lưu ghi chú'); } };
-document.getElementById('nSave').onclick=()=>{ if(addNote(nTrack.value, nText.value)){ nText.value=''; renderNotes(); toast('Đã lưu'); } };
+document.getElementById('qnSave').onclick=()=>{ if(addNote(qnTrack.value, qnText.value)){ qnText.value=''; renderNotes(); toast('Note saved'); } };
+document.getElementById('nSave').onclick=()=>{ if(addNote(nTrack.value, nText.value)){ nText.value=''; renderNotes(); toast('Saved'); } };
 document.getElementById('nFilter').onchange=renderNotes;
 document.getElementById('nSearch').oninput=renderNotes;
 
@@ -927,17 +1250,17 @@ document.getElementById('sSetPos').onclick=()=>{
   setPosition(S, lv, n);
   const day=ensureToday(); day.items = day.items.filter(i=>i.kind!=='zh' || i.done);
   if (!day.items.some(i=>i.kind==='zh')) day.items.unshift(...genZh());
-  viewLv=lv; save(); renderAll(); renderSettings(); toast(`Bắt đầu từ HSK ${lv} bài ${n}`);
+  viewLv=lv; save(); renderAll(); renderSettings(); toast(`Starting from HSK ${lv} lesson ${n}`);
 };
 document.getElementById('plSave').onclick=()=>{
   document.querySelectorAll('[data-pl]').forEach(i=>{ const v=i.value.trim(); if(v) S.zh.playlists[i.dataset.pl]=v; else delete S.zh.playlists[i.dataset.pl]; });
-  save(); renderAll(); toast('Đã lưu link');
+  save(); renderAll(); toast('Links saved');
 };
 document.getElementById('weekSave').onclick=()=>{
   document.querySelectorAll('[data-wd]').forEach(s=>S.week[s.dataset.wd]=s.value);
-  replanToday(); renderAll(); toast('Đã lưu lịch tuần');
+  replanToday(); renderAll(); toast('Schedule saved');
 };
-document.getElementById('replan').onclick=()=>{ replanToday(); renderAll(); toast('Đã tạo lại kế hoạch'); };
+document.getElementById('replan').onclick=()=>{ replanToday(); renderAll(); toast('Plan rebuilt'); };
 document.getElementById('exp').onclick=()=>{
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`juliup-backup-${TODAY}.json`; a.click();
@@ -945,13 +1268,13 @@ document.getElementById('exp').onclick=()=>{
 document.getElementById('imp').onchange=e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader(); r.onload=()=>{
-    try{ const d=JSON.parse(r.result); if(!d.zh||!d.days) throw 0; S=SY.gist ? mergeState(S, d) : normalize(d); save(); renderAll(); renderSettings(); toast('Đã nhập backup'); }
-    catch(err){ toast('File không hợp lệ'); }
+    try{ const d=JSON.parse(r.result); if(!d.zh||!d.days) throw 0; S=SY.gist ? mergeState(S, d) : normalize(d); save(); renderAll(); renderSettings(); toast('Backup imported'); }
+    catch(err){ toast('Invalid file'); }
   }; r.readAsText(f);
 };
 document.getElementById('reset').onclick=()=>{
-  if(!confirm('Xoá toàn bộ streak, ghi chú, task? Không khôi phục được.' + (SY.gist?' Dữ liệu đồng bộ trên GitHub cũng bị xoá.':''))) return;
-  S=fresh(); saveLocal(); syncNow(true); renderAll(); renderSettings(); toast('Đã xoá');
+  if(!confirm('Delete all streaks, notes and tasks? This cannot be undone.' + (SY.gist?' Synced data on GitHub will be wiped too.':''))) return;
+  S=fresh(); saveLocal(); syncNow(true); renderAll(); renderSettings(); toast('Deleted');
 };
 
 migrate(); renderAll();
@@ -963,13 +1286,13 @@ let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; document.getElementById('installBtn').classList.remove('hide'); });
 document.getElementById('installBtn').onclick=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt=null; document.getElementById('installBtn').classList.add('hide'); };
 document.getElementById('syncConnect').onclick=async()=>{
-  const tok=document.getElementById('syncToken').value.trim(); if(!tok){ toast('Dán token vào trước nha'); return; }
-  SY={token:tok}; setSyncStatus('Đang kết nối...');
-  try{ SY.gist = await findOrCreateGist(); saveSync(); await syncNow(); renderSync(); toast('Đã bật đồng bộ'); document.getElementById('syncToken').value=''; }
-  catch(e){ SY={}; saveSync(); renderSync(); setSyncStatus(e.message==='401'?'Token không đúng, thử lại':'Kết nối không được ('+e.message+')', true); }
+  const tok=document.getElementById('syncToken').value.trim(); if(!tok){ toast('Paste your token first'); return; }
+  SY={token:tok}; setSyncStatus('Connecting...');
+  try{ SY.gist = await findOrCreateGist(); saveSync(); await syncNow(); renderSync(); toast('Sync is on'); document.getElementById('syncToken').value=''; }
+  catch(e){ SY={}; saveSync(); renderSync(); setSyncStatus(e.message==='401'?'Invalid token, try again':'Could not connect ('+e.message+')', true); }
 };
 document.getElementById('syncBtn').onclick=()=>syncNow();
-document.getElementById('syncOffBtn').onclick=()=>{ if(!confirm('Ngắt đồng bộ trên máy này? Dữ liệu trên máy vẫn giữ nguyên.')) return; SY={}; saveSync(); renderSync(); };
+document.getElementById('syncOffBtn').onclick=()=>{ if(!confirm('Turn off sync on this device? Data on this device stays.')) return; SY={}; saveSync(); renderSync(); };
 
 // mở lại app: sang ngày mới thì tải lại, không thì đồng bộ. Ẩn app thì đẩy thay đổi lên ngay.
 document.addEventListener('visibilitychange', ()=>{
