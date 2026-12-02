@@ -904,6 +904,10 @@ body nav.tabs button.homebtn svg,body nav.tabs button.homebtn.on svg{filter:drop
   body nav.tabs button.homebtn .homelbl{display:none}
 }
 @media(min-width:601px) and (hover:hover){body nav.tabs button:not(.on):not(.homebtn):hover{background:rgba(255,255,255,.35)!important}}
+/* nền phẳng: bỏ vệt màu loang, giữ quả cầu disco */
+body{background:linear-gradient(180deg,#fbfafc 0%,#f5f3f7 100%) fixed!important}
+body.night{background:linear-gradient(180deg,#1d1133 0%,#170d29 50%,#110820 100%) fixed!important}
+body::before{display:none!important}
 </style>
 </head>
 <body>
