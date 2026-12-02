@@ -923,7 +923,7 @@ body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.3</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.4</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -2346,7 +2346,7 @@ const HSK3 = {
   if (typeof P!=='object' || !P) P={}; P.lv=+P.lv||undefined; P.n=+P.n||undefined;
   P.best=P.best||{}; P.mast=P.mast||{}; P.mode=P.mode||'grammar';
   const saveP=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} window.scheduleSync && window.scheduleSync(); };
-  window.reloadPrac=()=>{ try{ P=JSON.parse(localStorage.getItem(KEY))||P; P.best=P.best||{}; P.mast=P.mast||{}; }catch(e){} };
+  window.reloadPrac=()=>{ try{ const old=P; P={...old, ...(JSON.parse(localStorage.getItem(KEY))||{})}; P.best=P.best||{}; P.mast=P.mast||{}; P.wt=P.wt||old.wt; P.st=P.st||old.st; P.mode=P.mode||old.mode; }catch(e){} };
   const $=id=>document.getElementById(id);
   const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const pick=(a,n)=>shuffle(a).slice(0,n);
@@ -2515,7 +2515,7 @@ const HSK3 = {
     fill:['Điền chữ vào câu','Viết chữ còn thiếu trong câu'],
     trans:['Dịch câu','Đọc câu tiếng Việt, viết cả câu tiếng Trung']
   };
-  P.wt = P.wt || Object.keys(WTYPES);
+  P.wt = (P.wt && P.wt.length) ? P.wt : Object.keys(WTYPES);
   function wordsOf(){ return L().w.map(w=>({zh:w[0],py:w[1],vi:w[2]})); }
   function buildWriteQueue(){
     const l=L(), W=wordsOf(), on=new Set(P.wt), q=[];
@@ -2625,7 +2625,7 @@ const HSK3 = {
   /* ---------- speaking practice (speech recognition, scored) ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const STYPES={ sw:['Đọc từ','Nhìn chữ Hán, đọc to'], ss:['Đọc câu','Nhìn câu, đọc to cả câu'], tr:['Dịch nói','Nhìn câu tiếng Việt, nói bằng tiếng Trung'] };
-  P.st = P.st || Object.keys(STYPES);
+  P.st = (P.st && P.st.length) ? P.st : Object.keys(STYPES);
   let SP=null;
   const DIG={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
   const norm=t=>[...(t||'')].map(c=>DIG[c]||c).filter(isHan).join('').replace(/两/g,'二');

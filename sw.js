@@ -1,5 +1,5 @@
 // Đổi số version mỗi lần sửa index.html để điện thoại tải bản mới
-const CACHE = 'juliup-3.3';
+const CACHE = 'juliup-3.4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
