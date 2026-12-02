@@ -267,7 +267,7 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
 .pmodes{margin-bottom:12px;flex-wrap:wrap}
 .gpt{border-top:1px solid var(--line);padding:10px 0}.gpt:first-child{border-top:none}
 .gpt h4{margin:0 0 4px;font-size:15px;color:var(--tech)}.gpt p{margin:0 0 6px}
-.gex{background:var(--tech-soft);border-radius:8px;padding:8px 10px;font-size:14px}.gex .zh{font-size:17px}
+.gex{background:var(--tech-soft);border-radius:8px;padding:8px 10px;font-size:14px}.gpy{color:var(--zh);font-weight:400;font-size:.92em}.gpyl{color:var(--zh);font-size:14px;margin:2px 0}.gex .zh{font-size:17px}
 .vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
 .vlist div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px}.vlist b{font-size:17px;display:block}
 .qhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:6px}
@@ -296,6 +296,16 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
 .wphase{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}
 .wprog{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
 .wctl{justify-content:center;margin-top:10px}
+.wbsec{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.wbsec h4{margin:0 0 4px;color:var(--tech)}
+.wbq{padding:8px 10px;border-radius:10px;margin:6px 0;border:1px solid transparent}.wbq .zh{font-size:17px}
+.wbq.good{background:#eef7ec;border-color:#bfe0b8}.wbq.bad{background:#fdeef2;border-color:#f2c2d2}
+.wbopts{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.wbopts label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.wbbank{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--tech-soft);padding:8px 10px;border-radius:10px;font-size:17px}.wbbank.col{flex-direction:column}
+.wpy,.wpy2{color:var(--zh);font-size:13px}.wbex{margin-top:6px;font-size:14px}.wbq select{font-size:15px;margin-left:4px}
+.item.missed{border-left:4px solid #d32f5b;background:#fff1f4}
+.misstag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#d32f5b;border-radius:6px;padding:1px 7px;margin-right:6px}
+.missbanner{background:#fdeef2;border:1px solid #f2b8c8;color:#8a1440;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.missbanner .btn{margin-left:auto}
 </style>
 </head>
 <body>
@@ -381,7 +391,7 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
       <div class="row" style="margin-bottom:10px"><select id="pLesson" style="flex:1;min-width:200px"></select></div>
       <div class="ptitle" id="pTitle"></div>
       <div class="viewtoggle pmodes" id="pModes">
-        <button data-m="grammar">Grammar</button><button data-m="quiz">Quiz</button><button data-m="words">Write words</button><button data-m="sent">Write sentences</button>
+        <button data-m="grammar">Grammar</button><button data-m="wb">Reading</button><button data-m="quiz">Vocab quiz</button><button data-m="words">Write words</button><button data-m="sent">Write sentences</button>
       </div>
       <div id="pBody"></div>
     </div>
@@ -843,7 +853,54 @@ function ensureToday(){
     S.days[TODAY] = {items:[...genZh(), ...genTech(TODAY)], rest};
     save();
   }
+  carryOver();
   return S.days[TODAY];
+}
+// missed items from earlier days (last 14) that are still not done get moved onto today, flagged red
+function missedItems(){
+  const day=S.days[TODAY], dis=new Set(day.dismissed||[]), zh={}, tech={};
+  for (let i=14;i>=1;i--){
+    const k=addDays(TODAY,-i), d=S.days[k]; if(!d) continue;
+    d.items.forEach(it=>{
+      if (it.done) return;
+      if (it.kind==='zh' && !S.zh.done[it.key] && !dis.has(it.key)) zh[it.key]=zh[it.key]||k;
+      if (it.kind==='tech' && it.id && MOD[it.id] && !S.tech.done[it.id] && !dis.has(it.id)) tech[it.id]=tech[it.id]||k;
+    });
+  }
+  // days the app was never opened: the Chinese quota for that day counts as missed
+  let virt=0, vfrom=null;
+  for (let i=14;i>=1;i--){ const k=addDays(TODAY,-i); if (k<S.start || S.days[k]) continue; const u=undoneSteps(); if(!u.length) break; virt+=STEPS_PER_DAY[u[0].lv]; vfrom=vfrom||k; }
+  if (day.dismissed && day.dismissed.includes('virt')) virt=0;
+  // roadmap items past their due date
+  overdue().forEach(m=>{ if(!dis.has(m.id) && !m.id.startsWith('jc') && !m.id.startsWith('ja')) tech[m.id]=tech[m.id]||m.due; });
+  return {zh,tech,virt,vfrom};
+}
+function carryOver(){
+  const day=S.days[TODAY]; if(!day) return;
+  const {zh,tech,virt,vfrom}=missedItems();
+  const sig=JSON.stringify([Object.keys(zh).sort(),Object.keys(tech).sort(),virt,day.dismissed||[]]);
+  if (day.carrySig===sig) return;
+  day.carrySig=sig;
+  // Chinese: today's quota + every missed step, in course order
+  const nMiss=Object.keys(zh).length+virt;
+  if (nMiss){
+    const doneZh=day.items.filter(i=>i.kind==='zh'&&i.done);
+    const u=undoneSteps(new Set(doneZh.map(i=>i.key)));
+    const quota=u.length?STEPS_PER_DAY[u[0].lv]:0;
+    const want=u.slice(0, nMiss+Math.max(0,quota-doneZh.length)).map((x,i)=>Object.assign(zhItem(x), zh[stepKey(x)]?{from:zh[stepKey(x)]}:(i<nMiss&&vfrom?{from:vfrom}:{})));
+    day.items=[...doneZh, ...want, ...day.items.filter(i=>i.kind!=='zh')];
+  } else day.items.forEach(i=>{ if(i.kind==='zh') delete i.from; });
+  // skills: add each missed item, keep today's own item
+  for (const id in tech){
+    const ex=day.items.find(i=>i.kind==='tech'&&i.id===id);
+    if (ex) ex.from=tech[id];
+    else day.items.push({kind:'tech', track:MOD[id].track, id, done:false, from:tech[id]});
+  }
+  const techIds=new Set(Object.keys(tech));
+  if (techIds.size && !day.rest && !day.items.some(i=>i.kind==='tech'&&!i.from)){
+    const nx=genTech(TODAY, techIds); if (nx.length && nx[0].id) day.items.push(nx[0]);
+  }
+  save();
 }
 function replanToday(){
   const day = ensureToday();
@@ -951,11 +1008,14 @@ function renderHeader(){
   document.getElementById('hskPct').textContent = `HSK 2–5 progress: ${Math.round(done/total*100)}%`;
 }
 
+function confirmSkip(){ return true; }
 function renderToday(){
   const day = ensureToday();
   const box = document.getElementById('todayList');
   if (!day.items.length){ box.innerHTML='<div class="empty">Nothing planned for today.</div>'; return; }
-  box.innerHTML = day.items.map((it,i)=>{
+  const nMissed = day.items.filter(i=>i.from&&!i.done).length;
+  const banner = nMissed ? `<div class="missbanner"><b>You missed ${nMissed} task${nMissed>1?'s':''}.</b> ${nMissed>1?'They were':'It was'} moved to today, marked in red. <button class="btn ghost sm" id="skipMissed">Skip missed</button></div>` : '';
+  box.innerHTML = banner + day.items.map((it,i)=>{
     let tag,title,desc,url;
     if (it.kind==='zh'){
       tag='<span class="tag zh">中文</span>'; title=zhLabel(it); desc=zhDesc(it); url = it.ph==='learn' ? zhLink(it.lv,it.n,'learn') : '';
@@ -965,15 +1025,18 @@ function renderToday(){
       title = m ? m.t : 'Roadmap finished: review or pick your own lesson';
       desc = m ? [m.d, (m.due<TODAY && !it.done ? '<span style="color:var(--zh);font-weight:600">overdue · </span>' : '') + 'due ' + dmy(m.due)].filter(Boolean).join(' · ') : ''; url = m ? m.u : '';
     }
-    return `<div class="item ${it.done?'done':''}">
+    const miss = it.from && !it.done ? `<span class="misstag">Missed · ${dmy(it.from)}</span>` : '';
+    return `<div class="item ${it.done?'done':''} ${it.from&&!it.done?'missed':''}">
       <input type="checkbox" data-i="${i}" ${it.done?'checked':''}>
-      <div class="body"><div class="t">${tag}${esc(title)} <span class="small muted" style="font-weight:400;white-space:nowrap">· ~${fmtMin(estMin(it))}${it.id&&it.id.startsWith('ja')?' (spread over the week)':''}</span></div>${desc?`<div class="d">${it.kind==='tech'?desc.replace(/^([^<]*?)( · |$)/,(a,b,c)=>esc(b)+c):esc(desc)}</div>`:''}</div>
+      <div class="body"><div class="t">${miss}${tag}${esc(title)} <span class="small muted" style="font-weight:400;white-space:nowrap">· ~${fmtMin(estMin(it))}${it.id&&it.id.startsWith('ja')?' (spread over the week)':''}</span></div>${desc?`<div class="d">${it.kind==='tech'?desc.replace(/^([^<]*?)( · |$)/,(a,b,c)=>esc(b)+c):esc(desc)}</div>`:''}</div>
       ${url?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(url)}">Open</a>`:''}${it.kind==='zh'&&it.ph==='ex'?`<div class="row" style="flex-direction:column;align-items:stretch;gap:6px">${exButtons(it.lv,it.n,'')}</div>`:''}
     </div>`;
   }).join('') + (day.rest ? '<div class="d muted small" style="margin-top:8px">Skills day off. Just keep your Chinese streak.</div>' : '')
     + (()=>{ const o=overdue().length; return o ? `<div class="small" style="margin-top:8px;color:var(--zh)">${o} roadmap item${o>1?'s are':' is'} overdue. Tap "+ Today" in Skills to catch up.</div>` : '<div class="small muted" style="margin-top:8px">Roadmap on track.</div>'; })();
   { const tot = day.items.reduce((a,i)=>a+estMin(i),0), left = day.items.filter(i=>!i.done).reduce((a,i)=>a+estMin(i),0), dn = day.items.filter(i=>i.done).length;
     document.getElementById('todaySum').textContent = `${day.items.length} tasks · ~${fmtMin(tot)} total · ${dn}/${day.items.length} done${left&&dn?` · ~${fmtMin(left)} left`:''}`; }
+  const sk=document.getElementById('skipMissed');
+  if (sk) sk.onclick=()=>{ if(!confirmSkip()) return; day.dismissed=[...new Set([...(day.dismissed||[]), 'virt', ...day.items.filter(i=>i.from&&!i.done).map(i=>i.key||i.id)])]; day.items=day.items.filter(i=>!(i.from&&!i.done)&&!(i.kind==='zh'&&!i.done)); if(!day.items.some(i=>i.kind==='zh'&&i.done)) day.items.unshift(...genZh()); day.carrySig=null; save(); renderAll(); toast('Missed tasks skipped for today'); };
   box.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
     const idx=+cb.dataset.i, it = day.items[idx]; it.done = cb.checked;
     if (it.kind==='zh'){ if(it.done) S.zh.done[it.key]=TODAY; else delete S.zh.done[it.key]; }
@@ -1356,6 +1419,116 @@ const HSK2 = {
 // grammar words that may be blanked in fill-in questions
 const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下','真','是','已经','就','还','有点儿','怎么','因为','所以','离','呢','再','让','吗','完','懂','从','第一','别','不要','对','比','可能','得','着','往','不','过','虽然','但是','次','就要','了'];
 
+const HSK3 = {
+1:{t:'周末你有什么打算？',vi:'Cuối tuần bạn dự định làm gì?',sgk:17,sbt:5,
+ w:[['周末','zhōumò','cuối tuần'],['打算','dǎsuàn','dự định'],['啊','a','à, nhé (trợ từ)'],['跟','gēn','với, cùng'],['一直','yìzhí','luôn, suốt'],['游戏','yóuxì','trò chơi'],['作业','zuòyè','bài tập về nhà'],['着急','zháojí','sốt ruột, vội'],['复习','fùxí','ôn tập'],['南方','nánfāng','miền nam'],['北方','běifāng','miền bắc'],['面包','miànbāo','bánh mì'],['带','dài','mang theo'],['地图','dìtú','bản đồ'],['搬','bān','chuyển, dọn']],
+ g:[['Bổ ngữ kết quả 好','Động từ + 好 = làm xong và đạt yêu cầu.','我准备好了。作业做好了吗？','Tôi chuẩn bị xong rồi. Làm xong bài tập chưa?'],
+    ['一……也/都 + 不/没','Phủ định hoàn toàn: chẳng… chút nào, không… một ai/cái nào.','我一点儿也不累。他一个朋友都没有。','Tôi chẳng mệt chút nào. Anh ấy không có lấy một người bạn.'],
+    ['Liên từ 那','那 đầu câu = vậy thì, dựa vào điều vừa nói để đưa ra ý tiếp.','那我们明天去吧。','Vậy thì mai chúng ta đi nhé.']],
+ s:[['周末 你 有 什么 打算 ？','Zhōumò nǐ yǒu shénme dǎsuàn?','Cuối tuần bạn có dự định gì?'],['我 已经 准备 好 了 。','Wǒ yǐjīng zhǔnbèi hǎo le.','Tôi đã chuẩn bị xong rồi.'],['我 一点儿 也 不 着急 。','Wǒ yìdiǎnr yě bù zháojí.','Tôi chẳng sốt ruột chút nào.'],['那 我们 一起 去 吧 。','Nà wǒmen yìqǐ qù ba.','Vậy chúng ta cùng đi nhé.'],['你 跟 我 一起 复习 吧 。','Nǐ gēn wǒ yìqǐ fùxí ba.','Bạn ôn bài cùng tôi nhé.'],['他 一直 在 玩 游戏 ，作业 都 没 做 。','Tā yìzhí zài wán yóuxì, zuòyè dōu méi zuò.','Nó chơi game suốt, bài tập chẳng làm gì.']]},
+2:{t:'他什么时候回来？',vi:'Khi nào anh ấy quay về?',sgk:27,sbt:12,
+ w:[['腿','tuǐ','chân (cẳng chân)'],['疼','téng','đau'],['脚','jiǎo','bàn chân'],['树','shù','cây'],['容易','róngyì','dễ'],['难','nán','khó'],['太太','tàitai','bà, vợ'],['秘书','mìshū','thư ký'],['经理','jīnglǐ','giám đốc, quản lý'],['办公室','bàngōngshì','văn phòng'],['辆','liàng','chiếc (lượng từ xe)'],['楼','lóu','tòa nhà, tầng'],['把','bǎ','cái (lượng từ ô, ghế)'],['伞','sǎn','ô, dù'],['胖','pàng','béo'],['其实','qíshí','thực ra'],['瘦','shòu','gầy']],
+ g:[['Bổ ngữ xu hướng đơn 来/去','Động từ + 来 (hướng về người nói) / 去 (rời xa người nói). Tân ngữ nơi chốn đặt trước 来/去: 回家来, 进教室去.','他回来了。你上楼去吧。','Anh ấy về rồi. Bạn lên lầu đi.'],
+    ['Hai hành động liên tiếp','V1 + 了 + O1 + 就 + V2: xong việc 1 là làm ngay việc 2.','我下了课就回家。','Tan học là tôi về nhà ngay.'],
+    ['能……吗？ (hỏi tu từ)','Không thực sự hỏi, mà ngụ ý "không thể".','这么难的题，你能做完吗？','Câu khó thế này, bạn làm xong được sao?']],
+ s:[['他 什么 时候 回 来 ？','Tā shénme shíhou huí lái?','Khi nào anh ấy quay về?'],['我 下 了 课 就 回家 。','Wǒ xià le kè jiù huí jiā.','Tan học là tôi về nhà ngay.'],['经理 在 办公室 吗 ？','Jīnglǐ zài bàngōngshì ma?','Giám đốc có ở văn phòng không?'],['外面 下雨 了 ，带 把 伞 吧 。','Wàimian xià yǔ le, dài bǎ sǎn ba.','Ngoài trời mưa rồi, mang ô đi.'],['他 不 胖 ，其实 很 瘦 。','Tā bú pàng, qíshí hěn shòu.','Anh ấy không béo, thực ra rất gầy.'],['这么 难 的 题 ，你 能 做 完 吗 ？','Zhème nán de tí, nǐ néng zuò wán ma?','Câu khó thế này, bạn làm xong được sao?']]},
+3:{t:'桌子上放着很多饮料。',vi:'Trên bàn có rất nhiều đồ uống.',sgk:36,sbt:19,
+ w:[['还是','háishi','hay là'],['爬山','páshān','leo núi'],['小心','xiǎoxīn','cẩn thận'],['条','tiáo','cái, chiếc (quần, cá, đường)'],['裤子','kùzi','quần'],['记得','jìde','nhớ'],['衬衫','chènshān','áo sơ mi'],['元','yuán','tệ, đồng'],['新鲜','xīnxiān','tươi'],['甜','tián','ngọt'],['只','zhī','con (lượng từ)'],['放','fàng','đặt, để'],['饮料','yǐnliào','đồ uống'],['或者','huòzhě','hoặc'],['舒服','shūfu','dễ chịu, thoải mái'],['花','huā','hoa'],['绿','lǜ','xanh lá']],
+ g:[['还是 và 或者','还是 dùng trong câu hỏi lựa chọn; 或者 dùng trong câu trần thuật.','你喝茶还是喝咖啡？——茶或者咖啡都可以。','Bạn uống trà hay cà phê? – Trà hoặc cà phê đều được.'],
+    ['Câu tồn tại với 着','Nơi chốn + động từ + 着 + số + lượng từ + danh từ: ở đâu đó có cái gì (đang ở trạng thái).','桌子上放着很多饮料。门口站着一个人。','Trên bàn đặt rất nhiều đồ uống. Ở cửa có một người đang đứng.'],
+    ['会 (khả năng)','会 + động từ = sẽ, có khả năng xảy ra (dự đoán).','明天会下雨吗？他不会来了。','Mai có mưa không? Anh ấy sẽ không đến nữa.']],
+ s:[['桌子 上 放 着 很 多 饮料 。','Zhuōzi shang fàng zhe hěn duō yǐnliào.','Trên bàn đặt rất nhiều đồ uống.'],['你 喝 茶 还是 喝 咖啡 ？','Nǐ hē chá háishi hē kāfēi?','Bạn uống trà hay cà phê?'],['明天 会 下雨 吗 ？','Míngtiān huì xià yǔ ma?','Mai có mưa không?'],['这 条 裤子 多少 钱 ？','Zhè tiáo kùzi duōshao qián?','Cái quần này bao nhiêu tiền?'],['爬山 的 时候 要 小心 。','Páshān de shíhou yào xiǎoxīn.','Lúc leo núi phải cẩn thận.'],['这些 水果 很 新鲜 ，也 很 甜 。','Zhèxiē shuǐguǒ hěn xīnxiān, yě hěn tián.','Hoa quả này rất tươi, cũng rất ngọt.']]},
+4:{t:'她总是笑着跟客人说话。',vi:'Cô ấy luôn cười khi nói chuyện với khách.',sgk:45,sbt:26,
+ w:[['比赛','bǐsài','trận đấu, cuộc thi'],['照片','zhàopiàn','ảnh'],['年级','niánjí','khối lớp, năm học'],['又','yòu','vừa, lại'],['聪明','cōngming','thông minh'],['热情','rèqíng','nhiệt tình'],['努力','nǔlì','cố gắng'],['总是','zǒngshì','luôn luôn'],['回答','huídá','trả lời'],['站','zhàn','đứng'],['饿','è','đói'],['超市','chāoshì','siêu thị'],['蛋糕','dàngāo','bánh ngọt'],['年轻','niánqīng','trẻ'],['认真','rènzhēn','nghiêm túc, chăm chỉ'],['客人','kèrén','khách']],
+ g:[['又……又……','Vừa… vừa…: nối hai tính từ hoặc động từ.','她又聪明又热情。','Cô ấy vừa thông minh vừa nhiệt tình.'],
+    ['V1 着 (O1) + V2 (O2)','Làm việc thứ hai trong trạng thái của việc thứ nhất.','她笑着说。他站着吃饭。','Cô ấy cười nói. Anh ấy đứng ăn cơm.']],
+ s:[['她 总是 笑 着 跟 客人 说话 。','Tā zǒngshì xiào zhe gēn kèrén shuōhuà.','Cô ấy luôn cười khi nói chuyện với khách.'],['她 又 聪明 又 努力 。','Tā yòu cōngming yòu nǔlì.','Cô ấy vừa thông minh vừa chăm chỉ.'],['他 站 着 回答 问题 。','Tā zhàn zhe huídá wèntí.','Cậu ấy đứng trả lời câu hỏi.'],['我 饿 了 ，去 超市 买 个 蛋糕 吧 。','Wǒ è le, qù chāoshì mǎi ge dàngāo ba.','Tôi đói rồi, đi siêu thị mua cái bánh đi.'],['这 是 我们 年级 比赛 的 照片 。','Zhè shì wǒmen niánjí bǐsài de zhàopiàn.','Đây là ảnh trận đấu của khối tôi.'],['他 很 年轻 ，工作 也 很 认真 。','Tā hěn niánqīng, gōngzuò yě hěn rènzhēn.','Anh ấy rất trẻ, làm việc cũng rất nghiêm túc.']]},
+5:{t:'我最近越来越胖了。',vi:'Dạo này em ngày càng béo ra.',sgk:53,sbt:33,
+ w:[['发烧','fāshāo','sốt'],['为','wèi','vì, cho'],['照顾','zhàogù','chăm sóc'],['用','yòng','dùng'],['感冒','gǎnmào','cảm cúm'],['季节','jìjié','mùa'],['当然','dāngrán','đương nhiên'],['春天','chūntiān','mùa xuân'],['草','cǎo','cỏ'],['夏天','xiàtiān','mùa hè'],['裙子','qúnzi','váy'],['最近','zuìjìn','gần đây, dạo này'],['越','yuè','càng']],
+ g:[['了 chỉ sự thay đổi','了 cuối câu cho biết tình huống mới xuất hiện, đã khác trước.','天冷了。我不想去了。','Trời lạnh rồi. Tôi không muốn đi nữa.'],
+    ['越来越 + tính từ/động từ tâm lý','Ngày càng…','我越来越胖了。我越来越喜欢中国菜了。','Tôi ngày càng béo. Tôi ngày càng thích món Trung.']],
+ s:[['我 最近 越来越 胖 了 。','Wǒ zuìjìn yuèláiyuè pàng le.','Dạo này tôi ngày càng béo ra.'],['天气 越来越 热 了 。','Tiānqì yuèláiyuè rè le.','Thời tiết ngày càng nóng.'],['你 发烧 了 ，我 来 照顾 你 。','Nǐ fāshāo le, wǒ lái zhàogù nǐ.','Bạn sốt rồi, để tôi chăm sóc bạn.'],['春天 来 了 ，草 绿 了 。','Chūntiān lái le, cǎo lǜ le.','Mùa xuân đến rồi, cỏ xanh rồi.'],['你 最 喜欢 哪个 季节 ？','Nǐ zuì xǐhuan nǎge jìjié?','Bạn thích mùa nào nhất?'],['我 感冒 了 ，不 想 去 了 。','Wǒ gǎnmào le, bù xiǎng qù le.','Tôi bị cảm rồi, không muốn đi nữa.']]},
+6:{t:'怎么突然找不到了？',vi:'Sao bỗng dưng lại không tìm thấy?',sgk:62,sbt:40,
+ w:[['眼镜','yǎnjìng','kính mắt'],['突然','tūrán','đột nhiên'],['离开','líkāi','rời khỏi'],['清楚','qīngchu','rõ ràng'],['刚才','gāngcái','vừa nãy'],['帮忙','bāngmáng','giúp đỡ'],['特别','tèbié','đặc biệt'],['讲','jiǎng','giảng, kể'],['明白','míngbai','hiểu, rõ'],['锻炼','duànliàn','rèn luyện'],['音乐','yīnyuè','âm nhạc'],['公园','gōngyuán','công viên'],['聊天儿','liáotiānr','tán gẫu'],['睡着','shuìzháo','ngủ thiếp đi']],
+ g:[['Bổ ngữ khả năng','Động từ + 得/不 + bổ ngữ: có thể / không thể đạt kết quả.','我看得见。怎么找不到了？我听不懂。','Tôi nhìn thấy được. Sao không tìm thấy nữa? Tôi nghe không hiểu.'],
+    ['Danh từ + 呢？ (hỏi ở đâu)','Hỏi vị trí của người/vật.','我的眼镜呢？','Kính của tôi đâu?'],
+    ['刚 và 刚才','刚 là phó từ (vừa mới), đứng sau chủ ngữ, trước động từ. 刚才 là danh từ chỉ thời gian (lúc nãy), có thể đứng trước chủ ngữ.','我刚来。刚才你去哪儿了？','Tôi vừa mới đến. Lúc nãy bạn đi đâu thế?']],
+ s:[['我 的 眼镜 呢 ？','Wǒ de yǎnjìng ne?','Kính của tôi đâu?'],['怎么 突然 找 不 到 了 ？','Zěnme tūrán zhǎo bu dào le?','Sao bỗng dưng không tìm thấy nữa?'],['老师 讲 得 很 清楚 ，我 听 得 懂 。','Lǎoshī jiǎng de hěn qīngchu, wǒ tīng de dǒng.','Thầy giảng rất rõ, tôi nghe hiểu được.'],['刚才 你 去 哪儿 了 ？','Gāngcái nǐ qù nǎr le?','Vừa nãy bạn đi đâu vậy?'],['他 刚 离开 。','Tā gāng líkāi.','Anh ấy vừa mới đi.'],['我 每天 去 公园 锻炼 。','Wǒ měitiān qù gōngyuán duànliàn.','Ngày nào tôi cũng ra công viên tập luyện.']]},
+7:{t:'我跟她都认识五年了。',vi:'Tôi và cô ấy quen nhau được năm năm rồi.',sgk:71,sbt:47,
+ w:[['同事','tóngshì','đồng nghiệp'],['以前','yǐqián','trước đây'],['银行','yínháng','ngân hàng'],['久','jiǔ','lâu'],['感兴趣','gǎn xìngqù','có hứng thú'],['结婚','jiéhūn','kết hôn'],['迟到','chídào','đến muộn'],['半','bàn','rưỡi, một nửa'],['接','jiē','đón'],['刻','kè','khắc (15 phút)'],['差','chà','kém, thiếu']],
+ g:[['Khoảng thời gian','Động từ + (了) + thời lượng (+ 了): làm trong bao lâu. Có 了 cuối câu là việc vẫn đang tiếp tục.','我学了两年汉语了。我们认识五年了。','Tôi học tiếng Trung được hai năm rồi. Chúng tôi quen nhau năm năm rồi.'],
+    ['对……感兴趣','Có hứng thú với…','我对音乐很感兴趣。','Tôi rất có hứng thú với âm nhạc.'],
+    ['半, 刻, 差 khi nói giờ','八点半 = 8:30; 八点一刻 = 8:15; 差五分九点 = 9 giờ kém 5.','现在差五分九点。','Bây giờ là 9 giờ kém 5.']],
+ s:[['我 跟 她 都 认识 五 年 了 。','Wǒ gēn tā dōu rènshi wǔ nián le.','Tôi với cô ấy quen nhau năm năm rồi.'],['我 对 音乐 很 感兴趣 。','Wǒ duì yīnyuè hěn gǎn xìngqù.','Tôi rất có hứng thú với âm nhạc.'],['现在 差 五 分 九 点 。','Xiànzài chà wǔ fēn jiǔ diǎn.','Bây giờ là 9 giờ kém 5.'],['他们 结婚 很 久 了 。','Tāmen jiéhūn hěn jiǔ le.','Họ cưới nhau lâu rồi.'],['以前 我 在 银行 工作 。','Yǐqián wǒ zài yínháng gōngzuò.','Trước đây tôi làm ở ngân hàng.'],['对不起 ，我 迟到 了 一 刻 钟 。','Duìbuqǐ, wǒ chídào le yí kè zhōng.','Xin lỗi, tôi đến muộn 15 phút.']]},
+8:{t:'你去哪儿我就去哪儿。',vi:'Em đi đâu thì anh đi đó.',sgk:80,sbt:54,
+ w:[['又','yòu','lại (đã xảy ra)'],['满意','mǎnyì','hài lòng'],['电梯','diàntī','thang máy'],['层','céng','tầng'],['害怕','hàipà','sợ'],['熊猫','xióngmāo','gấu trúc'],['见面','jiànmiàn','gặp mặt'],['安静','ānjìng','yên tĩnh'],['可乐','kělè','coca'],['一会儿','yíhuìr','một lát'],['马上','mǎshàng','ngay lập tức'],['洗手间','xǐshǒujiān','nhà vệ sinh'],['老','lǎo','già, cũ'],['几乎','jīhū','hầu như'],['变化','biànhuà','thay đổi'],['健康','jiànkāng','khỏe mạnh'],['重要','zhòngyào','quan trọng']],
+ g:[['又 và 再','又: lặp lại việc đã xảy ra. 再: lặp lại việc chưa xảy ra.','他昨天又迟到了。明天再来吧。','Hôm qua anh ấy lại đến muộn. Mai lại đến nhé.'],
+    ['Đại từ nghi vấn dùng linh hoạt (1)','Hai vế dùng cùng một đại từ nghi vấn, chỉ cùng một đối tượng: …哪儿…就…哪儿.','你去哪儿我就去哪儿。你想吃什么就吃什么。','Bạn đi đâu tôi đi đó. Bạn muốn ăn gì thì ăn nấy.']],
+ s:[['你 去 哪儿 我 就 去 哪儿 。','Nǐ qù nǎr wǒ jiù qù nǎr.','Bạn đi đâu thì tôi đi đó.'],['你 想 吃 什么 就 吃 什么 。','Nǐ xiǎng chī shénme jiù chī shénme.','Bạn muốn ăn gì thì ăn nấy.'],['他 昨天 又 迟到 了 。','Tā zuótiān yòu chídào le.','Hôm qua anh ấy lại đến muộn.'],['我 马上 就 来 ，你 等 一会儿 。','Wǒ mǎshàng jiù lái, nǐ děng yíhuìr.','Tôi tới ngay, bạn đợi một lát.'],['健康 比 什么 都 重要 。','Jiànkāng bǐ shénme dōu zhòngyào.','Sức khỏe quan trọng hơn mọi thứ.'],['我们 坐 电梯 去 十 层 吧 。','Wǒmen zuò diàntī qù shí céng ba.','Mình đi thang máy lên tầng 10 nhé.']]},
+9:{t:'她的汉语说得跟中国人一样好。',vi:'Cô ấy nói tiếng Trung hay như người Trung Quốc.',sgk:88,sbt:61,
+ w:[['中文','Zhōngwén','tiếng Trung'],['班','bān','lớp'],['一样','yíyàng','giống nhau'],['最后','zuìhòu','cuối cùng'],['放心','fàngxīn','yên tâm'],['一定','yídìng','nhất định'],['担心','dānxīn','lo lắng'],['比较','bǐjiào','khá, tương đối'],['了解','liǎojiě','hiểu rõ, tìm hiểu'],['先','xiān','trước'],['中间','zhōngjiān','ở giữa'],['参加','cānjiā','tham gia'],['影响','yǐngxiǎng','ảnh hưởng']],
+ g:[['越 A 越 B','Càng A càng B: B thay đổi theo A.','雨越下越大。我越看越喜欢。','Mưa càng lúc càng to. Tôi càng xem càng thích.'],
+    ['A 跟 B 一样 (+ tính từ)','A giống B / A … bằng B. Phủ định: 不一样.','我跟你一样高。她说得跟中国人一样好。','Tôi cao bằng bạn. Cô ấy nói giỏi như người Trung Quốc.']],
+ s:[['她 的 汉语 说 得 跟 中国人 一样 好 。','Tā de Hànyǔ shuō de gēn Zhōngguórén yíyàng hǎo.','Cô ấy nói tiếng Trung giỏi như người Trung Quốc.'],['雨 越 下 越 大 。','Yǔ yuè xià yuè dà.','Mưa càng lúc càng to.'],['我 跟 你 一样 高 。','Wǒ gēn nǐ yíyàng gāo.','Tôi cao bằng bạn.'],['你 放心 ，我 一定 参加 。','Nǐ fàngxīn, wǒ yídìng cānjiā.','Bạn yên tâm, tôi nhất định tham gia.'],['别 担心 ，这 次 考试 比较 容易 。','Bié dānxīn, zhè cì kǎoshì bǐjiào róngyì.','Đừng lo, lần thi này khá dễ.'],['我 越 看 越 喜欢 。','Wǒ yuè kàn yuè xǐhuan.','Tôi càng xem càng thích.']]},
+10:{t:'数学比历史难多了。',vi:'Môn Toán khó hơn môn Lịch sử nhiều.',sgk:97,sbt:68,
+ w:[['个子','gèzi','vóc dáng'],['矮','ǎi','thấp'],['历史','lìshǐ','lịch sử'],['体育','tǐyù','thể dục, thể thao'],['数学','shùxué','toán học'],['方便','fāngbiàn','tiện lợi'],['骑','qí','đi (xe đạp), cưỡi'],['旧','jiù','cũ'],['换','huàn','đổi'],['地方','dìfang','nơi, chỗ'],['中介','zhōngjiè','môi giới'],['主要','zhǔyào','chủ yếu'],['环境','huánjìng','môi trường'],['附近','fùjìn','gần đây, lân cận']],
+ g:[['So sánh 比 (2)','A 比 B + tính từ + 一点儿/一些 (hơn chút) / 得多/多了 (hơn nhiều).','数学比历史难多了。他比我高一点儿。','Toán khó hơn Sử nhiều. Anh ấy cao hơn tôi một chút.'],
+    ['Số ước lượng (1)','Hai số liền nhau để nói con số ước chừng: 三四个, 十五六岁.','附近有三四个超市。','Gần đây có ba bốn cái siêu thị.']],
+ s:[['数学 比 历史 难 多 了 。','Shùxué bǐ lìshǐ nán duō le.','Toán khó hơn Lịch sử nhiều.'],['他 比 我 高 一点儿 。','Tā bǐ wǒ gāo yìdiǎnr.','Anh ấy cao hơn tôi một chút.'],['我 每天 骑 自行车 上班 。','Wǒ měitiān qí zìxíngchē shàngbān.','Ngày nào tôi cũng đạp xe đi làm.'],['这个 地方 环境 很 好 ，也 很 方便 。','Zhège dìfang huánjìng hěn hǎo, yě hěn fāngbiàn.','Chỗ này môi trường tốt, lại tiện.'],['我 想 换 一 个 新 手机 。','Wǒ xiǎng huàn yí ge xīn shǒujī.','Tôi muốn đổi điện thoại mới.'],['附近 有 三四 个 超市 。','Fùjìn yǒu sān sì ge chāoshì.','Gần đây có ba bốn cái siêu thị.']]},
+11:{t:'别忘了把空调关了。',vi:'Đừng quên tắt máy điều hòa nhé.',sgk:106,sbt:75,
+ w:[['图书馆','túshūguǎn','thư viện'],['借','jiè','mượn'],['词典','cídiǎn','từ điển'],['还','huán','trả lại'],['灯','dēng','đèn'],['会议','huìyì','cuộc họp'],['结束','jiéshù','kết thúc'],['忘记','wàngjì','quên'],['空调','kōngtiáo','điều hòa'],['关','guān','đóng, tắt'],['地铁','dìtiě','tàu điện ngầm'],['双','shuāng','đôi'],['筷子','kuàizi','đũa'],['啤酒','píjiǔ','bia'],['瓶子','píngzi','cái chai'],['笔记本','bǐjìběn','sổ tay, laptop'],['电子邮件','diànzǐ yóujiàn','email'],['习惯','xíguàn','thói quen, quen']],
+ g:[['Câu chữ 把 (1)','A 把 B + động từ + thành phần khác: A xử lý B thế nào. Động từ không đứng một mình.','别忘了把空调关了。请把门开开。','Đừng quên tắt điều hòa. Mở cửa ra giúp.'],
+    ['左右','Đặt sau số lượng = khoảng, chừng.','会议三点左右结束。','Cuộc họp kết thúc khoảng 3 giờ.']],
+ s:[['别 忘 了 把 空调 关 了 。','Bié wàng le bǎ kōngtiáo guān le.','Đừng quên tắt điều hòa nhé.'],['我 去 图书馆 借 词典 。','Wǒ qù túshūguǎn jiè cídiǎn.','Tôi đến thư viện mượn từ điển.'],['会议 三 点 左右 结束 。','Huìyì sān diǎn zuǒyòu jiéshù.','Cuộc họp kết thúc khoảng 3 giờ.'],['请 把 灯 关 了 。','Qǐng bǎ dēng guān le.','Làm ơn tắt đèn đi.'],['我 还 不 习惯 用 筷子 。','Wǒ hái bù xíguàn yòng kuàizi.','Tôi vẫn chưa quen dùng đũa.'],['我们 坐 地铁 去 吧 。','Wǒmen zuò dìtiě qù ba.','Mình đi tàu điện ngầm nhé.']]},
+12:{t:'把重要的东西放在我这儿吧。',vi:'Hãy để những đồ quan trọng ở chỗ tôi đi.',sgk:114,sbt:82,
+ w:[['太阳','tàiyáng','mặt trời'],['西','xī','tây'],['生气','shēngqì','tức giận'],['行李箱','xínglixiāng','va li'],['自己','zìjǐ','tự mình, bản thân'],['包','bāo','túi'],['发现','fāxiàn','phát hiện'],['护照','hùzhào','hộ chiếu'],['起飞','qǐfēi','cất cánh'],['司机','sījī','tài xế'],['教','jiāo','dạy'],['画','huà','vẽ, bức tranh'],['需要','xūyào','cần'],['黑板','hēibǎn','bảng đen']],
+ g:[['才 và 就','就: sớm, nhanh, dễ hơn dự kiến. 才: muộn, chậm, khó hơn dự kiến.','他八点就来了。他十点才来。','8 giờ anh ấy đã đến rồi. 10 giờ anh ấy mới đến.'],
+    ['Câu chữ 把 (2)','A 把 B + động từ + 在/到/给 + nơi chốn/người: đặt B ở đâu, đưa B cho ai.','把护照放在包里。把书还给他。','Để hộ chiếu trong túi. Trả sách cho anh ấy.']],
+ s:[['把 重要 的 东西 放 在 我 这儿 吧 。','Bǎ zhòngyào de dōngxi fàng zài wǒ zhèr ba.','Để đồ quan trọng ở chỗ tôi đi.'],['他 十 点 才 来 。','Tā shí diǎn cái lái.','Mười giờ anh ấy mới đến.'],['我 把 护照 放 在 包 里 了 。','Wǒ bǎ hùzhào fàng zài bāo li le.','Tôi để hộ chiếu trong túi rồi.'],['请 把 这 本 书 还 给 他 。','Qǐng bǎ zhè běn shū huán gěi tā.','Hãy trả quyển sách này cho anh ấy.'],['飞机 马上 就要 起飞 了 。','Fēijī mǎshàng jiù yào qǐfēi le.','Máy bay sắp cất cánh rồi.'],['你 别 生气 了 。','Nǐ bié shēngqì le.','Bạn đừng giận nữa.']]},
+13:{t:'我是走回来的。',vi:'Anh đi bộ về.',sgk:123,sbt:89,
+ w:[['终于','zhōngyú','cuối cùng'],['爷爷','yéye','ông nội'],['礼物','lǐwù','quà'],['奶奶','nǎinai','bà nội'],['遇到','yùdào','gặp phải'],['一边','yìbiān','vừa… vừa…'],['过去','guòqu','quá khứ, đi qua'],['一般','yìbān','thông thường'],['愿意','yuànyì','bằng lòng, muốn'],['起来','qǐlai','dậy, lên'],['应该','yīnggāi','nên'],['生活','shēnghuó','cuộc sống'],['校长','xiàozhǎng','hiệu trưởng'],['坏','huài','hỏng, xấu'],['经常','jīngcháng','thường xuyên']],
+ g:[['Bổ ngữ xu hướng kép','Động từ + 上/下/进/出/回/过/起 + 来/去: 走回来, 跑出去, 站起来.','我是走回来的。大家站起来了。','Tôi đi bộ về. Mọi người đứng dậy.'],
+    ['一边……一边……','Vừa… vừa…: hai hành động cùng lúc.','他一边吃饭一边看电视。','Anh ấy vừa ăn cơm vừa xem ti vi.']],
+ s:[['我 是 走 回来 的 。','Wǒ shì zǒu huílai de.','Tôi đi bộ về.'],['他 一边 吃饭 一边 看 电视 。','Tā yìbiān chī fàn yìbiān kàn diànshì.','Anh ấy vừa ăn cơm vừa xem ti vi.'],['老师 来 了 ，大家 站 起来 了 。','Lǎoshī lái le, dàjiā zhàn qǐlai le.','Thầy đến rồi, mọi người đứng dậy.'],['我 终于 买 到 礼物 了 。','Wǒ zhōngyú mǎi dào lǐwù le.','Cuối cùng tôi cũng mua được quà rồi.'],['你 应该 早点儿 睡觉 。','Nǐ yīnggāi zǎo diǎnr shuìjiào.','Bạn nên ngủ sớm một chút.'],['我 的 手机 坏 了 。','Wǒ de shǒujī huài le.','Điện thoại tôi hỏng rồi.']]},
+14:{t:'你把水果拿过来。',vi:'Cậu mang trái cây lại đây.',sgk:132,sbt:96,
+ w:[['打扫','dǎsǎo','quét dọn'],['干净','gānjìng','sạch sẽ'],['然后','ránhòu','sau đó'],['冰箱','bīngxiāng','tủ lạnh'],['洗澡','xǐzǎo','tắm'],['节目','jiémù','tiết mục, chương trình'],['月亮','yuèliang','mặt trăng'],['像','xiàng','giống'],['盘子','pánzi','cái đĩa'],['刮风','guāfēng','nổi gió'],['叔叔','shūshu','chú'],['阿姨','āyí','cô, dì'],['故事','gùshi','câu chuyện'],['声音','shēngyīn','âm thanh, giọng'],['菜单','càidān','thực đơn'],['简单','jiǎndān','đơn giản'],['香蕉','xiāngjiāo','chuối']],
+ g:[['Câu chữ 把 (3)','A 把 B + động từ + bổ ngữ kết quả/xu hướng.','我把房间打扫干净了。你把水果拿过来。','Tôi dọn sạch phòng rồi. Bạn mang hoa quả lại đây.'],
+    ['先……，再/又……，然后……','Trước… rồi… sau đó…: nói thứ tự các việc.','我先洗澡，然后吃饭。','Tôi tắm trước rồi ăn cơm.']],
+ s:[['你 把 水果 拿 过来 。','Nǐ bǎ shuǐguǒ ná guòlai.','Bạn mang hoa quả lại đây.'],['我 把 房间 打扫 干净 了 。','Wǒ bǎ fángjiān dǎsǎo gānjìng le.','Tôi dọn sạch phòng rồi.'],['我 先 洗澡 ，然后 吃饭 。','Wǒ xiān xǐzǎo, ránhòu chī fàn.','Tôi tắm trước rồi ăn cơm.'],['把 香蕉 放 进 冰箱 里 吧 。','Bǎ xiāngjiāo fàng jìn bīngxiāng li ba.','Cho chuối vào tủ lạnh đi.'],['今天 的 月亮 像 一 个 盘子 。','Jīntiān de yuèliang xiàng yí ge pánzi.','Trăng hôm nay giống cái đĩa.'],['阿姨 给 我们 讲 了 一 个 故事 。','Āyí gěi wǒmen jiǎng le yí ge gùshi.','Cô kể cho chúng tôi một câu chuyện.']]},
+15:{t:'其他都没什么问题。',vi:'Những cái khác đều không có vấn đề gì.',sgk:141,sbt:103,
+ w:[['留学','liúxué','du học'],['水平','shuǐpíng','trình độ'],['提高','tígāo','nâng cao'],['练习','liànxí','luyện tập'],['完成','wánchéng','hoàn thành'],['句子','jùzi','câu'],['其他','qítā','khác'],['发','fā','gửi, phát'],['要求','yāoqiú','yêu cầu'],['注意','zhùyì','chú ý'],['上网','shàngwǎng','lên mạng'],['除了','chúle','ngoài… ra'],['新闻','xīnwén','tin tức'],['极','jí','cực kỳ'],['节日','jiérì','ngày lễ'],['举行','jǔxíng','tổ chức'],['世界','shìjiè','thế giới'],['街道','jiēdào','đường phố'],['各','gè','các, mỗi'],['文化','wénhuà','văn hóa']],
+ g:[['除了……以外，都/还/也……','Với 都: loại trừ (ngoài A ra thì đều…). Với 还/也: bổ sung (ngoài A còn…).','除了他以外，大家都来了。除了汉语，我还学英语。','Ngoài anh ấy ra mọi người đều đến. Ngoài tiếng Trung tôi còn học tiếng Anh.'],
+    ['Đại từ nghi vấn dùng linh hoạt (2)','Đại từ nghi vấn chỉ cái không xác định: 没什么问题 (chẳng có vấn đề gì), 什么都不想吃.','其他都没什么问题。','Những cái khác đều không có vấn đề gì.'],
+    ['Tính từ + 极了','Mức độ rất cao: cực kỳ.','这里的菜好吃极了。','Đồ ăn ở đây ngon cực kỳ.']],
+ s:[['其他 都 没 什么 问题 。','Qítā dōu méi shénme wèntí.','Những cái khác đều không có vấn đề gì.'],['除了 他 以外 ，大家 都 来 了 。','Chúle tā yǐwài, dàjiā dōu lái le.','Ngoài anh ấy ra, mọi người đều đến rồi.'],['除了 汉语 ，我 还 学 英语 。','Chúle Hànyǔ, wǒ hái xué Yīngyǔ.','Ngoài tiếng Trung tôi còn học tiếng Anh.'],['这里 的 菜 好吃 极 了 。','Zhèlǐ de cài hǎochī jí le.','Đồ ăn ở đây ngon cực kỳ.'],['我 想 去 中国 留学 ，提高 汉语 水平 。','Wǒ xiǎng qù Zhōngguó liúxué, tígāo Hànyǔ shuǐpíng.','Tôi muốn du học Trung Quốc để nâng cao trình độ tiếng Trung.'],['我 什么 都 不 想 吃 。','Wǒ shénme dōu bù xiǎng chī.','Tôi chẳng muốn ăn gì cả.']]},
+16:{t:'我现在累得下了班就想睡觉。',vi:'Bây giờ tôi mệt đến nỗi tan làm là chỉ muốn đi ngủ.',sgk:151,sbt:110,
+ w:[['城市','chéngshì','thành phố'],['如果','rúguǒ','nếu'],['认为','rènwéi','cho rằng'],['皮鞋','píxié','giày da'],['帽子','màozi','mũ'],['长','zhǎng','mọc, lớn lên'],['可爱','kě\'ài','đáng yêu'],['鼻子','bízi','mũi'],['头发','tóufa','tóc'],['检查','jiǎnchá','kiểm tra'],['刷牙','shuāyá','đánh răng'],['关系','guānxi','quan hệ'],['别人','biérén','người khác'],['词语','cíyǔ','từ ngữ']],
+ g:[['如果……(的话)，(chủ ngữ) 就……','Nếu… thì…','如果明天下雨，我们就不去了。','Nếu mai mưa thì chúng ta không đi nữa.'],
+    ['Bổ ngữ trạng thái phức','Tính từ/động từ + 得 + cụm từ/câu: mức độ đến nỗi…','我累得不想说话。','Tôi mệt đến mức không muốn nói.'],
+    ['Lặp tính từ đơn âm AA','AA (的/地): nhấn mạnh, gợi tả: 大大的眼睛, 慢慢地走.','她有一双大大的眼睛。','Cô ấy có đôi mắt to tròn.']],
+ s:[['我 现在 累 得 下 了 班 就 想 睡觉 。','Wǒ xiànzài lèi de xià le bān jiù xiǎng shuìjiào.','Giờ tôi mệt đến mức tan làm là chỉ muốn ngủ.'],['如果 明天 下雨 ，我们 就 不 去 了 。','Rúguǒ míngtiān xià yǔ, wǒmen jiù bú qù le.','Nếu mai mưa thì chúng ta không đi nữa.'],['她 有 一 双 大大 的 眼睛 。','Tā yǒu yì shuāng dàdà de yǎnjing.','Cô ấy có đôi mắt to tròn.'],['你 慢慢 说 ，别 着急 。','Nǐ mànmàn shuō, bié zháojí.','Bạn nói từ từ, đừng vội.'],['我 认为 这个 城市 很 不错 。','Wǒ rènwéi zhège chéngshì hěn búcuò.','Tôi cho rằng thành phố này rất tuyệt.'],['每天 起床 以后 要 刷牙 。','Měitiān qǐchuáng yǐhòu yào shuāyá.','Ngày nào dậy cũng phải đánh răng.']]},
+17:{t:'谁都有办法看好你的“病”。',vi:'Ai cũng có cách chữa khỏi "bệnh" của em.',sgk:159,sbt:117,
+ w:[['请假','qǐngjià','xin nghỉ phép'],['一共','yígòng','tổng cộng'],['邻居','línjū','hàng xóm'],['后来','hòulái','sau đó'],['爱好','àihào','sở thích'],['办法','bànfǎ','cách, biện pháp'],['饱','bǎo','no'],['为了','wèile','để, vì'],['决定','juédìng','quyết định'],['选择','xuǎnzé','lựa chọn'],['冬天','dōngtiān','mùa đông'],['必须','bìxū','bắt buộc phải'],['根据','gēnjù','căn cứ vào'],['情况','qíngkuàng','tình hình'],['渴','kě','khát']],
+ g:[['Lặp động từ hai âm tiết ABAB','Làm thử, làm một chút, giọng nhẹ nhàng: 休息休息, 介绍介绍.','我想请假休息休息。','Tôi muốn xin nghỉ để nghỉ ngơi chút.'],
+    ['Đại từ nghi vấn dùng linh hoạt (3)','谁/什么/哪儿 + 都/也 = bất kỳ ai/cái gì/đâu.','谁都有办法看好你的病。','Ai cũng có cách chữa khỏi bệnh của bạn.']],
+ s:[['谁 都 有 办法 看 好 你 的 病 。','Shéi dōu yǒu bànfǎ kàn hǎo nǐ de bìng.','Ai cũng có cách chữa khỏi bệnh của bạn.'],['我 想 请假 休息 休息 。','Wǒ xiǎng qǐngjià xiūxi xiūxi.','Tôi muốn xin nghỉ để nghỉ ngơi chút.'],['为了 身体 健康 ，我 决定 每天 锻炼 。','Wèile shēntǐ jiànkāng, wǒ juédìng měitiān duànliàn.','Vì sức khỏe, tôi quyết định ngày nào cũng tập.'],['你 必须 早点儿 来 。','Nǐ bìxū zǎo diǎnr lái.','Bạn bắt buộc phải đến sớm.'],['这些 一共 多少 钱 ？','Zhèxiē yígòng duōshao qián?','Những cái này tổng cộng bao nhiêu tiền?'],['我 吃 饱 了 ，但是 有点儿 渴 。','Wǒ chī bǎo le, dànshì yǒudiǎnr kě.','Tôi no rồi nhưng hơi khát.']]},
+18:{t:'我相信他们会同意的。',vi:'Tôi tin họ sẽ đồng ý.',sgk:167,sbt:125,
+ w:[['向','xiàng','hướng về, với'],['万','wàn','vạn (10.000)'],['只','zhǐ','chỉ'],['嘴','zuǐ','miệng'],['动物','dòngwù','động vật'],['段','duàn','đoạn'],['不但','búdàn','không những'],['而且','érqiě','mà còn'],['有名','yǒumíng','nổi tiếng'],['同意','tóngyì','đồng ý'],['相信','xiāngxìn','tin tưởng'],['关于','guānyú','về (việc gì)'],['机会','jīhuì','cơ hội'],['国家','guójiā','quốc gia'],['种','zhǒng','loại'],['特点','tèdiǎn','đặc điểm'],['奇怪','qíguài','kỳ lạ'],['地','de','trợ từ trạng ngữ']],
+ g:[['只要……，就……','Chỉ cần… là…: điều kiện đủ.','只要你努力，就能学好汉语。','Chỉ cần bạn cố gắng là học tốt tiếng Trung.'],
+    ['关于','Về, liên quan đến. Có thể đứng đầu câu hoặc làm định ngữ (关于……的).','这是一本关于中国历史的书。','Đây là một quyển sách về lịch sử Trung Quốc.']],
+ s:[['我 相信 他们 会 同意 的 。','Wǒ xiāngxìn tāmen huì tóngyì de.','Tôi tin họ sẽ đồng ý.'],['只要 你 努力 ，就 能 学 好 汉语 。','Zhǐyào nǐ nǔlì, jiù néng xué hǎo Hànyǔ.','Chỉ cần bạn cố gắng là học tốt tiếng Trung.'],['这 是 一 本 关于 中国 历史 的 书 。','Zhè shì yì běn guānyú Zhōngguó lìshǐ de shū.','Đây là một quyển sách về lịch sử Trung Quốc.'],['熊猫 不但 可爱 ，而且 很 有名 。','Xióngmāo búdàn kě\'ài, érqiě hěn yǒumíng.','Gấu trúc không những đáng yêu mà còn rất nổi tiếng.'],['这 是 一 个 很 好 的 机会 。','Zhè shì yí ge hěn hǎo de jīhuì.','Đây là một cơ hội rất tốt.'],['他 高兴 地 笑 了 。','Tā gāoxìng de xiào le.','Anh ấy cười vui vẻ.']]},
+19:{t:'你没看出来吗？',vi:'Anh không nhìn ra được à?',sgk:175,sbt:132,
+ w:[['耳朵','ěrduo','tai'],['脸','liǎn','mặt'],['短','duǎn','ngắn'],['马','mǎ','ngựa'],['张','zhāng','tấm, trang (lượng từ)'],['位','wèi','vị (lượng từ người)'],['蓝','lán','xanh lam'],['秋天','qiūtiān','mùa thu'],['鸟','niǎo','chim'],['哭','kū','khóc'],['黄河','Huáng Hé','sông Hoàng Hà'],['船','chuán','thuyền'],['经过','jīngguò','đi qua, trải qua']],
+ g:[['Nghĩa mở rộng của bổ ngữ xu hướng','看出来 (nhận ra), 想起来 (nhớ ra), 哭起来 (bật khóc), 说下去 (nói tiếp).','你没看出来吗？我想起来了。','Bạn không nhận ra à? Tôi nhớ ra rồi.'],
+    ['使, 叫, 让','Câu kiêm ngữ: A 使/叫/让 B + động từ/tính từ = khiến, bảo, để B…','这件事使我很高兴。妈妈叫我回家。','Việc này khiến tôi rất vui. Mẹ bảo tôi về nhà.']],
+ s:[['你 没 看 出来 吗 ？','Nǐ méi kàn chūlai ma?','Bạn không nhận ra à?'],['我 想 起来 了 ，他 姓 王 。','Wǒ xiǎng qǐlai le, tā xìng Wáng.','Tôi nhớ ra rồi, anh ấy họ Vương.'],['这 件 事 使 我 很 高兴 。','Zhè jiàn shì shǐ wǒ hěn gāoxìng.','Việc này khiến tôi rất vui.'],['妈妈 叫 我 早点儿 回家 。','Māma jiào wǒ zǎo diǎnr huí jiā.','Mẹ bảo tôi về nhà sớm.'],['秋天 的 天 特别 蓝 。','Qiūtiān de tiān tèbié lán.','Trời mùa thu đặc biệt xanh.'],['她 听 了 以后 哭 起来 了 。','Tā tīng le yǐhòu kū qǐlai le.','Nghe xong cô ấy bật khóc.']]},
+20:{t:'我被他影响了。',vi:'Mình chịu ảnh hưởng từ anh ấy.',sgk:184,sbt:139,
+ w:[['照相机','zhàoxiàngjī','máy ảnh'],['被','bèi','bị, được'],['难过','nánguò','buồn'],['东','dōng','đông'],['信用卡','xìnyòngkǎ','thẻ tín dụng'],['关心','guānxīn','quan tâm'],['只有','zhǐyǒu','chỉ có'],['成绩','chéngjì','thành tích, điểm'],['碗','wǎn','bát'],['分','fēn','điểm, phút'],['解决','jiějué','giải quyết'],['试','shì','thử'],['真正','zhēnzhèng','thật sự'],['多么','duōme','biết bao']],
+ g:[['Câu bị động 被','A 被 B + động từ + thành phần khác: A bị/được B làm gì.','我被他影响了。我的照相机被弟弟拿走了。','Tôi bị anh ấy ảnh hưởng. Máy ảnh của tôi bị em trai lấy mất.'],
+    ['只有……，才……','Chỉ có… mới…: điều kiện duy nhất.','只有多练习，才能说好汉语。','Chỉ có luyện nhiều mới nói giỏi tiếng Trung.']],
+ s:[['我 被 他 影响 了 。','Wǒ bèi tā yǐngxiǎng le.','Tôi bị anh ấy ảnh hưởng.'],['我 的 照相机 被 弟弟 拿 走 了 。','Wǒ de zhàoxiàngjī bèi dìdi ná zǒu le.','Máy ảnh của tôi bị em trai lấy mất rồi.'],['只有 多 练习 ，才 能 说 好 汉语 。','Zhǐyǒu duō liànxí, cái néng shuō hǎo Hànyǔ.','Chỉ có luyện nhiều mới nói giỏi tiếng Trung.'],['他 考 了 一百 分 ！','Tā kǎo le yìbǎi fēn!','Cậu ấy thi được 100 điểm!'],['这个 问题 我们 一起 解决 吧 。','Zhège wèntí wǒmen yìqǐ jiějué ba.','Vấn đề này chúng ta cùng giải quyết nhé.'],['别 难过 ，大家 都 很 关心 你 。','Bié nánguò, dàjiā dōu hěn guānxīn nǐ.','Đừng buồn, mọi người đều quan tâm bạn.']]}
+};
+
 /* ---------- lesson practice: grammar, quiz, writing drill ---------- */
 (function(){
   const KEY='julia_study_v1_prac';
@@ -1366,8 +1539,15 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
   const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
   const pick=(a,n)=>shuffle(a).slice(0,n);
   const isHan=c=>/\p{Script=Han}/u.test(c);
-  const L=()=>HSK2[P.n];
-  if(!P.n){ P.n=1; try{ const u=undoneSteps()[0]; if(u && u.lv===2) P.n=u.n; }catch(e){} }
+  const BOOKS={2:HSK2,3:HSK3};
+  const L=()=>BOOKS[P.lv][P.n];
+  if(!P.lv || !BOOKS[P.lv] || !BOOKS[P.lv][P.n]){ P.lv=2; P.n=1; try{ const u=undoneSteps()[0]; if(u && BOOKS[u.lv] && BOOKS[u.lv][u.n]){ P.lv=u.lv; P.n=u.n; } }catch(e){} }
+  const lk=()=>P.lv+'-'+P.n;
+  const GPY={"要": "yào", "不想": "bù xiǎng", "不要": "bú yào", "我要学汉语": "Wǒ yào xué Hànyǔ", "我不想去": "Wǒ bù xiǎng qù", "最": "zuì", "喜欢": "xǐhuan", "想": "xiǎng", "我最喜欢踢足球": "Wǒ zuì xǐhuan tī zúqiú", "几": "jǐ", "多": "duō", "十几": "shíjǐ", "三个多星期": "sān ge duō xīngqī", "二十多个人": "èrshí duō ge rén", "我想买几本书。车上有二十多个人": "Wǒ xiǎng mǎi jǐ běn shū. Chē shang yǒu èrshí duō ge rén", "是不是": "shì bu shì", "你是不是生病了": "Nǐ shì bu shì shēngbìng le", "你明天去北京，是不是": "Nǐ míngtiān qù Běijīng, shì bu shì", "每": "měi", "每天": "měitiān", "每个人": "měi ge rén", "每年": "měi nián", "都": "dōu", "我每天都跑步": "Wǒ měitiān dōu pǎobù", "大": "dà", "高": "gāo", "长": "cháng", "远": "yuǎn", "你多高？——一米七": "Nǐ duō gāo? — Yì mǐ qī", "的": "de", "这本书是我的。红色的是我的": "Zhè běn shū shì wǒ de. Hóngsè de shì wǒ de", "一下": "yíxià", "看看": "kànkan", "你看一下。我们休息一下吧": "Nǐ kàn yíxià. Wǒmen xiūxi yíxià ba", "真": "zhēn", "你真好！这个颜色真漂亮": "Nǐ zhēn hǎo! Zhège yánsè zhēn piàoliang", "是……的": "shì… de", "是": "shì", "这个工作是他帮我介绍的。我是坐飞机来的": "Zhège gōngzuò shì tā bāng wǒ jièshào de. Wǒ shì zuò fēijī lái de", "的时候": "de shíhou", "我在家的时候，他来了": "Wǒ zài jiā de shíhou, tā lái le", "已经……了": "yǐjīng… le", "我已经吃饭了": "Wǒ yǐjīng chī fàn le", "就": "jiù", "就买这件吧。我家就在前面": "Jiù mǎi zhè jiàn ba. Wǒ jiā jiù zài qiánmiàn", "还": "hái", "这件衣服还可以": "Zhè jiàn yīfu hái kěyǐ", "有点儿": "yǒudiǎnr", "今天有点儿冷。这件有点儿贵": "Jīntiān yǒudiǎnr lěng. Zhè jiàn yǒudiǎnr guì", "怎么": "zěnme", "你怎么不吃了？他怎么还没来": "Nǐ zěnme bù chī le? Tā zěnme hái méi lái", "个个": "gègè", "件件": "jiànjiàn", "天天": "tiāntiān", "他天天都去游泳。这些衣服件件都很漂亮": "Tā tiāntiān dōu qù yóuyǒng. Zhèxiē yīfu jiànjiàn dōu hěn piàoliang", "因为……，所以": "yīnwèi…, suǒyǐ", "因为下雨，所以我没去": "Yīnwèi xià yǔ, suǒyǐ wǒ méi qù", "他还在睡觉": "Tā hái zài shuìjiào", "了": "le", "我六点就起床了。坐飞机一个小时就到了": "Wǒ liù diǎn jiù qǐchuáng le. Zuò fēijī yí ge xiǎoshí jiù dào le", "离": "lí", "近": "jìn", "我家离公司很远": "Wǒ jiā lí gōngsī hěn yuǎn", "呢": "ne", "在": "zài", "你呢": "nǐ ne", "他还在教室呢。我很好，你呢": "Tā hái zài jiàoshì ne. Wǒ hěn hǎo, nǐ ne", "好吗": "hǎo ma", "我们明天去，好吗": "Wǒmen míngtiān qù, hǎo ma", "再": "zài", "明天再来吧。让我想想再告诉你": "Míngtiān zài lái ba. Ràng wǒ xiǎngxiang zài gàosu nǐ", "让": "ràng", "请": "qǐng", "妈妈让我去买东西": "Māma ràng wǒ qù mǎi dōngxi", "想想": "xiǎngxiang", "休息休息": "xiūxi xiūxi", "你尝尝。我们休息休息吧": "Nǐ chángchang. Wǒmen xiūxi xiūxi ba", "完": "wán", "懂": "dǒng", "错": "cuò", "到": "dào", "好": "hǎo", "没": "méi", "我做完了。我没听懂。你写错了": "Wǒ zuò wán le. Wǒ méi tīng dǒng. Nǐ xiě cuò le", "从……到": "cóng… dào", "我从九点到五点上班": "Wǒ cóng jiǔ diǎn dào wǔ diǎn shàngbān", "第": "dì", "第一": "dì-yī", "第二": "dì-èr", "第一次": "dì-yī cì", "这是我第一次来中国": "Zhè shì wǒ dì-yī cì lái Zhōngguó", "不要……了": "búyào… le", "别……了": "bié… le", "别找了。不要看电视了": "Bié zhǎo le. Búyào kàn diànshì le", "对": "duì", "运动对身体很好。他对我很好": "Yùndòng duì shēntǐ hěn hǎo. Tā duì wǒ hěn hǎo", "唱歌的那个女孩子是谁？我买的衣服很便宜": "Chànggē de nàge nǚ háizi shì shéi? Wǒ mǎi de yīfu hěn piányi", "比": "bǐ", "很": "hěn", "非常": "fēicháng", "他比我大三岁。今天比昨天冷": "Tā bǐ wǒ dà sān suì. Jīntiān bǐ zuótiān lěng", "可能": "kěnéng", "明天可能下雨": "Míngtiān kěnéng xià yǔ", "得": "de", "说汉语说得很好": "shuō Hànyǔ shuō de hěn hǎo", "你穿得太少了。他说汉语说得很好": "Nǐ chuān de tài shǎo le. Tā shuō Hànyǔ shuō de hěn hǎo", "多了": "duō le", "一点儿": "yìdiǎnr", "他跑得比我快。今天比昨天冷多了": "Tā pǎo de bǐ wǒ kuài. Jīntiān bǐ zuótiān lěng duō le", "着": "zhe", "门开着呢。他手里拿着一本书": "Mén kāi zhe ne. Tā shǒu li ná zhe yì běn shū", "不是……吗": "bú shì… ma", "你不是去北京了吗": "Nǐ bú shì qù Běijīng le ma", "往": "wǎng", "往前走": "wǎng qián zǒu", "往左": "wǎng zuǒ", "右走": "yòu zǒu", "一直往前走": "Yìzhí wǎng qián zǒu", "过": "guo", "我去过中国。我没吃过羊肉": "Wǒ qù guo Zhōngguó. Wǒ méi chī guo yángròu", "虽然……，但是": "suīrán…, dànshì", "虽然很累，但是很有意思": "Suīrán hěn lèi, dànshì hěn yǒu yìsi", "次": "cì", "我去过北京两次": "Wǒ qù guo Běijīng liǎng cì", "要……了": "yào… le", "就要……了": "jiù yào… le", "快要……了": "kuài yào… le", "就要": "jiù yào", "快要": "kuài yào", "新年就要到了。火车快要开了。明天就要考试了": "Xīnnián jiù yào dào le. Huǒchē kuài yào kāi le. Míngtiān jiù yào kǎoshì le", "都……了": "dōu… le", "都十二点了，快睡觉吧": "Dōu shí'èr diǎn le, kuài shuìjiào ba", "我准备好了。作业做好了吗": "Wǒ zhǔnbèi hǎo le. Zuòyè zuò hǎo le ma", "一……也": "yī… yě", "不": "bù", "我一点儿也不累。他一个朋友都没有": "Wǒ yìdiǎnr yě bú lèi. Tā yí ge péngyou dōu méiyǒu", "那": "nà", "那我们明天去吧": "Nà wǒmen míngtiān qù ba", "来": "lái", "去": "qù", "回家来": "huí jiā lai", "进教室去": "jìn jiàoshì qu", "他回来了。你上楼去吧": "Tā huílai le. Nǐ shàng lóu qu ba", "我下了课就回家": "Wǒ xià le kè jiù huí jiā", "能……吗": "néng… ma", "这么难的题，你能做完吗": "Zhème nán de tí, nǐ néng zuò wán ma", "还是": "háishi", "或者": "huòzhě", "你喝茶还是喝咖啡？——茶或者咖啡都可以": "Nǐ hē chá háishi hē kāfēi? — Chá huòzhě kāfēi dōu kěyǐ", "桌子上放着很多饮料。门口站着一个人": "Zhuōzi shang fàng zhe hěn duō yǐnliào. Ménkǒu zhàn zhe yí ge rén", "会": "huì", "明天会下雨吗？他不会来了": "Míngtiān huì xià yǔ ma? Tā bú huì lái le", "又……又": "yòu… yòu", "她又聪明又热情": "Tā yòu cōngming yòu rèqíng", "她笑着说。他站着吃饭": "Tā xiào zhe shuō. Tā zhàn zhe chī fàn", "天冷了。我不想去了": "Tiān lěng le. Wǒ bù xiǎng qù le", "越来越": "yuèláiyuè", "我越来越胖了。我越来越喜欢中国菜了": "Wǒ yuèláiyuè pàng le. Wǒ yuèláiyuè xǐhuan Zhōngguó cài le", "我看得见。怎么找不到了？我听不懂": "Wǒ kàn de jiàn. Zěnme zhǎo bu dào le? Wǒ tīng bu dǒng", "我的眼镜呢": "Wǒ de yǎnjìng ne", "刚": "gāng", "刚才": "gāngcái", "我刚来。刚才你去哪儿了": "Wǒ gāng lái. Gāngcái nǐ qù nǎr le", "我学了两年汉语了。我们认识五年了": "Wǒ xué le liǎng nián Hànyǔ le. Wǒmen rènshi wǔ nián le", "对……感兴趣": "duì… gǎn xìngqù", "我对音乐很感兴趣": "Wǒ duì yīnyuè hěn gǎn xìngqù", "半": "bàn", "刻": "kè", "差": "chà", "八点半": "bā diǎn bàn", "八点一刻": "bā diǎn yí kè", "差五分九点": "chà wǔ fēn jiǔ diǎn", "现在差五分九点": "Xiànzài chà wǔ fēn jiǔ diǎn", "又": "yòu", "他昨天又迟到了。明天再来吧": "Tā zuótiān yòu chídào le. Míngtiān zài lái ba", "哪儿…就…哪儿": "nǎr… jiù… nǎr", "你去哪儿我就去哪儿。你想吃什么就吃什么": "Nǐ qù nǎr wǒ jiù qù nǎr. Nǐ xiǎng chī shénme jiù chī shénme", "越": "yuè", "雨越下越大。我越看越喜欢": "Yǔ yuè xià yuè dà. Wǒ yuè kàn yuè xǐhuan", "跟": "gēn", "一样": "yíyàng", "不一样": "bù yíyàng", "我跟你一样高。她说得跟中国人一样好": "Wǒ gēn nǐ yíyàng gāo. Tā shuō de gēn Zhōngguórén yíyàng hǎo", "一些": "yìxiē", "得多": "de duō", "数学比历史难多了。他比我高一点儿": "Shùxué bǐ lìshǐ nán duō le. Tā bǐ wǒ gāo yìdiǎnr", "三四个": "sān sì ge", "十五六岁": "shíwǔ liù suì", "附近有三四个超市": "Fùjìn yǒu sān sì ge chāoshì", "把": "bǎ", "别忘了把空调关了。请把门开开": "Bié wàng le bǎ kōngtiáo guān le. Qǐng bǎ mén kāikai", "左右": "zuǒyòu", "会议三点左右结束": "Huìyì sān diǎn zuǒyòu jiéshù", "才": "cái", "他八点就来了。他十点才来": "Tā bā diǎn jiù lái le. Tā shí diǎn cái lái", "给": "gěi", "把护照放在包里。把书还给他": "Bǎ hùzhào fàng zài bāo li. Bǎ shū huán gěi tā", "上": "shàng", "下": "xià", "进": "jìn", "出": "chū", "回": "huí", "起": "qǐ", "走回来": "zǒu huílai", "跑出去": "pǎo chūqu", "站起来": "zhàn qǐlai", "我是走回来的。大家站起来了": "Wǒ shì zǒu huílai de. Dàjiā zhàn qǐlai le", "一边……一边": "yìbiān… yìbiān", "他一边吃饭一边看电视": "Tā yìbiān chī fàn yìbiān kàn diànshì", "我把房间打扫干净了。你把水果拿过来": "Wǒ bǎ fángjiān dǎsǎo gānjìng le. Nǐ bǎ shuǐguǒ ná guòlai", "先……，再": "xiān…, zài", "又……，然后": "yòu…, ránhòu", "我先洗澡，然后吃饭": "Wǒ xiān xǐzǎo, ránhòu chī fàn", "除了……以外，都": "chúle… yǐwài, dōu", "也": "yě", "除了他以外，大家都来了。除了汉语，我还学英语": "Chúle tā yǐwài, dàjiā dōu lái le. Chúle Hànyǔ, wǒ hái xué Yīngyǔ", "没什么问题": "méi shénme wèntí", "什么都不想吃": "shénme dōu bù xiǎng chī", "其他都没什么问题": "Qítā dōu méi shénme wèntí", "极了": "jí le", "这里的菜好吃极了": "Zhèlǐ de cài hǎochī jí le", "如果": "rúguǒ", "的话": "dehuà", "如果明天下雨，我们就不去了": "Rúguǒ míngtiān xià yǔ, wǒmen jiù bú qù le", "我累得不想说话": "Wǒ lèi de bù xiǎng shuōhuà", "地": "de", "大大的眼睛": "dàdà de yǎnjing", "慢慢地走": "mànmàn de zǒu", "她有一双大大的眼睛": "Tā yǒu yì shuāng dàdà de yǎnjing", "介绍介绍": "jièshào jièshào", "我想请假休息休息": "Wǒ xiǎng qǐngjià xiūxi xiūxi", "谁": "shéi", "什么": "shénme", "哪儿": "nǎr", "谁都有办法看好你的病": "Shéi dōu yǒu bànfǎ kàn hǎo nǐ de bìng", "只要……，就": "zhǐyào…, jiù", "只要你努力，就能学好汉语": "Zhǐyào nǐ nǔlì, jiù néng xué hǎo Hànyǔ", "关于": "guānyú", "关于……的": "guānyú… de", "这是一本关于中国历史的书": "Zhè shì yì běn guānyú Zhōngguó lìshǐ de shū", "看出来": "kàn chūlai", "想起来": "xiǎng qǐlai", "哭起来": "kū qǐlai", "说下去": "shuō xiàqu", "你没看出来吗？我想起来了": "Nǐ méi kàn chūlai ma? Wǒ xiǎng qǐlai le", "使": "shǐ", "叫": "jiào", "这件事使我很高兴。妈妈叫我回家": "Zhè jiàn shì shǐ wǒ hěn gāoxìng. Māma jiào wǒ huí jiā", "被": "bèi", "我被他影响了。我的照相机被弟弟拿走了": "Wǒ bèi tā yǐngxiǎng le. Wǒ de zhàoxiàngjī bèi dìdi ná zǒu le", "只有……，才": "zhǐyǒu…, cái", "只有多练习，才能说好汉语": "Zhǐyǒu duō liànxí, cái néng shuō hǎo Hànyǔ"};
+  const hanRe=/[\p{Script=Han}…，。？！、——：；“”]+/gu;
+  const trimP=m=>m.replace(/^[…，。？！、——：；“”]+|[…，。？！、——：；“”]+$/g,'');
+  function withPy(t){ return esc(t).replace(hanRe,m=>{ const c=trimP(m); const py=GPY[c]; return py&&c.length<=8?m.replace(c,`${c} <span class="gpy">(${esc(py)})</span>`):m; }); }
+  function lineFor(t){ return t.replace(hanRe,m=>{ const c=trimP(m); if(!/\p{Script=Han}/u.test(c)) return m; return m.replace(c,GPY[c]||c); }).replace(/。/g,'. ').replace(/，/g,', ').replace(/？/g,'? ').replace(/！/g,'! ').replace(/——/g,' — ').replace(/\s+/g,' ').trim(); }
 
   function speak(t){ try{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; u.rate=.8; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
   const canSpeak = 'speechSynthesis' in window;
@@ -1376,7 +1556,7 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
   /* ---------- header ---------- */
   function header(){
     const l=L();
-    $('pLesson').value=P.n;
+    $('pLesson').value=lk();
     $('pBook').textContent=`Textbook p.${l.sgk} · Workbook p.${l.sbt}`;
     $('pTitle').innerHTML=`<b>${esc(l.t)}</b><br><span class="muted">${esc(l.vi)}</span>`;
     $('pModes').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===P.mode));
@@ -1385,7 +1565,7 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
   /* ---------- grammar ---------- */
   function renderGrammar(){
     const l=L();
-    $('pBody').innerHTML = l.g.map((g,i)=>`<div class="gpt"><h4>${i+1}. ${esc(g[0])}</h4><p>${esc(g[1])}</p><div class="gex"><div class="zh">${esc(g[2])}</div><div class="muted">${esc(g[3])}</div></div></div>`).join('')
+    $('pBody').innerHTML = l.g.map((g,i)=>`<div class="gpt"><h4>${i+1}. ${withPy(g[0])}</h4><p>${withPy(g[1])}</p><div class="gex"><div class="zh">${esc(g[2])}</div><div class="gpyl">${esc(lineFor(g[2]))}</div><div class="muted">${esc(g[3])}</div></div></div>`).join('')
       + `<h3>Vocabulary (${l.w.length})</h3><div class="vlist">${l.w.map(w=>`<div><b>${esc(w[0])}</b>${esc(w[1])}<br><span class="muted">${esc(w[2])}</span></div>`).join('')}</div>`
       + `<div class="row" style="margin-top:12px"><button class="btn" data-go2="quiz">Start quiz</button><button class="btn ghost" data-go2="words">Practise writing</button></div>`;
     $('pBody').querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.go2; saveP(); render(); });
@@ -1395,7 +1575,7 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
   let Q=null;
   function buildQuiz(){
     const l=L(), W=l.w, S=l.s, qs=[];
-    const allW = Object.values(HSK2).flatMap(x=>x.w);
+    const allW = Object.values(BOOKS[P.lv]).flatMap(x=>x.w);
     const distract=(correct,pool,key,n=3)=>pick(pool.filter(x=>x[key]!==correct[key]),n);
     const mk=(type,label,prompt,opts,ans,why,zh)=>({type,label,prompt,opts:shuffle(opts),ans,why,zh});
     // vocab questions
@@ -1413,9 +1593,10 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
     shuffle(S).forEach(s=>{
       const toks=s[0].split(' ');
       const cand=toks.map((t,i)=>[t,i]).filter(([t])=>wordSet.has(t)||HSK2_GRAM.includes(t));
+      if(cand.length>1){ const lw=cand.filter(([t])=>wordSet.has(t)); if(lw.length) cand.splice(0,cand.length,...lw); }
       if(!cand.length) return;
       const [tok,idx]=cand[Math.floor(Math.random()*cand.length)];
-      const pool=W.map(w=>w[0]).filter(x=>x!==tok && !toks.includes(x));
+      const pool=[...new Set([...W.map(w=>w[0]),...HSK2_GRAM])].filter(x=>x!==tok && !toks.includes(x));
       const shown=toks.map((t,i)=>i===idx?'<u>&nbsp;＿＿&nbsp;</u>':esc(t)).join('');
       qs.push(mk('mc','Fill in the blank',`<span class="big" style="font-size:24px">${shown}</span>${esc(s[2])}`,[tok,...pick(pool,3)],tok,`${sentZh(s)} — ${s[1]}`,1));
     });
@@ -1476,7 +1657,7 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
   }
   function drawResult(){
     const pct=Math.round(Q.ok/Q.list.length*100);
-    const prev=P.best[P.n]||0; if(pct>prev){ P.best[P.n]=pct; saveP(); }
+    const prev=P.best[lk()]||0; if(pct>prev){ P.best[lk()]=pct; saveP(); }
     $('pBody').innerHTML=`<div class="qres"><div class="sc">${pct}%</div><div>${Q.ok}/${Q.list.length} correct · best ${Math.max(pct,prev)}%</div>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="qAgain">New quiz</button>${Q.wrong.length?'<button class="btn ghost" id="qRetry">Redo mistakes</button>':''}</div></div>
       ${Q.wrong.length?`<div class="qrev"><b>Review</b>${Q.wrong.map(q=>`<div>${esc(q.why)}</div>`).join('')}</div>`:''}`;
@@ -1493,7 +1674,7 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
     hwLoading=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js'; sc.onload=res; sc.onerror=()=>{hwLoading=null;rej();}; document.head.appendChild(sc); });
     return hwLoading;
   }
-  const mkey=w=>P.n+':'+w;
+  const mkey=w=>lk()+':'+w;
   function startDrill(kind){
     const l=L();
     let items = kind==='words'
@@ -1556,18 +1737,104 @@ const HSK2_GRAM = ['要','最','几','多','是不是','每','都','的','一下
     $('dReset').onclick=()=>{ D.items.forEach(it=>delete P.mast[mkey(it.zh)]); saveP(); startDrill(D.kind); };
   }
 
+
+  /* ---------- workbook-style exercises ---------- */
+  const WB = {
+  '2-2': {
+    fill:{bank:['每','忙','知道','休息','药','身体'],bpy:['měi','máng','zhīdao','xiūxi','yào','shēntǐ'],items:[
+      ['你很累了，去（　）吧。','Nǐ hěn lèi le, qù ( ) ba.',3,'Bạn mệt rồi, đi nghỉ đi.'],
+      ['我（　）天早上都去跑步。','Wǒ ( ) tiān zǎoshang dōu qù pǎobù.',0,'Sáng nào tôi cũng đi chạy bộ.'],
+      ['我生病了，要吃（　）。','Wǒ shēngbìng le, yào chī ( ).',4,'Tôi bị ốm rồi, phải uống thuốc.'],
+      ['你（　）他是谁吗？','Nǐ ( ) tā shì shéi ma?',2,'Bạn có biết anh ấy là ai không?'],
+      ['我工作很（　），没有时间看电视。','Wǒ gōngzuò hěn ( ), méiyǒu shíjiān kàn diànshì.',1,'Tôi làm việc rất bận, không có thời gian xem ti vi.']
+    ]},
+    tf:[
+      ['我每天早上七点起床，七点半去公司。','Wǒ měitiān zǎoshang qī diǎn qǐchuáng, qī diǎn bàn qù gōngsī.','我七点去公司。','Wǒ qī diǎn qù gōngsī.',false,'Dậy lúc 7 giờ, 7 giờ rưỡi mới đi công ty.'],
+      ['我每天都去跑步，现在身体很好。','Wǒ měitiān dōu qù pǎobù, xiànzài shēntǐ hěn hǎo.','他的身体很好。','Tā de shēntǐ hěn hǎo.',true,'Ngày nào cũng chạy bộ, giờ sức khỏe rất tốt.'],
+      ['我妹妹今年十岁，已经一米四了。','Wǒ mèimei jīnnián shí suì, yǐjīng yì mǐ sì le.','妹妹一米四。','Mèimei yì mǐ sì.',true,'Em gái 10 tuổi, đã cao 1m40.'],
+      ['他生病了，今天没去公司，在家休息。','Tā shēngbìng le, jīntiān méi qù gōngsī, zài jiā xiūxi.','他今天在公司。','Tā jīntiān zài gōngsī.',false,'Anh ấy ốm, hôm nay nghỉ ở nhà, không đến công ty.'],
+      ['我这个星期很忙，星期六也要工作。','Wǒ zhège xīngqī hěn máng, xīngqīliù yě yào gōngzuò.','我星期六休息。','Wǒ xīngqīliù xiūxi.',false,'Tuần này rất bận, thứ Bảy cũng phải làm việc.']
+    ],
+    match:{ans:[['一米七五。','Yì mǐ qī wǔ.','1m75.'],['我身体不好，要去医院。','Wǒ shēntǐ bù hǎo, yào qù yīyuàn.','Tôi không khỏe, phải đi bệnh viện.'],['早上六点。','Zǎoshang liù diǎn.','6 giờ sáng.'],['对，我每天都很忙。','Duì, wǒ měitiān dōu hěn máng.','Đúng, ngày nào tôi cũng bận.'],['我不知道。','Wǒ bù zhīdao.','Tôi không biết.']],
+      q:[['你每天几点起床？','Nǐ měitiān jǐ diǎn qǐchuáng?',2,'Mỗi ngày bạn dậy lúc mấy giờ?'],['你多高？','Nǐ duō gāo?',0,'Bạn cao bao nhiêu?'],['你是不是很忙？','Nǐ shì bu shì hěn máng?',3,'Có phải bạn rất bận không?'],['小王在哪儿？','Xiǎo Wáng zài nǎr?',4,'Tiểu Vương ở đâu?'],['你今天为什么不去上班？','Nǐ jīntiān wèi shénme bú qù shàngbān?',1,'Sao hôm nay bạn không đi làm?']]}
+  }
+  };
+  const LET='ABCDEF';
+  let WBshow=false; const usedS=new Set();
+  const TIMEW=['以前','现在','今天','明天','昨天','每天','早上','晚上','去年','周末','刚才','最近','以后','明年','下午','上午'];
+  function sameOrder(u,t){ if(u.join('')===t.join('')) return true; if(TIMEW.includes(t[0])&&t.length>2){ const a=t.slice(1); a.splice(1,0,t[0]); if(u.join('')===a.join('')) return true; } if(TIMEW.includes(t[1])&&t.length>2){ const a=[t[1],t[0],...t.slice(2)]; if(u.join('')===a.join('')) return true; } return false; }
+  function autoFill(){
+    const l=L(), words=l.w.map(w=>w[0]), used=new Set(), items=[]; usedS.clear();
+    for(const sn of shuffle(l.s)){
+      const toks=sn[0].split(' ');
+      const c=toks.map((t,i)=>[t,i]).filter(([t])=>words.includes(t)&&!used.has(t));
+      if(!c.length) continue;
+      const [t,i]=c[Math.floor(Math.random()*c.length)]; used.add(t);
+      items.push({zh:toks.map((x,j)=>j===i?'（　）':x).join(''),py:sn[1],w:t,vi:sn[2]}); usedS.add(sn);
+      if(items.length>=5) break;
+    }
+    const extra=shuffle(words.filter(w=>!used.has(w))).slice(0,1);
+    const bank=shuffle([...used,...extra]);
+    const bpy=bank.map(w=>(l.w.find(x=>x[0]===w)||['',''])[1]);
+    return {bank,bpy,items:items.map(it=>[it.zh,it.py,bank.indexOf(it.w),it.vi])};
+  }
+  function renderWB(){
+    const l=L(), A=WB[lk()]||{}, b=$('pBody');
+    const fill=A.fill||autoFill();
+    const pool=l.s.filter(x=>!usedS.has(x)); const ord=pick(pool.length>=3?pool:l.s,Math.min(4,(pool.length>=3?pool:l.s).length)).map(sn=>{ const toks=sn[0].split(' ').filter(t=>!/^[，。？！：]$/.test(t)); let sh=shuffle(toks); for(let k=0;k<5&&sh.join('')===toks.join('');k++) sh=shuffle(toks); return {toks,sh,py:sn[1],vi:sn[2]}; });
+    const pyl=t=>`<div class="wpy"${WBshow?'':' hidden'}>${esc(t)}</div>`;
+    let n=0;
+    let h=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="small muted">Đọc hiểu · làm xong bấm Check để chấm</span><label class="small"><input type="checkbox" id="wbPy" ${WBshow?'checked':''}> Show pinyin</label></div>`;
+    h+=`<div class="wbsec"><h4>Phần 1: 选词填空 Điền từ</h4><p class="small muted">Chọn từ thích hợp điền vào chỗ trống (mỗi từ dùng 1 lần, có 1 từ thừa).</p><div class="wbbank">${fill.bank.map((w,j)=>`<span><b>${LET[j]}</b> ${esc(w)}<span class="wpy"${WBshow?'':' hidden'}> ${esc(fill.bpy[j])}</span></span>`).join('')}</div>`;
+    fill.items.forEach((x,i)=>{ h+=`<div class="wbq" data-k="f${i}"><div><b>${++n}.</b> <span class="zh">${esc(x[0])}</span> <select name="f${i}"><option value="">–</option>${fill.bank.map((w,j)=>`<option value="${j}">${LET[j]}</option>`).join('')}</select></div><div class="wbex" hidden><div class="wpy2">${esc(x[1])}</div><div class="muted">${esc(x[3])}</div></div></div>`; });
+    h+=`</div>`;
+    if(A.tf){ h+=`<div class="wbsec"><h4>Phần 2: 判断对错 Đúng hay sai</h4><p class="small muted">Đọc câu, xác định câu có ★ đúng (√) hay sai (×).</p>`;
+      A.tf.forEach((x,i)=>{ h+=`<div class="wbq" data-k="t${i}"><div><b>${++n}.</b> <span class="zh">${esc(x[0])}</span>${pyl(x[1])}</div><div style="margin-top:4px">★ <span class="zh">${esc(x[2])}</span>${pyl(x[3])}</div><div class="wbopts"><label><input type="radio" name="t${i}" value="1"> √ Đúng</label><label><input type="radio" name="t${i}" value="0"> × Sai</label></div><div class="wbex" hidden><div class="muted">${esc(x[5])}</div></div></div>`; });
+      h+=`</div>`; }
+    if(A.match){ h+=`<div class="wbsec"><h4>Phần 3: 选择合适的问答 Ghép hỏi – đáp</h4><p class="small muted">Chọn câu trả lời phù hợp cho mỗi câu hỏi.</p><div class="wbbank col">${A.match.ans.map((a,j)=>`<span><b>${LET[j]}</b> ${esc(a[0])}<span class="wpy"${WBshow?'':' hidden'}> ${esc(a[1])}</span></span>`).join('')}</div>`;
+      A.match.q.forEach((x,i)=>{ h+=`<div class="wbq" data-k="m${i}"><div><b>${++n}.</b> <span class="zh">${esc(x[0])}</span> <select name="m${i}"><option value="">–</option>${A.match.ans.map((a,j)=>`<option value="${j}">${LET[j]}</option>`).join('')}</select>${pyl(x[1])}</div><div class="wbex" hidden><div class="muted">${esc(x[3])} → ${esc(A.match.ans[x[2]][2])}</div></div></div>`; });
+      h+=`</div>`; }
+    h+=`<div class="wbsec"><h4>Phần ${A.tf?4:2}: 排列顺序 Sắp xếp câu</h4><p class="small muted">Bấm các từ theo đúng thứ tự để thành câu. Bấm lại từ đã chọn để bỏ.</p>`;
+    ord.forEach((o,i)=>{ h+=`<div class="wbq" data-k="o${i}"><div><b>${++n}.</b> <span class="muted">${esc(o.vi)}</span></div><div class="otray" data-ans="${i}"></div><div class="otray pool" data-pool="${i}" style="border-style:solid">${o.sh.map((t,j)=>`<button class="otok" data-j="${j}">${esc(t)}</button>`).join('')}</div><div class="wbex" hidden><div class="zh">${esc(o.toks.join(''))}</div><div class="wpy2">${esc(o.py)}</div></div></div>`; });
+    h+=`</div><div class="row" style="margin-top:12px"><button class="btn" id="wbCheck">Check answers</button><button class="btn ghost" id="wbReset">New set</button></div><div id="wbRes"></div>`;
+    b.innerHTML=h;
+    const seqs=ord.map(()=>[]);
+    ord.forEach((o,i)=>{
+      const ans=b.querySelector(`[data-ans="${i}"]`), pool=b.querySelector(`[data-pool="${i}"]`);
+      const draw=()=>{ ans.innerHTML=seqs[i].map(j=>`<button class="otok" data-j="${j}">${esc(o.sh[j])}</button>`).join(''); ans.querySelectorAll('.otok').forEach(t=>t.onclick=()=>{ const j=+t.dataset.j; seqs[i].splice(seqs[i].indexOf(j),1); pool.querySelector(`[data-j="${j}"]`).classList.remove('used'); draw(); }); };
+      pool.querySelectorAll('.otok').forEach(t=>t.onclick=()=>{ seqs[i].push(+t.dataset.j); t.classList.add('used'); draw(); });
+    });
+    $('wbPy').onchange=e=>{ WBshow=e.target.checked; b.querySelectorAll('.wpy').forEach(x=>x.hidden=!WBshow); };
+    $('wbReset').onclick=renderWB;
+    $('wbCheck').onclick=()=>{
+      let ok=0,tot=0;
+      const mark=(k,good,right)=>{ tot++; if(good) ok++; const el=b.querySelector(`[data-k="${k}"]`); el.classList.remove('good','bad'); el.classList.add(good?'good':'bad'); const ex=el.querySelector('.wbex'); ex.hidden=false; let r=ex.querySelector('.wbr'); if(!r){ r=document.createElement('div'); r.className='wbr'; ex.prepend(r); } r.innerHTML=good?'<b style="color:#3f7d3a">Đúng</b>':`<b style="color:#c2457e">Sai</b> · đáp án: <b>${esc(right)}</b>`; };
+      const val=n=>{ const r=b.querySelector(`[name="${n}"]:checked`)||b.querySelector(`select[name="${n}"]`); return r?r.value:''; };
+      fill.items.forEach((x,i)=>mark('f'+i, val('f'+i)===String(x[2]), LET[x[2]]+' '+fill.bank[x[2]]));
+      (A.tf||[]).forEach((x,i)=>mark('t'+i, val('t'+i)===(x[4]?'1':'0'), x[4]?'√':'×'));
+      if(A.match) A.match.q.forEach((x,i)=>mark('m'+i, val('m'+i)===String(x[2]), LET[x[2]]+' '+A.match.ans[x[2]][0]));
+      ord.forEach((o,i)=>mark('o'+i, sameOrder(seqs[i].map(j=>o.sh[j]),o.toks), o.toks.join('')));
+      const pct=Math.round(ok/tot*100), key='wb'+lk(), prev=P.best[key]||0; if(pct>prev){ P.best[key]=pct; saveP(); }
+      $('wbRes').innerHTML=`<div class="qres"><div class="sc">${ok}/${tot}</div><div>${pct}% · best ${Math.max(pct,prev)}%</div></div>`;
+      if(pct>=80){ const r=$('wbRes').getBoundingClientRect(); if(typeof burst==='function') burst(r.left+r.width/2,r.top+30,30); }
+      $('wbRes').scrollIntoView({behavior:'smooth',block:'center'});
+    };
+  }
+
   /* ---------- wiring ---------- */
   function render(){
     header();
     if(P.mode==='grammar') renderGrammar();
+    else if(P.mode==='wb') renderWB();
     else if(P.mode==='quiz') startQuiz();
     else startDrill(P.mode==='words'?'words':'sent');
   }
-  $('pLesson').innerHTML=Object.keys(HSK2).map(n=>`<option value="${n}">HSK 2 · Lesson ${n}${P.best[n]?` · quiz best ${P.best[n]}%`:''}</option>`).join('');
-  $('pLesson').onchange=()=>{ P.n=+$('pLesson').value; saveP(); Q=null; render(); };
+  $('pLesson').innerHTML=Object.keys(BOOKS).map(lv=>`<optgroup label="HSK ${lv}">`+Object.keys(BOOKS[lv]).map(n=>`<option value="${lv}-${n}">HSK ${lv} · Lesson ${n}${P.best[lv+'-'+n]?` · best ${P.best[lv+'-'+n]}%`:''}</option>`).join('')+'</optgroup>').join('');
+  $('pLesson').onchange=()=>{ const [a,b]=$('pLesson').value.split('-'); P.lv=+a; P.n=+b; saveP(); Q=null; render(); };
   $('pModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.m; saveP(); render(); });
   window.renderPractice=render;
 })();
+
 
 function showTab(t){
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t));
