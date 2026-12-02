@@ -874,6 +874,9 @@ body.night nav.tabs{background:
 body.night .viewtoggle{background:rgba(255,255,255,.1)!important}
 .lvtabs button.on{background:linear-gradient(140deg,#7a0150 0%,#5e0140 55%,#4a0133 100%)!important;border-color:#5e0140!important;color:#fff!important}
 .card,.stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(214,36,143,.07)!important}
+/* sóng ghi âm */
+.swave{display:block;width:min(300px,100%);height:48px;margin:10px auto 0}
+.swave[hidden]{display:none}
 /* nút Home: viên kẹo thạch, trong và bóng, nổi lên mời bấm */
 body nav.tabs button.homebtn,body nav.tabs button.homebtn.on{color:#fff!important;text-shadow:none!important;transform:translateY(-1px);
   background:
@@ -2878,6 +2881,7 @@ const HSK3 = {
     b.innerHTML=`<div class="wprog"><span>${STYPES[c.t][0]}</span><span>${SP.done+1}/${SP.total}</span></div><div class="bar" style="margin-bottom:10px"><b style="width:${SP.done/SP.total*100}%"></b></div>
       <div class="wcard">${prompt}<div class="py" ${showZh?'':'hidden'} id="sPy"${c.t==='sw'||res?'':' hidden'}>${esc(c.py)}</div>${!res&&c.t!=='sw'?'<a href="#" id="sPyBtn" class="small">xem pinyin</a>':''}</div>
       <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="sListen">▶ Nghe mẫu</button><button class="btn mic" id="sMic">● Nói</button></div>
+      <canvas id="sWave" class="swave" width="600" height="96" hidden></canvas>
       <div class="small" id="sMsg" style="text-align:center;min-height:18px;margin:6px 0 2px;color:var(--mute)"></div>
       ${resHtml}
       <div class="row wctl">${res?`<button class="btn sm" id="sNext">Câu tiếp</button>`:''}<button class="btn ghost sm" id="sSkip">Bỏ qua</button><button class="btn ghost sm" id="sHome">Dừng</button></div>`;
@@ -2888,6 +2892,31 @@ const HSK3 = {
     $('sSkip').onclick=()=>{ SP.done++; SP.scores.push(res?res.best:0); nextSpeak(); };
     $('sHome').onclick=startSpeak;
   }
+  // sóng ghi âm: laptop đọc âm lượng thật từ micro; iPhone dùng sóng chuyển động (mở micro song song dễ làm hỏng nhận dạng giọng nói)
+  function startWave(cv){
+    if(!cv) return {boost(){},stop(){}};
+    cv.hidden=false; const g=cv.getContext('2d'), W=cv.width, H=cv.height, N=36, lv=new Array(N).fill(0);
+    let raf=0, t=0, boost=.18, stream=null, ac=null, an=null, buf=null, live=false;
+    if(!isIOS && navigator.mediaDevices && window.AudioContext){
+      navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ if(!raf){ st.getTracks().forEach(x=>x.stop()); return; }
+        stream=st; ac=new AudioContext(); an=ac.createAnalyser(); an.fftSize=1024; buf=new Uint8Array(an.fftSize);
+        ac.createMediaStreamSource(st).connect(an); live=true; }).catch(()=>{});
+    }
+    const grad=g.createLinearGradient(0,0,W,0); grad.addColorStop(0,'#ff7cbf'); grad.addColorStop(.5,'#D6248F'); grad.addColorStop(1,'#7a0150');
+    const draw=()=>{ t+=.12; g.clearRect(0,0,W,H);
+      let vol=0; if(live){ an.getByteTimeDomainData(buf); let sq=0; for(let i=0;i<buf.length;i++){ const d=buf[i]-128; sq+=d*d; } vol=Math.min(1,Math.pow(Math.sqrt(sq/buf.length)/24,.7)); }
+      for(let i=0;i<N;i++){
+        const wave=(Math.sin(t+i*.5)*.5+.5)*(Math.sin(t*.7+i*.23)*.3+.7);
+        const target=live ? Math.max(.06, vol*(.55+.45*wave)) : Math.max(.06, boost*wave);
+        lv[i]+= (target-lv[i])*.25;
+        const bw=W/N*.55, x=i*W/N+(W/N-bw)/2, h=Math.max(4,lv[i]*H*.92);
+        g.fillStyle=grad; g.beginPath(); g.roundRect ? g.roundRect(x,(H-h)/2,bw,h,bw/2) : g.rect(x,(H-h)/2,bw,h); g.fill();
+      }
+      raf=requestAnimationFrame(draw); };
+    raf=requestAnimationFrame(draw);
+    return { boost(){ boost=.85; },
+      stop(){ cancelAnimationFrame(raf); raf=0; cv.hidden=true; if(stream) stream.getTracks().forEach(x=>x.stop()); if(ac) ac.close().catch(()=>{}); } };
+  }
   function listen(){
     const msg=$('sMsg'), say=t=>{ if(msg) msg.innerHTML=t; };
     if(isIOS && standalone()){ say(`Apple chặn chấm phát âm trong app ở màn hình chính. <a href="x-safari-${location.href.split('#')[0]}#speak">Mở bằng Safari</a> để luyện nói.`); return; }
@@ -2896,12 +2925,13 @@ const HSK3 = {
     try{ speechSynthesis.cancel(); }catch(e){}
     const r=new SR(); r.lang='zh-CN'; r.interimResults=false; r.maxAlternatives=5;
     let got=false, alive=false, ended=false;
-    const done=()=>{ ended=true; clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
+    const wv=startWave($('sWave'));
+    const done=()=>{ ended=true; wv.stop(); clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
     // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
     const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say('Micro không phản hồi. Cho phép micro cho trang này (và bật Dictation trên iPhone/Mac) rồi thử lại.'); } }, 4000);
     const t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000);
     r.onstart=r.onaudiostart=()=>{ alive=true; };
-    r.onspeechstart=()=>{ alive=true; say('Đang ghi nhận…'); };
+    r.onspeechstart=()=>{ alive=true; wv.boost(); say('Đang ghi nhận…'); };
     r.onresult=e=>{ got=true; done(); const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
       for(const alt of e.results[0]){ const t=alt.transcript; const keep=lcs(tgt,[...norm(t)]); const hit=keep.filter(Boolean).length; const extra=Math.max(0,[...norm(t)].length-tgt.length); const sc=Math.max(0,Math.round((hit-extra*0.5)/tgt.length*100)); if(sc>best.score||!best.text) best={text:t,score:sc}; }
       SP.tries++; const prevBest=SP.bestScore||0; SP.bestScore=Math.max(prevBest,best.score);
