@@ -893,6 +893,17 @@ body nav.tabs button.homebtn:active{transform:translateY(1px) scale(.95)!importa
 body nav.tabs button.homebtn svg,body nav.tabs button.homebtn.on svg{filter:drop-shadow(0 1px 1px rgba(74,1,51,.55))}
 @media(max-width:600px){body nav.tabs button.homebtn{width:44px;height:44px}}
 @media(max-width:370px){body nav.tabs button.homebtn{width:38px;height:38px}}
+/* thanh menu laptop: hồng mỏng, phẳng, chữ thường (điện thoại giữ thanh kẹo) */
+@media(min-width:601px){
+  body nav.tabs,body.night nav.tabs{background:linear-gradient(180deg,#ffa9d6 0%,#fb86c4 100%)!important;border-radius:0!important;
+    box-shadow:0 1px 0 rgba(160,20,100,.15),0 6px 18px rgba(239,95,172,.18)!important;padding:9px 16px!important;align-items:center}
+  body nav.tabs button{text-transform:none!important;letter-spacing:.005em!important;font-family:"DM Sans","Outfit",-apple-system,sans-serif!important;
+    font-weight:500!important;font-size:14.5px!important;padding:7px 14px!important;color:#6b0f45!important;text-shadow:none!important}
+  body nav.tabs button.on{background:#fff!important;color:#b01a78!important;font-weight:600!important;box-shadow:0 1px 3px rgba(140,10,80,.2)!important}
+  body nav.tabs button.homebtn{width:36px;height:36px;padding:0!important;justify-content:center;border-radius:50%!important;margin-right:14px!important}
+  body nav.tabs button.homebtn .homelbl{display:none}
+}
+@media(min-width:601px) and (hover:hover){body nav.tabs button:not(.on):not(.homebtn):hover{background:rgba(255,255,255,.35)!important}}
 </style>
 </head>
 <body>
