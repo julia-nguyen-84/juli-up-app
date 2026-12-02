@@ -608,6 +608,23 @@ body.nbfocus .wrap{max-width:900px}
 .nbdate{border-bottom:0!important;margin:0!important;padding:0!important}
 .nbempty{padding-top:32px;line-height:32px}
 @media(max-width:820px){.nbbar .row{width:100%}.nbbar #nbSearch{flex:1;width:auto!important;min-width:0}}
+/* ---------- calendar editing ---------- */
+.cal .day{position:relative;user-select:none;-webkit-user-select:none}
+.cal .dn{display:flex;justify-content:space-between;align-items:center}
+.cal .dadd{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:13px;line-height:1;color:#E91E78;background:rgba(233,30,120,.10);opacity:0;transition:opacity .15s;cursor:pointer}
+.cal .day:hover .dadd,.cal .day.sel .dadd{opacity:1}
+@media(hover:none){.cal .day.sel .dadd{opacity:1}}
+.cal .chip[data-mid]{cursor:grab;touch-action:manipulation;-webkit-touch-callout:none}
+.cal .day.drop{outline:2px dashed #E91E78;outline-offset:-2px;background:rgba(233,30,120,.08)!important}
+.chip.dragghost{position:fixed;z-index:1000;pointer-events:none;transform:translate(-50%,-120%) rotate(-3deg);font-size:11px;padding:3px 8px;border-radius:6px;color:#fff;box-shadow:0 8px 20px rgba(60,10,50,.3);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dragging{cursor:grabbing}
+.ovrow{display:flex;align-items:center;gap:8px;padding:4px 0}
+input.duein{width:auto!important;min-width:0;padding:2px 8px!important;font-size:12px!important;height:26px;border-radius:999px!important;color:var(--mute)!important}
+.md input.duein{vertical-align:middle;margin:0 2px}
+.ovadd{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ovadd #ovT{flex:1;min-width:180px}
+#pModes button{touch-action:manipulation;cursor:pointer}
+.ovadd.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -796,7 +813,7 @@ body.nbfocus .wrap{max-width:900px}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications</h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">app v49</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -937,9 +954,18 @@ const RAW = {
   for (let d=new Date(2027,2,5); d<=new Date(2027,4,31); d.setDate(d.getDate()+7))
     RAW.job.push(['ja'+fmt(d).replace(/-/g,''), fmt(d), "This week: 8–10 tailored applications", 'https://www.mycareersfuture.gov.sg/', 'Attach the most relevant project link to each. Log them in Tasks.']);
 })();
-const CURR = {};
-for (const k in RAW) CURR[k] = RAW[k].map(([id,due,t,u,d])=>({id, due, t, u, d, track:k})).sort((a,b)=>a.due.localeCompare(b.due));
-const PLAN = Object.values(CURR).flat().sort((a,b)=>a.due.localeCompare(b.due));
+const BASE_DUE = {};
+for (const k in RAW) RAW[k].forEach(r=>BASE_DUE[r[0]]=r[1]);
+let CURR = {}, PLAN = [];
+function buildPlan(st){
+  const due = (st && st.tech && st.tech.due) || {}, cus = (st && st.tech && st.tech.custom) || {};
+  CURR = {};
+  for (const k in RAW) CURR[k] = RAW[k].map(([id,d0,t,u,d])=>({id, due:due[id]||d0, t, u, d, track:k}));
+  for (const [id,c] of Object.entries(cus)){ if (!c || !c.t) continue; const k = CURR[c.track] ? c.track : 'job'; CURR[k].push({id, due:c.due, t:c.t, u:c.u||'', d:c.d||'', track:k, min:c.min||60, custom:true}); }
+  for (const k in CURR) CURR[k].sort((a,b)=>a.due.localeCompare(b.due));
+  PLAN = Object.values(CURR).flat().sort((a,b)=>a.due.localeCompare(b.due));
+}
+buildPlan(null);
 
 const DEFAULT_WEEK = {0:'rest',1:'learn',2:'learn',3:'learn',4:'learn',5:'learn',6:'proj'};
 const WEEK_MODES = {learn:'Skills', proj:'Project', rest:'Rest'};
@@ -987,14 +1013,14 @@ function migrateNotes(x){
     parts.forEach(([k])=>delete E[k]);
   }
 }
-function normalize(x){ x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; return x; }
+function normalize(x){ x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; return x; }
 normalize(S);
 let snap = JSON.stringify(S);
 function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Could not save data'); } }
 function save(){ stampChanges(JSON.parse(snap), S); saveLocal(); scheduleSync(); }
 
 /* ---- đánh dấu thời gian thay đổi để gộp dữ liệu giữa các máy ---- */
-const MAPS = {zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
+const MAPS = {tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
 const J = v => JSON.stringify(v);
 const noT = o => { const c={...o}; delete c.t; delete c.ts; return J(c); };
 function stampChanges(prev, cur){
@@ -1211,13 +1237,14 @@ function estMin(it){
   return modMin(m);
 }
 function modMin(m){
+  if (m.min) return m.min;
   if (EST_OVERRIDE[m.id]) return EST_OVERRIDE[m.id];
   if (m.id.startsWith('ja')) return 240;
   if (m.track==='proj') return 180;
   return 60;
 }
 const fmtMin = n => n<60 ? n+' min' : (n%60 ? Math.floor(n/60)+'h '+(n%60)+'m' : (n/60)+'h');
-const MOD = Object.fromEntries(PLAN.map(m=>[m.id,m]));
+let MOD = Object.fromEntries(PLAN.map(m=>[m.id,m]));
 const modById = id => MOD[id] || null;
 const overdue = () => PLAN.filter(m=>!S.tech.done[m.id] && m.due < TODAY);
 const dmy = k => k.slice(8).replace(/^0/,'')+'/'+k.slice(5,7).replace(/^0/,'');
@@ -1511,13 +1538,32 @@ function renderZh(){
 
 const TRACK_COLOR = {ai:'#7a5bd0', ga4:'#c2185b', sql:'#2c8fa3', growth:'#9b4fc0', ads:'#d0603f', crm:'#5a6fd6', job:'#138f78', proj:'#d36aa8'};
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const PLAN_FIRST = PLAN[0].due.slice(0,7), PLAN_LAST = PLAN[PLAN.length-1].due.slice(0,7);
+let PLAN_FIRST = PLAN[0].due.slice(0,7), PLAN_LAST = PLAN[PLAN.length-1].due.slice(0,7);
 let ovMonth = (TODAY.slice(0,7) < PLAN_FIRST) ? PLAN_FIRST : (TODAY.slice(0,7) > PLAN_LAST ? PLAN_LAST : TODAY.slice(0,7));
-let ovSel = TODAY;
+let ovSel = TODAY, ovAdding = null;
 const dnum = k => Date.parse(k)/864e5;
 const addM = (ym, n) => { const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1+n,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
 // ước tính ngày bắt đầu của mỗi bài = ngày sau hạn của bài trước cùng môn
-const START = (()=>{ const o={}; for (const k in CURR){ let prev=null; for (const m of CURR[k]){ o[m.id] = prev ? addDays(prev,1) : (m.due < '2026-12-01' ? m.due : (m.due.slice(0,7)===PLAN_FIRST ? PLAN_FIRST+'-01' : addDays(m.due,-6))); prev=m.due; } } return o; })();
+let START = {};
+function calcStart(){ const o={}; for (const k in CURR){ let prev=null; for (const m of CURR[k]){ o[m.id] = prev ? addDays(prev,1) : (m.due < '2026-12-01' ? m.due : (m.due.slice(0,7)===PLAN_FIRST ? PLAN_FIRST+'-01' : addDays(m.due,-6))); prev=m.due; } } return o; }
+START = calcStart();
+function rebuildPlan(){
+  buildPlan(S); MOD = Object.fromEntries(PLAN.map(m=>[m.id,m]));
+  const lo = [PLAN[0].due.slice(0,7), TODAY.slice(0,7)].sort()[0], hi = [PLAN[PLAN.length-1].due.slice(0,7), TODAY.slice(0,7)].sort()[1];
+  PLAN_FIRST = lo; PLAN_LAST = addM(hi, 2); START = calcStart();
+}
+function setDue(id, d){
+  if (!d || !MOD[id]) return;
+  if (S.tech.custom[id]) S.tech.custom[id] = {...S.tech.custom[id], due:d};
+  else if (BASE_DUE[id]===d) delete S.tech.due[id]; else S.tech.due[id] = d;
+  save(); renderAll(); toast('Moved to '+dmy(d));
+}
+function addCustom(t, track, d, min){
+  t = (t||'').trim(); if (!t || !d) return false;
+  S.tech.custom['c'+uid()] = {t, track, due:d, min:+min||60}; save(); renderAll(); toast('Added on '+dmy(d)); return true;
+}
+function delCustom(id){ if (!S.tech.custom[id]) return; delete S.tech.custom[id]; delete S.tech.done[id]; save(); renderAll(); }
+
 function renderOverview(){
   const ym = ovMonth, [y,mo] = ym.split('-').map(Number);
   const first = ym+'-01', dim = new Date(y,mo,0).getDate(), last = ym+'-'+String(dim).padStart(2,'0');
@@ -1543,14 +1589,20 @@ function renderOverview(){
   for (let i=0;i<lead;i++) cells+='<div class="day out"></div>';
   for (let d=1; d<=dim; d++){
     const k = ym+'-'+String(d).padStart(2,'0'); const items = inMonth.filter(m=>m.due===k);
-    cells += `<button class="day ${k===TODAY?'today':''} ${k===ovSel?'sel':''}" data-day="${k}"><div class="dn">${d}</div>
-      <div class="chips">${items.slice(0,3).map(m=>`<span class="chip ${S.tech.done[m.id]?'done':''}" style="background:${TRACK_COLOR[m.track]}">${esc(m.t)}</span>`).join('')}${items.length>3?`<span class="small muted">+${items.length-3}</span>`:''}</div>
-      <div class="dots">${items.map(m=>`<i class="${S.tech.done[m.id]?'done':''}" style="background:${TRACK_COLOR[m.track]}"></i>`).join('')}</div></button>`;
+    cells += `<div class="day ${k===TODAY?'today':''} ${k===ovSel?'sel':''}" data-day="${k}" role="button" tabindex="0"><div class="dn">${d}<span class="dadd" data-addday="${k}" title="Add on this day">+</span></div>
+      <div class="chips">${items.slice(0,3).map(m=>`<span class="chip ${S.tech.done[m.id]?'done':''}" data-mid="${m.id}" style="background:${TRACK_COLOR[m.track]}" title="Drag to another day">${esc(m.t)}</span>`).join('')}${items.length>3?`<span class="small muted">+${items.length-3}</span>`:''}</div>
+      <div class="dots">${items.map(m=>`<i class="${S.tech.done[m.id]?'done':''}" style="background:${TRACK_COLOR[m.track]}"></i>`).join('')}</div></div>`;
   }
   const selItems = PLAN.filter(m=>m.due===ovSel);
   const selMin = selItems.reduce((a,m)=>a+modMin(m),0);
   const selHtml = ovSel.slice(0,7)===ym ? `<div class="ov-day"><div class="small" style="font-weight:600;margin-bottom:4px">${selItems.length?`${selItems.length} due · ~${fmtMin(selMin)} · `:''}Due ${new Date(dnum(ovSel)*864e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</div>${
-    selItems.length ? selItems.map(m=>`<div class="small" style="padding:3px 0"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[m.track]};margin-right:6px"></i>${S.tech.done[m.id]?'<s>':''}${esc(m.t)}${S.tech.done[m.id]?'</s>':''} <span class="muted">· ${esc(TRACKS[m.track].name)} · ~${fmtMin(modMin(m))}</span></div>`).join('') : '<div class="small muted">Nothing due this day.</div>'}</div>` : '';
+    selItems.length ? selItems.map(m=>`<div class="ovrow"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[m.track]};flex:none"></i><span class="small" style="flex:1;min-width:0">${S.tech.done[m.id]?'<s>':''}${esc(m.t)}${S.tech.done[m.id]?'</s>':''} <span class="muted">· ${esc(TRACKS[m.track].name)} · ~${fmtMin(modMin(m))}</span></span><input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline">${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>`).join('') : '<div class="small muted">Nothing due this day.</div>'}
+    <div class="ovadd ${ovAdding===ovSel?'':'hide'}" id="ovAdd"><input type="text" id="ovT" placeholder="What needs doing? e.g. Draft case study outline">
+      <select id="ovTr">${Object.entries(TRACKS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}</select>
+      <select id="ovMin"><option value="30">30 min</option><option value="60" selected>1h</option><option value="90">1h 30m</option><option value="120">2h</option><option value="180">3h</option></select>
+      <button class="btn sm" id="ovSave">Add</button></div>
+    ${ovAdding===ovSel?'':`<button class="btn ghost sm" id="ovOpen" style="margin-top:8px">+ Add on this day</button>`}
+    <div class="small muted" style="margin-top:6px">Drag an item to another day on the calendar, or change its date here.</div></div>` : '';
   return `<div class="card">
     <div class="ov-head"><h2 style="margin:0">Month overview</h2>
       <div class="ov-nav"><button data-ov="-1" ${ym<=PLAN_FIRST?'disabled':''}>‹</button><b>${MONTHS[mo-1]} ${y}</b><button data-ov="1" ${ym>=PLAN_LAST?'disabled':''}>›</button></div></div>
@@ -1591,13 +1643,35 @@ function renderGoal(){
 }
 let roadView = 'track', hideDone = false;
 try{ roadView = localStorage.getItem(LS+'_view') || 'track'; hideDone = !!localStorage.getItem(LS+'_hide'); }catch(e){}
+let dragJustEnded = false;
+function enableChipDrag(root){
+  if (!root) return;
+  root.querySelectorAll('.chip[data-mid]').forEach(ch=>{
+    ch.addEventListener('pointerdown', e=>{
+      if (e.button>0) return;
+      const id=ch.dataset.mid, sx=e.clientX, sy=e.clientY, touch=e.pointerType!=='mouse';
+      let ghost=null, timer=null, active=false, over=null, lx=sx, ly=sy;
+      const place=()=>{ if(!active) return; ghost.style.left=lx+'px'; ghost.style.top=ly+'px';
+        const el=document.elementFromPoint(lx,ly), d=el&&el.closest('.cal .day[data-day]');
+        if (over!==d){ over&&over.classList.remove('drop'); over=d; d&&d.classList.add('drop'); } };
+      const start=()=>{ active=true; ghost=ch.cloneNode(true); ghost.className='chip dragghost'; ghost.style.background=ch.style.background; document.body.appendChild(ghost); document.body.classList.add('dragging'); buzz(); place(); };
+      const block=ev=>{ if(active) ev.preventDefault(); };
+      const cleanup=()=>{ clearTimeout(timer); window.removeEventListener('pointermove',onMove); window.removeEventListener('pointerup',onUp); window.removeEventListener('pointercancel',onCancel); document.removeEventListener('touchmove',block); ghost&&ghost.remove(); over&&over.classList.remove('drop'); document.body.classList.remove('dragging'); };
+      const onMove=ev=>{ lx=ev.clientX; ly=ev.clientY; if(!active && Math.hypot(lx-sx,ly-sy)>8){ if(touch){ cleanup(); return; } start(); } if(active){ ev.preventDefault(); place(); } };
+      const onUp=()=>{ const target=over, was=active; cleanup(); if (was){ dragJustEnded=true; setTimeout(()=>dragJustEnded=false,50); if (target && MOD[id] && target.dataset.day!==MOD[id].due){ ovSel=target.dataset.day; setDue(id, target.dataset.day); } } };
+      const onCancel=()=>cleanup();
+      if (touch){ timer=setTimeout(start,350); document.addEventListener('touchmove',block,{passive:false}); }
+      window.addEventListener('pointermove',onMove,{passive:false}); window.addEventListener('pointerup',onUp); window.addEventListener('pointercancel',onCancel);
+    });
+  });
+}
 function renderRoad(){
   const plannedIds = new Set((S.days[TODAY]?.items||[]).map(i=>i.id).filter(Boolean));
   const modRow = (m, showTrack) => `<div class="mod ${S.tech.done[m.id]?'done':''}">
         <input type="checkbox" data-m="${m.id}" ${S.tech.done[m.id]?'checked':''} style="margin-top:3px">
-        <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]};color:#fff">${esc(TRACKS[m.track].name)}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due ${dmy(m.due)}</span> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
+        <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]};color:#fff">${esc(TRACKS[m.track].name)}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due</span> <input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline"> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
         <div class="row">${m.u?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(m.u)}">Open</a>`:''}
-        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}</div>
+        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>
       </div>`;
   const toggle = `<div class="viewtoggle"><span class="small muted">View by</span>
       <button data-view="track" class="${roadView==='track'?'on':''}">Track</button>
@@ -1634,7 +1708,12 @@ function renderRoad(){
   document.querySelectorAll('#roadList [data-view]').forEach(b=>b.onclick=()=>{ roadView=b.dataset.view; try{localStorage.setItem(LS+'_view',roadView);}catch(e){} renderRoad(); if(roadView==='date'){ const el=document.getElementById('wk-now'); el && el.scrollIntoView({behavior:'smooth',block:'start'}); } });
   const hd=document.getElementById('hideDone'); if (hd) hd.onchange=()=>{ hideDone=hd.checked; try{localStorage.setItem(LS+'_hide',hideDone?'1':'');}catch(e){} renderRoad(); };
   document.querySelectorAll('#roadList [data-ov]').forEach(b=>b.onclick=()=>{ ovMonth = addM(ovMonth, +b.dataset.ov); ovSel = ovMonth===TODAY.slice(0,7) ? TODAY : (PLAN.find(m=>m.due.startsWith(ovMonth))||{due:ovMonth+'-01'}).due; renderRoad(); });
-  document.querySelectorAll('#roadList [data-day]').forEach(b=>b.onclick=()=>{ ovSel=b.dataset.day; renderRoad(); });
+  document.querySelectorAll('#roadList .cal [data-day]').forEach(b=>b.onclick=e=>{ if (dragJustEnded) return; const add=e.target.closest('[data-addday]'); ovSel=b.dataset.day; ovAdding = add ? ovSel : (ovAdding===ovSel ? ovSel : null); renderRoad(); if (add){ const t=document.getElementById('ovT'); t && t.focus(); } });
+  document.querySelectorAll('#roadList [data-due]').forEach(inp=>inp.onchange=()=>setDue(inp.dataset.due, inp.value));
+  document.querySelectorAll('#roadList [data-delc]').forEach(b=>b.onclick=()=>{ if (confirm('Delete this item?')) delCustom(b.dataset.delc); });
+  const oo=document.getElementById('ovOpen'); if (oo) oo.onclick=()=>{ ovAdding=ovSel; renderRoad(); document.getElementById('ovT').focus(); };
+  const os=document.getElementById('ovSave'); if (os){ const go=()=>{ if (addCustom(ovT.value, ovTr.value, ovSel, ovMin.value)) ovAdding=null; renderRoad(); }; os.onclick=go; ovT.onkeydown=e=>{ if(e.key==='Enter') go(); }; }
+  enableChipDrag(document.querySelector('#roadList .cal'));
   document.querySelectorAll('#roadList [data-m]').forEach(cb=>cb.onchange=()=>{ if (cb.checked) checkBurst(cb);
     if (cb.checked) S.tech.done[cb.dataset.m]=TODAY; else delete S.tech.done[cb.dataset.m];
     const it=(S.days[TODAY]?.items||[]).find(i=>i.id===cb.dataset.m); if(it) it.done=cb.checked;
@@ -1736,6 +1815,7 @@ function renderSettings(){
 }
 
 function renderAll(){
+  rebuildPlan();
   renderHeader(); renderToday(); renderHeat(); renderWeek();
   renderZh(); renderRoad(); renderNB(false); renderTasks();
 }
@@ -2064,6 +2144,7 @@ const HSK3 = {
 (function(){
   const KEY='julia_study_v1_prac';
   let P; try{ P=JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ P={}; }
+  if (typeof P!=='object' || !P) P={}; P.lv=+P.lv||undefined; P.n=+P.n||undefined;
   P.best=P.best||{}; P.mast=P.mast||{}; P.mode=P.mode||'grammar';
   const saveP=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} window.scheduleSync && window.scheduleSync(); };
   window.reloadPrac=()=>{ try{ P=JSON.parse(localStorage.getItem(KEY))||P; P.best=P.best||{}; P.mast=P.mast||{}; }catch(e){} };
@@ -2473,15 +2554,20 @@ const HSK3 = {
 
   /* ---------- wiring ---------- */
   function render(){
-    header();
-    if(!['grammar','write','speak'].includes(P.mode)) P.mode='write';
-    if(P.mode==='grammar') renderGrammar();
-    else if(P.mode==='speak') startSpeak();
-    else startWrite();
+    try{
+      header();
+      if(!['grammar','write','speak'].includes(P.mode)) P.mode='write';
+      if(P.mode==='grammar') renderGrammar();
+      else if(P.mode==='speak') startSpeak();
+      else startWrite();
+    }catch(err){
+      $('pBody').innerHTML=`<div class="missbanner"><b>Có lỗi khi mở phần này.</b> Chụp màn hình gửi Claude nhé.<br><code style="font-size:12px">${esc(String(err&&err.message||err))}</code></div><button class="btn ghost sm" id="pReset">Reset practice view</button>`;
+      const r=$('pReset'); if(r) r.onclick=()=>{ P.mode='grammar'; P.lv=2; P.n=1; saveP(); render(); };
+    }
   }
   $('pLesson').innerHTML=Object.keys(BOOKS).map(lv=>`<optgroup label="HSK ${lv}">`+Object.keys(BOOKS[lv]).map(n=>`<option value="${lv}-${n}">HSK ${lv} · Lesson ${n}</option>`).join('')+'</optgroup>').join('');
   $('pLesson').onchange=()=>{ const [a,b]=$('pLesson').value.split('-'); P.lv=+a; P.n=+b; saveP(); render(); };
-  $('pModes').querySelectorAll('button').forEach(b=>b.onclick=()=>{ P.mode=b.dataset.m; saveP(); render(); });
+  $('pModes').querySelectorAll('button').forEach(b=>{ b.type='button'; b.addEventListener('click',()=>{ P.mode=b.dataset.m; saveP(); render(); }); });
   window.renderPractice=render;
 })();
 
@@ -2603,7 +2689,7 @@ async function renderPush(){
   const st = document.getElementById('pushStatus'); if (!st) return;
   const on = document.getElementById('pushOn'), test = document.getElementById('pushTest'), off = document.getElementById('pushOff');
   const show = (msg, a, b, c) => { st.textContent = msg; on.classList.toggle('hide', !a); test.classList.toggle('hide', !b); off.classList.toggle('hide', !c); };
-  if (!signedIn()) return show('Sign in to sync first (above).', false, false, false);
+  if (!signedIn()) return show(isIOS && standalone() ? 'The Home Screen app keeps its own login. Sign in above first, then come back here.' : 'Sign in to sync first (above).', false, false, false);
   if (isIOS && !standalone()) return show('On iPhone/iPad, open JuliUp from its Home Screen icon to turn on notifications.', false, false, false);
   if (!('PushManager' in window)) return show('This browser does not support notifications.', false, false, false);
   if (Notification.permission === 'denied') return show('Notifications are blocked. Allow them in the browser or iOS Settings for JuliUp.', false, false, false);
@@ -2618,18 +2704,27 @@ document.getElementById('pushOn').onclick = async ()=>{
     const kr = await fetch(SB_URL+'/functions/v1/notify', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:J({action:'key'})});
     const key = (await kr.json().catch(()=>({}))).key; if (!key) throw new Error('notify function not ready ('+kr.status+')');
     const reg = await navigator.serviceWorker.ready;
+    const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe().catch(()=>{});
     const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(key)});
     await sb('/push_subs?on_conflict=endpoint', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
       body:J({endpoint:sub.endpoint, user_id:SY.uid, p256dh:ab64(sub.getKey('p256dh')), auth:ab64(sub.getKey('auth')), device:DEVICE})});
     toast('Notifications on'); renderPush();
-  }catch(e){ document.getElementById('pushStatus').textContent = 'Could not turn on: '+(e.message||e); }
+  }catch(e){ document.getElementById('pushStatus').textContent = 'Could not turn on: '+(e && (e.name+': '+e.message) || e)+'. Send this message to Claude.'; }
 };
 document.getElementById('pushTest').onclick = async ()=>{
   try{
     const tok = await sbToken();
     const r = await fetch(SB_URL+'/functions/v1/notify', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:J({slot:'test'})});
     const d = await r.json().catch(()=>({}));
-    toast(r.ok ? (d.sent ? 'Test sent' : 'No device found, turn on again') : 'Test failed ('+r.status+')');
+    if (!r.ok){ document.getElementById('pushStatus').textContent='Test failed ('+r.status+'). Check that the notify function is deployed and "Verify JWT" is off.'; return; }
+    if (!d.sent){ document.getElementById('pushStatus').textContent='No device registered. Tap "Turn off", then "Turn on for this device" again.'; return; }
+    document.getElementById('pushStatus').textContent='Test sent to '+d.sent+' device'+(d.sent>1?'s':'')+'. Checking...';
+    setTimeout(async()=>{ try{
+      const reg=await navigator.serviceWorker.ready; const n=await reg.getNotifications({tag:'juliup-test'});
+      document.getElementById('pushStatus').textContent = n.length
+        ? 'The app showed it. If you saw nothing, your computer is hiding it: on Mac open System Settings → Notifications → your browser → Allow notifications, and turn off Focus / Do Not Disturb.'
+        : 'This device has not received it yet. Close every JuliUp tab or window, open the app again, then send another test.';
+    }catch(e){} }, 5000);
   }catch(e){ toast('Test failed: '+e.message); }
 };
 document.getElementById('pushOff').onclick = async ()=>{

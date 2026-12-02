@@ -1,9 +1,9 @@
 // Đổi số version mỗi lần sửa index.html để điện thoại tải bản mới
-const CACHE = 'juliup-v47';
+const CACHE = 'juliup-v49';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {}));
   self.skipWaiting();
 });
 
