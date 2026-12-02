@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffa0d3">
+<meta name="theme-color" content="#ffa9d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -908,6 +908,18 @@ body nav.tabs button.homebtn svg,body nav.tabs button.homebtn.on svg{filter:drop
 body{background:linear-gradient(180deg,#fbfafc 0%,#f5f3f7 100%) fixed!important}
 body.night{background:linear-gradient(180deg,#1d1133 0%,#170d29 50%,#110820 100%) fixed!important}
 body::before{display:none!important}
+/* điện thoại: dùng chung thanh hồng mỏng phẳng như laptop */
+@media(max-width:600px){
+  body nav.tabs,body.night nav.tabs{background:linear-gradient(180deg,#ffa9d6 0%,#fb86c4 100%)!important;border-radius:0!important;
+    box-shadow:0 1px 0 rgba(160,20,100,.15),0 4px 14px rgba(239,95,172,.18)!important;align-items:center;
+    padding:7px 6px!important;padding-top:calc(7px + env(safe-area-inset-top))!important}
+  body.demo nav.tabs{padding-top:7px!important}
+  body nav.tabs button{font-family:"DM Sans","Outfit",-apple-system,sans-serif!important;font-weight:500!important;font-size:13px!important;
+    text-transform:none!important;letter-spacing:0!important;color:#6b0f45!important;text-shadow:none!important;padding:6px 6px!important}
+  body nav.tabs button.on{background:#fff!important;color:#b01a78!important;font-weight:600!important;box-shadow:0 1px 3px rgba(140,10,80,.2)!important}
+  body nav.tabs button.homebtn{width:34px;height:34px;margin:0 8px 0 2px!important}
+}
+@media(max-width:370px){body nav.tabs button{font-size:11.5px!important;padding:6px 3px!important} body nav.tabs button.homebtn{width:30px;height:30px;margin:0 5px 0 0!important}}
 </style>
 </head>
 <body>
@@ -1111,7 +1123,7 @@ body::before{display:none!important}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.7</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.8</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -3664,7 +3676,7 @@ syncNow();
 <script>
 (function(){var b=document.getElementById('themeBtn');if(!b)return;
 function lab(){b.textContent=document.body.classList.contains('night')?'Pearl mode':'Night mode';
- var m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.body.classList.contains('night')?'#ff8ac8':'#ffa0d3';}
+ var m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.body.classList.contains('night')?'#ffa9d6':'#ffa9d6';}
 lab();b.onclick=function(){var n=document.body.classList.toggle('night');try{localStorage.setItem('juliup_theme',n?'night':'pearl')}catch(e){}lab();};})();
 </script>
 </body>
