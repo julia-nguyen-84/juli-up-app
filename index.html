@@ -2580,15 +2580,21 @@ const HSK3 = {
     ZHV=all.sort((a,b)=>rank(a)-rank(b))[0]||null; }catch(e){} }
   try{ pickZhVoice(); speechSynthesis.addEventListener('voiceschanged', pickZhVoice); }catch(e){}
   let warnedVoice=false;
-  function speak(t){ try{
+  function speak(t, btn){ try{
     if(!ZHV) pickZhVoice();
+    const lbl = btn && btn.textContent; let started=false;
+    const reset = () => { if(btn && btn.isConnected) btn.textContent = lbl; };
+    if(btn) btn.textContent='▶ Đang đọc…';
+    const msg = $('sMsg');
+    setTimeout(()=>{ if(!started){ reset(); const h = isIOS ? 'Không nghe tiếng? Tắt chế độ im lặng (nút gạt bên hông iPhone) và tăng âm lượng, rồi bấm lại.' : 'Máy chưa phát được tiếng đọc. Kiểm tra âm lượng rồi bấm lại.'; if(msg && msg.isConnected) msg.textContent=h; else toast(h); } }, 2500);
     if(!ZHV && !warnedVoice){ warnedVoice=true; toast('No Chinese voice on this device. Add one: Settings → Accessibility → Spoken Content → Voices → Chinese'); }
     const ss=speechSynthesis, go=withVoice=>{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; if(withVoice&&ZHV) u.voice=ZHV; u.rate=.8; u.volume=1;
-      let started=false; u.onstart=()=>{started=true;};
+      u.onstart=()=>{ started=true; }; u.onend=reset;
       u.onerror=e=>{ if(withVoice && !started && e.error!=='interrupted' && e.error!=='canceled') go(false); };
       ss.speak(u); try{ ss.resume(); }catch(e){} };
     // Safari: cancel() ngay trước speak() có thể nuốt luôn câu mới, nên chỉ cancel khi đang đọc dở
-    if(ss.speaking||ss.pending){ ss.cancel(); setTimeout(()=>go(true),60); } else go(true); }catch(e){} }
+    // iOS hay kẹt ở trạng thái pending: khi đó cancel rồi đọc luôn (vẫn trong lượt bấm của người dùng)
+    if(ss.speaking){ ss.cancel(); setTimeout(()=>go(true),60); } else { if(ss.pending) ss.cancel(); go(true); } }catch(e){ toast('Máy này không đọc được tiếng'); } }
   const canSpeak = 'speechSynthesis' in window;
   const sentZh = s => s[0].replace(/ /g,'');
 
@@ -2851,7 +2857,7 @@ const HSK3 = {
     b.innerHTML=(iosApp ? `<div class="missbanner">Apple chặn chấm phát âm trong app ở màn hình chính. Mở bài này bằng Safari để luyện nói (đăng nhập Safari một lần để điểm được đồng bộ).<div class="row" style="margin-top:8px"><a class="btn sm" href="x-safari-${location.href.split('#')[0]}#speak">Open in Safari</a><button class="btn ghost sm" id="sCopy">Copy link</button></div></div>` : SR?'':`<p class="missbanner">Trình duyệt này không có nhận dạng giọng nói. Trên laptop dùng Chrome hoặc Safari.</p>`)+
       `<p class="small muted" style="margin-top:0">Bấm ● Nói rồi nói. App nghe và so với câu gốc, chữ nào đọc chưa đúng sẽ tô đỏ. Nên nghe mẫu ▶ trước.</p>
       <div class="wtypes">${Object.entries(STYPES).map(([k,v])=>`<label class="wtype"><input type="checkbox" value="${k}" ${P.st.includes(k)?'checked':''}><b>${v[0]}</b><span>${v[1]}</span></label>`).join('')}</div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="sGo" ${SR?'':'disabled'}>Start (${q.length} câu)</button></div>`;
+      <div class="row" style="margin-top:10px"><button class="btn" id="sGo" ${SR||iosApp?'':'disabled'}>Start (${q.length} câu)</button></div>`;
     b.querySelectorAll('.wtype input').forEach(c=>c.onchange=()=>{ P.st=[...b.querySelectorAll('.wtype input:checked')].map(x=>x.value); if(!P.st.length) P.st=['sw']; saveP(); startSpeak(); });
     $('sGo').onclick=()=>nextSpeak();
   }
@@ -2872,9 +2878,10 @@ const HSK3 = {
     b.innerHTML=`<div class="wprog"><span>${STYPES[c.t][0]}</span><span>${SP.done+1}/${SP.total}</span></div><div class="bar" style="margin-bottom:10px"><b style="width:${SP.done/SP.total*100}%"></b></div>
       <div class="wcard">${prompt}<div class="py" ${showZh?'':'hidden'} id="sPy"${c.t==='sw'||res?'':' hidden'}>${esc(c.py)}</div>${!res&&c.t!=='sw'?'<a href="#" id="sPyBtn" class="small">xem pinyin</a>':''}</div>
       <div class="row" style="justify-content:center;gap:10px"><button class="btn ghost" id="sListen">▶ Nghe mẫu</button><button class="btn mic" id="sMic">● Nói</button></div>
+      <div class="small" id="sMsg" style="text-align:center;min-height:18px;margin:6px 0 2px;color:var(--mute)"></div>
       ${resHtml}
       <div class="row wctl">${res?`<button class="btn sm" id="sNext">Câu tiếp</button>`:''}<button class="btn ghost sm" id="sSkip">Bỏ qua</button><button class="btn ghost sm" id="sHome">Dừng</button></div>`;
-    $('sListen').onclick=()=>speak(c.zh);
+    $('sListen').onclick=e=>speak(c.zh, e.currentTarget);
     if($('sPyBtn')) $('sPyBtn').onclick=e=>{ e.preventDefault(); $('sPy').hidden=false; };
     $('sMic').onclick=listen;
     if($('sNext')) $('sNext').onclick=()=>{ SP.scores.push(res.best); SP.done++; nextSpeak(); };
@@ -2882,17 +2889,25 @@ const HSK3 = {
     $('sHome').onclick=startSpeak;
   }
   function listen(){
-    if(!SR){ toast('Không có nhận dạng giọng nói'); return; }
-    const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true;
+    const msg=$('sMsg'), say=t=>{ if(msg) msg.innerHTML=t; };
+    if(isIOS && standalone()){ say(`Apple chặn chấm phát âm trong app ở màn hình chính. <a href="x-safari-${location.href.split('#')[0]}#speak">Mở bằng Safari</a> để luyện nói.`); return; }
+    if(!SR){ say('Trình duyệt này không có nhận dạng giọng nói. Dùng Chrome hoặc Safari.'); return; }
+    const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true; say('Nói đi, app đang nghe…');
     try{ speechSynthesis.cancel(); }catch(e){}
     const r=new SR(); r.lang='zh-CN'; r.interimResults=false; r.maxAlternatives=5;
-    let got=false;
-    r.onresult=e=>{ got=true; const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
+    let got=false, alive=false, ended=false;
+    const done=()=>{ ended=true; clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
+    // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
+    const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say('Micro không phản hồi. Cho phép micro cho trang này (và bật Dictation trên iPhone/Mac) rồi thử lại.'); } }, 4000);
+    const t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000);
+    r.onstart=r.onaudiostart=()=>{ alive=true; };
+    r.onspeechstart=()=>{ alive=true; say('Đang ghi nhận…'); };
+    r.onresult=e=>{ got=true; done(); const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
       for(const alt of e.results[0]){ const t=alt.transcript; const keep=lcs(tgt,[...norm(t)]); const hit=keep.filter(Boolean).length; const extra=Math.max(0,[...norm(t)].length-tgt.length); const sc=Math.max(0,Math.round((hit-extra*0.5)/tgt.length*100)); if(sc>best.score||!best.text) best={text:t,score:sc}; }
       SP.tries++; const prevBest=SP.bestScore||0; SP.bestScore=Math.max(prevBest,best.score);
       drawSpeak({text:best.text,score:best.score,best:SP.bestScore}); if(best.score>=80 && typeof buzz==='function') buzz(); };
-    r.onerror=e=>{ btn.textContent='● Nói'; btn.disabled=false; toast(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
-    r.onend=()=>{ if(!got){ btn.textContent='● Nói'; btn.disabled=false; } };
+    r.onerror=e=>{ if(ended) return; done(); say(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
+    r.onend=()=>{ if(!got && !ended){ done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); } };
     r.start();
   }
 
