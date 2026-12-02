@@ -34,7 +34,6 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
 
 ## Backlog
-- sw.js: fetch fresh files first (`cache: 'no-cache'`) so devices don't get stuck on old versions
 - HSK 4/5 content; split HSK data for faster load; remove unused Reading code
 - Tone-level pronunciation scoring (e.g. Azure)
 - Export tailored CV to Word

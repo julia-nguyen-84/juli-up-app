@@ -1,5 +1,5 @@
 // Đổi số version mỗi lần sửa index.html để điện thoại tải bản mới
-const CACHE = 'juliup-3.4';
+const CACHE = 'juliup-3.5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,8 +16,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res; })
+    fetch(e.request, { cache: 'no-cache' })  // hỏi server bản mới, không lấy bản cũ của trình duyệt
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
 });

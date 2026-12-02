@@ -754,6 +754,37 @@ body.demo nav.tabs{padding-top:10px!important}
 .fold:not(.open) .fhide{display:none}
 .fold.open .fhide{display:contents}
 .foldbar{display:flex;justify-content:center;margin:8px 0 4px;grid-column:1/-1}
+/* audit: dễ đọc hơn */
+.askbox .btn.danger{background:#c2185b!important}
+body.night .viewtoggle{background:rgba(255,255,255,.1)!important}
+body.night .viewtoggle button:not(.on){color:#f3dbe9!important}
+body.night .viewtoggle .muted{color:#d9bfd2!important}
+body.night .demobar .demosub{color:#d9bfd2}
+.cal .chip.done{opacity:.55}
+.span-bar{text-shadow:0 1px 2px rgba(60,0,40,.35)}
+.nbitem.on small{color:inherit;opacity:.8}
+/* audit: bố cục điện thoại */
+input[type=email]{font:inherit;font-size:14px;padding:7px 9px;border-radius:14px!important;background:rgba(255,255,255,.85)!important;border:1px solid rgba(80,40,90,.12)!important;color:var(--ink)!important}
+input[type=password]{font:inherit;font-size:14px;padding:7px 9px}
+@media(max-width:600px){
+  input[type=email],input[type=password]{font-size:16px!important}
+  .item{flex-wrap:wrap}
+  .item>.body{flex:1 1 calc(100% - 60px);min-width:0}
+  .item>a.btn,.item>.exrow{margin-left:34px}
+  .item>.exrow{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:6px;flex-basis:calc(100% - 34px);align-items:center!important;max-width:none!important;justify-content:flex-start!important}
+  .tblwrap:has(#lessonTable) table{min-width:0}
+  .tblwrap:has(#lessonTable) thead{display:none}
+  #lessonTable tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:10px;padding:6px 4px;border-top:1px solid var(--line)}
+  #lessonTable td{border:0;padding:4px 2px}
+  #lessonTable td:nth-child(2)::before{content:'Learn ';font-size:11px;color:var(--mute)}
+  #lessonTable td:nth-child(3)::before{content:'Ex ';font-size:11px;color:var(--mute)}
+  #lessonTable td:nth-child(4){grid-column:1/-1;flex-wrap:wrap;gap:6px}
+  #lessonTable td:nth-child(5){grid-column:1/-1;padding-top:0}
+  #lessonTable tr.cur{border-radius:14px;background:#fcebf3}
+  body.night #lessonTable tr.cur{background:#fcebf3}
+}
+.demobar b{color:#c2185b}
+body.night .demobar b{color:#ff7ab6}
 </style>
 </head>
 <body>
@@ -957,7 +988,7 @@ body.demo nav.tabs{padding-top:10px!important}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.4</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.5</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -1147,6 +1178,21 @@ function askText(title, fields){
     ov.querySelector('[data-c]').onclick=()=>done(null);
     ov.onclick=e=>{ if(e.target===ov) done(null); };
     ins.forEach(x=>x.onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) done(ins.map(y=>y.value)); if(e.key==='Escape') done(null); });
+  });
+}
+// hộp xác nhận trong app (confirm() bị chặn trong app Home Screen của iOS)
+function askConfirm(msg, ok='Delete'){
+  return new Promise(res=>{
+    const ov=document.createElement('div'); ov.className='askov';
+    ov.innerHTML=`<div class="askbox" role="alertdialog" aria-modal="true"><div style="white-space:pre-line">${esc(msg)}</div><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn ghost sm" data-c>Cancel</button><button class="btn sm ${/delete|sign out|replace/i.test(ok)?'danger':''}" data-ok>${esc(ok)}</button></div></div>`;
+    document.body.appendChild(ov);
+    const done=v=>{ ov.remove(); document.removeEventListener('keydown',key,true); res(v); };
+    const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); done(false); } if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); done(true); } };
+    document.addEventListener('keydown',key,true);
+    ov.querySelector('[data-ok]').onclick=()=>done(true);
+    ov.querySelector('[data-c]').onclick=()=>done(false);
+    ov.onclick=e=>{ if(e.target===ov) done(false); };
+    setTimeout(()=>ov.querySelector('[data-ok]').focus(),30);
   });
 }
 const uid = () => Math.random().toString(36).slice(2,9);
@@ -1909,7 +1955,7 @@ function renderRoad(){
   document.querySelectorAll('#roadList [data-ov]').forEach(b=>b.onclick=()=>{ ovMonth = addM(ovMonth, +b.dataset.ov); ovSel = ovMonth===TODAY.slice(0,7) ? TODAY : (PLAN.find(m=>m.due.startsWith(ovMonth))||{due:ovMonth+'-01'}).due; renderRoad(); });
   document.querySelectorAll('#roadList .cal [data-day]').forEach(b=>b.onclick=e=>{ if (dragJustEnded) return; const add=e.target.closest('[data-addday]'); ovSel=b.dataset.day; ovAdding = add ? ovSel : (ovAdding===ovSel ? ovSel : null); renderRoad(); if (add){ const t=document.getElementById('ovT'); t && t.focus(); } });
   document.querySelectorAll('#roadList [data-due]').forEach(inp=>inp.onchange=()=>setDue(inp.dataset.due, inp.value));
-  document.querySelectorAll('#roadList [data-delc]').forEach(b=>b.onclick=()=>{ if (confirm('Delete this item?')) delCustom(b.dataset.delc); });
+  document.querySelectorAll('#roadList [data-delc]').forEach(b=>b.onclick=async()=>{ if (await askConfirm('Delete this item?')) delCustom(b.dataset.delc); });
   const oo=document.getElementById('ovOpen'); if (oo) oo.onclick=()=>{ ovAdding=ovSel; renderRoad(); document.getElementById('ovT').focus(); };
   const os=document.getElementById('ovSave'); if (os){ const go=()=>{ if (addCustom(ovT.value, ovTr.value, ovSel, ovMin.value)) ovAdding=null; renderRoad(); }; os.onclick=go; ovT.onkeydown=e=>{ if(e.key==='Enter') go(); }; }
   enableChipDrag(document.querySelector('#roadList .cal'));
@@ -2878,8 +2924,8 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape' && document.body.cl
 document.getElementById('nbNew').onclick=async()=>{ const v=await askText('New notebook',[{placeholder:'e.g. NMC5342, Python, Portfolio'}]); const n=(v&&v[0]||'').trim(); if(!n) return;
   const id='bk_'+uid(); S.nb.books[id]={name:n, o:Object.keys(S.nb.books).length}; nbSel=id; save(); renderNB(true); };
 document.getElementById('nbRename').onclick=async()=>{ if(!nbSel) return; const v=await askText('Rename notebook',[{value:S.nb.books[nbSel].name}]); const n=(v&&v[0]||'').trim(); if(!n) return; S.nb.books[nbSel]={...S.nb.books[nbSel], name:n}; save(); renderNB(); };
-document.getElementById('nbDel').onclick=()=>{ if(!nbSel) return; const ids=Object.keys(S.nb.entries).filter(k=>S.nb.entries[k].b===nbSel);
-  if(!confirm(`Delete "${S.nb.books[nbSel].name}"${ids.length?` and its ${ids.length} notes`:''}?`)) return;
+document.getElementById('nbDel').onclick=async()=>{ if(!nbSel) return; const ids=Object.keys(S.nb.entries).filter(k=>S.nb.entries[k].b===nbSel);
+  if(!await askConfirm(`Delete "${S.nb.books[nbSel].name}"${ids.length?` and its ${ids.length} notes`:''}?`)) return;
   ids.forEach(k=>delete S.nb.entries[k]); delete S.nb.books[nbSel]; nbSel=null; save(); renderNB(); };
 
 document.getElementById('tAdd').onclick=addTask;
@@ -2918,8 +2964,8 @@ document.getElementById('imp').onchange=e=>{
     catch(err){ toast('Invalid file'); }
   }; r.readAsText(f);
 };
-document.getElementById('reset').onclick=()=>{
-  if(!confirm('Delete all streaks, notes and tasks? This cannot be undone.' + (signedIn()?' Synced data in Supabase will be overwritten too (history rows are kept).':''))) return;
+document.getElementById('reset').onclick=async()=>{
+  if(!await askConfirm('Delete all streaks, notes and tasks? This cannot be undone.' + (signedIn()?' Synced data in Supabase will be overwritten too (history rows are kept).':''), 'Delete all')) return;
   S=fresh(); saveLocal(); syncNow(true); renderAll(); renderSettings(); toast('Deleted');
 };
 
@@ -3025,8 +3071,10 @@ document.getElementById('sbLogin').onclick=async()=>{
   catch(e){ SY={}; saveSync(); renderSync(); setSyncStatus(e.message==='offline' ? 'No internet connection' : /invalid/i.test(e.message) ? 'Wrong email or password' : 'Could not sign in: '+e.message, true); }
 };
 document.getElementById('sbPass').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('sbLogin').click(); };
+enterTo(document.getElementById('sbEmail'),()=>{ const pw=document.getElementById('sbPass'); pw.value ? document.getElementById('sbLogin').click() : pw.focus(); });
+enterTo(document.getElementById('sLesson'),()=>document.getElementById('sSetPos').click());
 document.getElementById('syncBtn').onclick=()=>syncNow();
-document.getElementById('syncOffBtn').onclick=()=>{ if(!confirm('Sign out on this device? Data on this device stays.')) return;
+document.getElementById('syncOffBtn').onclick=async()=>{ if(!await askConfirm('Sign out on this device? Data on this device stays.', 'Sign out')) return;
   const tok=SY.at; SY={}; saveSync(); renderSync();
   if (tok) fetch(SB_URL+'/auth/v1/logout', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok}}).catch(()=>{});
   setTimeout(()=>location.reload(), 300);  // chưa đăng nhập → vào chế độ demo
@@ -3237,7 +3285,7 @@ function renderProject(body, id){
   $('pStatus').onchange=()=>{ setProj(id,{status:pStatus.value}); renderCareer(); };
   $('pKind').onchange=()=>setProj(id,{kind:pKind.value});
   $('pRen').onclick=async()=>{ const v=await askText('Rename project',[{value:p.name}]); const n=(v&&v[0]||'').trim(); if(n){ setProj(id,{name:n}); renderCareer(); } };
-  $('pDel').onclick=()=>{ if(confirm('Delete this project and its log?')){ delete C().projects[id]; save(); crProj=null; renderCareer(); } };
+  $('pDel').onclick=async()=>{ if(await askConfirm('Delete this project and its log?')){ delete C().projects[id]; save(); crProj=null; renderCareer(); } };
   $('pDesc').onblur=()=>{ if($('pDesc').value!==(C().projects[id].desc||'')) setProj(id,{desc:$('pDesc').value}); };
   $('pRefl').onblur=()=>setProj(id,{refl:{...(C().projects[id].refl||{}), text:$('pRefl').value}});
   $('pLiText').onblur=()=>setProj(id,{li:$('pLiText').value});
@@ -3247,7 +3295,7 @@ function renderProject(body, id){
   body.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{ const l={...C().projects[id].logs}; delete l[b.dataset.ldel]; setProj(id,{logs:l}); renderCareer(); });
   body.querySelectorAll('[data-nbl]').forEach(b=>b.onclick=()=>{ const s=new Set(C().projects[id].nb||[]); s.has(b.dataset.nbl)?s.delete(b.dataset.nbl):s.add(b.dataset.nbl); setProj(id,{nb:[...s]}); renderCareer(); });
   body.querySelectorAll('[data-nbo]').forEach(a=>a.onclick=e=>{ e.preventDefault(); nbSel=a.dataset.nbo; showTab('nb'); });
-  $('pTpl').onclick=()=>{ const t=$('pDesc'); if(t.value.trim() && !confirm('Add the template below your current text?')) return;
+  $('pTpl').onclick=async()=>{ const t=$('pDesc'); if(t.value.trim() && !await askConfirm('Add the template below your current text?', 'Add')) return;
     t.value=(t.value.trim()?t.value.trim()+'\n\n':'')+PROJ_TPL; t.focus(); t.setSelectionRange(t.value.indexOf(':')+2, t.value.indexOf(':')+2); setProj(id,{desc:t.value}); };
   $('pDescAI').onclick=async()=>{ const b=$('pDescAI'); setProj(id,{desc:$('pDesc').value}); const q=C().projects[id];
     if(!logsText(q)&&!q.desc){ toast('Add a few log entries first'); return; }
@@ -3284,7 +3332,7 @@ function renderJobs(body){
     busy(b,false); };
   body.querySelectorAll('[data-jopen]').forEach(b=>b.onclick=()=>{ crJob = crJob===b.dataset.jopen ? null : b.dataset.jopen; renderCareer(); });
   body.querySelectorAll('[data-jst]').forEach(s=>s.onchange=()=>{ const j=C().jobs[s.dataset.jst]; setJob(s.dataset.jst,{status:s.value, ...(s.value!=='saved'&&!j.applied?{applied:TODAY}:{})}); renderHeader(); });
-  body.querySelectorAll('[data-jdel]').forEach(b=>b.onclick=()=>{ if(confirm('Delete this job?')){ delete C().jobs[b.dataset.jdel]; save(); renderCareer(); } });
+  body.querySelectorAll('[data-jdel]').forEach(b=>b.onclick=async()=>{ if(await askConfirm('Delete this job?')){ delete C().jobs[b.dataset.jdel]; save(); renderCareer(); } });
   body.querySelectorAll('[data-jan]').forEach(b=>b.onclick=()=>{ const j=C().jobs[b.dataset.jan]; jobPrefill=j.url||''; delete C().jobs[b.dataset.jan]; save(); renderCareer(); });
   body.querySelectorAll('[data-jcov]').forEach(t=>t.onblur=()=>setJob(t.dataset.jcov,{cover:t.value}));
   body.querySelectorAll('[data-jcopy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(C().jobs[b.dataset.jcopy].cover||'').then(()=>toast('Cover letter copied')));
@@ -3370,7 +3418,7 @@ function renderVault(body){
   body.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>{ delete C().vault[b.dataset.vdel]; save(); renderCareer(); });
   $('vPdf').onchange=async()=>{ const f=$('vPdf').files[0]; if(!f) return;
     if(f.size>4e6){ $('vMsg').textContent='File too large (max 4 MB).'; return; }
-    if(((C().vault.base||{}).x||'').trim() && !confirm('Replace the current text with the PDF content?')) return;
+    if(((C().vault.base||{}).x||'').trim() && !await askConfirm('Replace the current text with the PDF content?', 'Replace')) return;
     $('vMsg').textContent='Reading your CV...';
     const b64 = await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(String(fr.result).split(',')[1]); fr.readAsDataURL(f); });
     try{ const d=await ai('vault_from_pdf',{pdf:b64}); C().vault.base={x:d.text, ts:Date.now()}; save(); renderCareer(); toast('CV imported'); }
