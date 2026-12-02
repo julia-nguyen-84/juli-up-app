@@ -1,0 +1,40 @@
+# JuliUp
+
+Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up-app/ (GitHub Pages, deploys from `main`).
+
+## How to talk to me
+- I write in casual Vietnamese. Reply in Vietnamese, short, plain words, no emoji.
+- Explain technical things simply; I am a marketer learning to build, not a developer.
+
+## Files
+- `index.html` — the whole app (HTML + CSS + vanilla JS, ~400KB). No framework, no build step.
+- `sw.js` — service worker: offline cache + push notification handlers.
+- `manifest.webmanifest`, icons.
+- Supabase code lives outside this repo (Edge Functions `notify` and `assistant`, SQL setup). If a change needs Supabase, give me the exact code/SQL and steps to paste it in the dashboard.
+
+## Architecture
+- State in localStorage `julia_study_v1` (object `S`), synced to Supabase table `app_state` via REST (`fetch`, no supabase-js). Practice data in `julia_study_v1_prac`.
+- Cross-device merge: per-item timestamps (`MAPS`, `stampChanges`, `mergeState`). New synced lists must be added to MAPS.
+- Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings.
+- AI: client sends to Edge Function `assistant`; Claude returns `tool_use`; the client runs it in `TOOL_RUN`. Tool menu comes from the `ai_tools` table.
+- Push: pg_cron → `notify` → Web Push → `sw.js` `push` handler.
+
+## Rules
+- Repo is PUBLIC: never put secrets, API keys, service_role keys, or my personal CV/vault data in any file.
+- Only the Supabase publishable key (`sb_publishable_...`) may appear in code.
+- Never use `prompt()`, `alert()`, `confirm()` — blocked in the iOS Home Screen app. Use `askText()` / in-app UI.
+- iOS Home Screen app: no SpeechRecognition, banners hidden while app is open, separate storage from Safari.
+- Design system: accent #E91E78, fonts Outfit (headings) + DM Sans (text), soft white pill buttons with pink text, round checkboxes, sentence-case subtitles, not bold. Pearl (light) and Night (dark) modes.
+- Enter submits single-line inputs; Cmd/Ctrl+Enter submits textareas (use `enterTo`).
+
+## Workflow
+- Batch fixes: collect everything I report, fix together, then ship one version. Don't push after every tiny change unless I ask.
+- Versioning: 3.x for fix batches, 4.0 for big features. On each release bump the label in Settings ("JuliUp 3.x") AND `CACHE` in `sw.js` (`juliup-3.x`) so devices update.
+- Before committing: check the app loads with no console errors on desktop and phone sizes.
+- Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
+
+## Backlog
+- sw.js: fetch fresh files first (`cache: 'no-cache'`) so devices don't get stuck on old versions
+- HSK 4/5 content; split HSK data for faster load; remove unused Reading code
+- Tone-level pronunciation scoring (e.g. Azure)
+- Export tailored CV to Word
