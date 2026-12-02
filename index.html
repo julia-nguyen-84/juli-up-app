@@ -814,6 +814,7 @@ body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:
         <thead><tr><th>Lesson</th><th>New lesson</th><th>Exercises</th><th>Links</th><th></th></tr></thead>
         <tbody id="lessonTable"></tbody>
       </table></div>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost sm" id="zhMore" type="button"></button></div>
     </div>
     <div class="card" id="pracCard">
       <h2>Lesson practice <span class="small muted" id="pBook"></span></h2>
@@ -1643,6 +1644,7 @@ function renderTodayTasks(){
 }
 
 let viewLv = null;
+let zhAll = false;  // false: chỉ hiện bài đang học + bài trước + bài sau
 function renderZh(){
   const cur = currentLesson();
   if (viewLv===null) viewLv = cur ? cur.lv : 5;
@@ -1651,9 +1653,14 @@ function renderZh(){
   document.querySelectorAll('#lvTabs button').forEach(b=>b.onclick=()=>{viewLv=+b.dataset.lv; renderZh();});
   document.getElementById('lvYt').href = S.zh.playlists[viewLv] || YT(`Tiếng Trung Lý Dinh Trân HSK${viewLv}`);
   let doneCnt=0, rows='';
-  for (let n=1;n<=HSK[viewLv];n++){
+  const tot = HSK[viewLv], isDone = n => S.zh.done[`${viewLv}-${n}-learn`] && S.zh.done[`${viewLv}-${n}-ex`];
+  let focus = cur && cur.lv===viewLv ? cur.n : 0;
+  if (!focus){ focus = 1; while (focus<tot && isDone(focus)) focus++; }
+  const lo = Math.max(1, Math.min(focus-1, tot-2)), hi = Math.min(tot, lo+2);
+  for (let n=1;n<=tot;n++){
     const a=S.zh.done[`${viewLv}-${n}-learn`], b=S.zh.done[`${viewLv}-${n}-ex`];
     if (a&&b) doneCnt++;
+    if (!zhAll && (n<lo || n>hi)) continue;
     const isCur = cur && cur.lv===viewLv && cur.n===n;
     const fmt = v => v ? (v==='pre'?'done':v.slice(5).split('-').reverse().join('/')) : '';
     rows += `<tr class="${isCur?'cur':''}">
@@ -1665,6 +1672,9 @@ function renderZh(){
     </tr>`;
   }
   document.getElementById('lessonTable').innerHTML = rows;
+  const more = document.getElementById('zhMore');
+  more.textContent = zhAll ? 'Show less ▴' : `Show all ${tot} lessons ▾`;
+  more.onclick = () => { zhAll = !zhAll; renderZh(); };
   document.getElementById('lvBar').style.width = (doneCnt/HSK[viewLv]*100)+'%';
   document.querySelectorAll('#lessonTable input[type=checkbox]').forEach(cb=>cb.onchange=()=>{ if (cb.checked) checkBurst(cb);
     if (cb.checked) S.zh.done[cb.dataset.k]=TODAY; else delete S.zh.done[cb.dataset.k];
