@@ -1158,7 +1158,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.8</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.9</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -2650,7 +2650,7 @@ const HSK3 = {
   function pickZhVoice(){ try{
     const vs=speechSynthesis.getVoices().filter(v=>/^zh[-_](CN|Hans)/i.test(v.lang) || /^cmn/i.test(v.lang));
     const all=vs.length?vs:speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang));
-    const rank=v=>(/premium|enhanced|高质量|增强/i.test(v.name)?0:10)+(/Tingting|Ting-Ting|Lili|Yu-shu|Xiaoxiao|Google 普通话|Microsoft Xiao|Yunxi/i.test(v.name)?0:5)+(v.localService?0:1);
+    const rank=v=>(v.localService?0:20)+(/Tingting|Ting-Ting|Lili|Yu-shu|Xiaoxiao|Google 普通话|Microsoft Xiao|Yunxi/i.test(v.name)?0:5)+(/premium|enhanced|高质量|增强/i.test(v.name)?3:0);
     ZHV=all.sort((a,b)=>rank(a)-rank(b))[0]||null; }catch(e){} }
   try{ pickZhVoice(); speechSynthesis.addEventListener('voiceschanged', pickZhVoice); }catch(e){}
   let warnedVoice=false;
@@ -2662,7 +2662,7 @@ const HSK3 = {
     const msg = $('sMsg');
     setTimeout(()=>{ if(!started){ reset(); const h = isIOS ? 'Không nghe tiếng? Tắt chế độ im lặng (nút gạt bên hông iPhone) và tăng âm lượng, rồi bấm lại.' : 'Máy chưa phát được tiếng đọc. Kiểm tra âm lượng rồi bấm lại.'; if(msg && msg.isConnected) msg.textContent=h; else toast(h); } }, 2500);
     if(!ZHV && !warnedVoice){ warnedVoice=true; toast('No Chinese voice on this device. Add one: Settings → Accessibility → Spoken Content → Voices → Chinese'); }
-    const ss=speechSynthesis, go=withVoice=>{ const u=new SpeechSynthesisUtterance(t); u.lang='zh-CN'; if(withVoice&&ZHV) u.voice=ZHV; u.rate=.8; u.volume=1;
+    const ss=speechSynthesis, go=withVoice=>{ const u=new SpeechSynthesisUtterance(t); window.__utt=u; u.lang='zh-CN'; if(withVoice&&ZHV&&!isIOS) u.voice=ZHV; u.rate=.8; u.volume=1;
       u.onstart=()=>{ started=true; }; u.onend=reset;
       u.onerror=e=>{ if(withVoice && !started && e.error!=='interrupted' && e.error!=='canceled') go(false); };
       ss.speak(u); try{ ss.resume(); }catch(e){} };
@@ -2992,16 +2992,18 @@ const HSK3 = {
     const msg=$('sMsg'), say=t=>{ if(msg) msg.innerHTML=t; };
     if(isIOS && standalone()){ say(`Apple chặn chấm phát âm trong app ở màn hình chính. <a href="x-safari-${location.href.split('#')[0]}#speak">Mở bằng Safari</a> để luyện nói.`); return; }
     if(!SR){ say('Trình duyệt này không có nhận dạng giọng nói. Dùng Chrome hoặc Safari.'); return; }
-    const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true; say('Nói đi, app đang nghe…');
+    const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true; say('Đang mở micro…');
     try{ speechSynthesis.cancel(); }catch(e){}
     const r=new SR(); r.lang='zh-CN'; r.interimResults=false; r.maxAlternatives=5;
     let got=false, alive=false, ended=false;
     const wv=startWave($('sWave'));
-    const done=()=>{ ended=true; wv.stop(); clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
+    const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
     // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
-    const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say('Micro không phản hồi. Cho phép micro cho trang này (và bật Dictation trên iPhone/Mac) rồi thử lại.'); } }, 4000);
-    const t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000);
-    r.onstart=r.onaudiostart=()=>{ alive=true; };
+    // chờ quyền micro: nhắc sau 4 giây, chỉ dừng hẳn sau 20 giây
+    const t0=setTimeout(()=>{ if(!alive && !ended) say('Nếu máy hỏi quyền micro hoặc nhận dạng giọng nói, bấm Cho phép rồi nói.'); }, 4000);
+    const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say(isIOS ? 'Micro không phản hồi. Vào Cài đặt iPhone → Safari → Micro → Cho phép, và bật Cài đặt → Bàn phím → Đọc chính tả (Dictation), rồi thử lại.' : 'Micro không phản hồi. Cho phép micro cho trang này rồi thử lại.'); } }, 20000);
+    let t2=0; const armStop=()=>{ clearTimeout(t2); t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000); };
+    r.onstart=r.onaudiostart=()=>{ if(!alive){ alive=true; armStop(); say('Nói đi, app đang nghe…'); } };
     r.onspeechstart=()=>{ alive=true; wv.boost(); say('Đang ghi nhận…'); };
     r.onresult=e=>{ got=true; done(); const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
       for(const alt of e.results[0]){ const t=alt.transcript; const keep=lcs(tgt,[...norm(t)]); const hit=keep.filter(Boolean).length; const extra=Math.max(0,[...norm(t)].length-tgt.length); const sc=Math.max(0,Math.round((hit-extra*0.5)/tgt.length*100)); if(sc>best.score||!best.text) best={text:t,score:sc}; }
@@ -3009,7 +3011,7 @@ const HSK3 = {
       drawSpeak({text:best.text,score:best.score,best:SP.bestScore}); if(best.score>=80 && typeof buzz==='function') buzz(); };
     r.onerror=e=>{ if(ended) return; done(); say(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
     r.onend=()=>{ if(!got && !ended){ done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); } };
-    r.start();
+    try{ r.start(); }catch(err){ done(); say('Không mở được micro: '+esc(err.message||'lỗi')+'. Thử lại.'); }
   }
 
   /* ---------- workbook-style exercises ---------- */
