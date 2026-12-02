@@ -1158,7 +1158,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.10</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.11</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -2989,16 +2989,23 @@ const HSK3 = {
     return { boost(){ boost=.45; kick=.9; }, pulse(){ boost=Math.max(boost,.35); kick=1; },
       stop(){ cancelAnimationFrame(raf); raf=0; cv.hidden=true; if(stream) stream.getTracks().forEach(x=>x.stop()); if(ac) ac.close().catch(()=>{}); } };
   }
+  // Safari iPhone im lặng bỏ qua lần nghe mới nếu lần trước chưa nhả micro: luôn tắt hẳn lần cũ rồi mới mở lần mới
+  let REC=null, recBusy=false;
   function listen(){
     const msg=$('sMsg'), say=t=>{ if(msg) msg.innerHTML=t; };
+    if(recBusy && REC){ // lần trước chưa tắt hẳn: tắt, đợi nhả micro rồi mở lại
+      say('Đang mở lại micro…'); const b0=$('sMic'); if(b0){ b0.disabled=true; }
+      let again=false; const go=()=>{ if(again) return; again=true; recBusy=false; listen(); };
+      REC.onresult=REC.onerror=null; REC.onend=()=>setTimeout(go,150);
+      try{ REC.abort(); }catch(e){} setTimeout(go,900); return; }
     if(isIOS && standalone()){ say(`Apple chặn chấm phát âm trong app ở màn hình chính. <a href="x-safari-${location.href.split('#')[0]}#speak">Mở bằng Safari</a> để luyện nói.`); return; }
     if(!SR){ say('Trình duyệt này không có nhận dạng giọng nói. Dùng Chrome hoặc Safari.'); return; }
     const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true; say('Đang mở micro…');
     try{ if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
-    const r=new SR(); r.lang='zh-CN'; r.interimResults=true; r.continuous=false; r.maxAlternatives=5;
+    const r=REC=new SR(); r.lang='zh-CN'; r.interimResults=true; r.continuous=false; r.maxAlternatives=5;
     let got=false, alive=false, ended=false, heard='', t3=0;
     const wv=startWave($('sWave'));
-    const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
+    const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if(recBusy){ try{ r.abort(); }catch(e){} } if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
     // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
     // chờ quyền micro: nhắc sau 4 giây, chỉ dừng hẳn sau 20 giây
     const t0=setTimeout(()=>{ if(!alive && !ended) say('Nếu máy hỏi quyền micro hoặc nhận dạng giọng nói, bấm Allow rồi nói.'); }, 4000);
@@ -3017,9 +3024,9 @@ const HSK3 = {
       wv.pulse(); armStop(); say('Nghe được: <b>'+esc(txt)+'</b>');
       // im 2 giây sau chữ cuối: chốt câu; nếu Safari không báo kết thúc thì tự chấm từ chữ đã nghe
       clearTimeout(t3); t3=setTimeout(()=>{ if(ended) return; try{ r.stop(); }catch(_){} setTimeout(()=>{ if(!ended && heard) finish([{transcript:heard}]); }, 1200); }, 2000); };
-    r.onerror=e=>{ if(ended) return; done(); say(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
-    r.onend=()=>{ if(got || ended) return; if(heard){ finish([{transcript:heard}]); return; } done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); };
-    try{ r.start(); }catch(err){ done(); say('Không mở được micro: '+esc(err.message||'lỗi')+'. Thử lại.'); }
+    r.onerror=e=>{ if(REC===r) recBusy=false; if(ended) return; done(); say(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
+    r.onend=()=>{ if(REC===r) recBusy=false; if(got || ended) return; if(heard){ finish([{transcript:heard}]); return; } done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); };
+    try{ r.start(); recBusy=true; }catch(err){ recBusy=false; done(); say('Không mở được micro: '+esc(err.message||'lỗi')+'. Thử lại.'); }
   }
 
   /* ---------- workbook-style exercises ---------- */
