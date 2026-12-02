@@ -841,6 +841,13 @@ input.duein{border-radius:6px!important}
 body.night .seg2 button.on,body.night .viewtoggle button.on{color:#34102c!important}
 .demobar #demoSignIn{border-radius:8px!important}
 .askbox .btn.danger{background:#c2185b!important;border-color:#c2185b!important}
+/* nút home: màu mận làm điểm nhấn, khác hẳn hồng */
+body nav.tabs button.homebtn,body nav.tabs button.homebtn.on{color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.35)!important;
+  background:linear-gradient(180deg,#9a4588 0%,#6e2462 45%,#4a1240 55%,#34102c 100%)!important}
+body nav.tabs button.homebtn{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.3),0 0 0 2px rgba(255,255,255,.55),0 3px 8px rgba(52,16,44,.35)!important}
+body nav.tabs button.homebtn.on{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.3),0 0 0 3px #fff,0 6px 16px rgba(52,16,44,.5)!important}
+body nav.tabs button.homebtn svg,body nav.tabs button.homebtn.on svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+@media(hover:hover){body nav.tabs button.homebtn:hover{filter:brightness(1.12)}}
 </style>
 </head>
 <body>
