@@ -723,24 +723,28 @@ body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:
 @media(max-width:600px){.demobar .demosub{display:none}}
 /* ---------- top navigation bar ---------- */
 body nav.tabs{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:120!important;
-  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:2px!important;width:100%!important;max-width:none!important;margin:0!important;
-  padding:10px 16px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;border:0!important;border-radius:0!important;
-  background:linear-gradient(180deg,#fbe8f4 0%,#f5cfe8 38%,#eda1ca 100%)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(200,54,119,.18),0 8px 22px rgba(200,54,119,.20)!important;border-bottom:2px solid #fff!important;
+  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:4px!important;width:100%!important;max-width:none!important;margin:0!important;
+  padding:10px 16px 12px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;border:0!important;border-radius:0 0 26px 26px!important;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.12) 34%,rgba(255,255,255,0) 38%),
+    radial-gradient(120% 140% at 50% 120%,#ff7cbf 0%,rgba(255,124,191,0) 60%),
+    linear-gradient(180deg,#ffb3dc 0%,#ff7cbf 50%,#f0509f 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),inset 0 -3px 6px rgba(190,30,110,.35),0 10px 24px rgba(240,80,159,.35)!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow-x:auto;scrollbar-width:none}
 body nav.tabs::-webkit-scrollbar{display:none}
-body nav.tabs button{flex:none!important;font-family:"Outfit","DM Sans",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;font-weight:600!important;
-  text-transform:uppercase;letter-spacing:.09em!important;color:#7a1f4c!important;background:transparent!important;border:0!important;border-radius:999px!important;
-  padding:8px 16px!important;margin:0!important;box-shadow:none!important;white-space:nowrap}
-body nav.tabs button.on{background:linear-gradient(180deg,#fff 0%,#fdf0f7 100%)!important;color:#c83677!important;
-  box-shadow:0 0 0 2px #fff,0 6px 16px rgba(200,54,119,.35)!important}
-body.night nav.tabs{background:linear-gradient(180deg,#e488b8 0%,#c83677 55%,#9c2460 100%)!important;border-bottom-color:rgba(255,255,255,.55)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(0,0,0,.35)!important}
-body.night nav.tabs button{color:#fff!important}
-body.night nav.tabs button.on{color:#c83677!important}
+body nav.tabs button{flex:none!important;font-family:"Outfit","DM Sans",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13.5px!important;font-weight:700!important;
+  text-transform:uppercase;letter-spacing:.08em!important;color:#fff!important;text-shadow:0 1px 1px rgba(160,15,90,.75),0 0 10px rgba(190,30,110,.45);
+  background:transparent!important;border:0!important;border-radius:999px!important;padding:8px 16px!important;margin:0!important;box-shadow:none!important;white-space:nowrap}
+body nav.tabs button.on{color:#d81b7a!important;text-shadow:none;
+  background:linear-gradient(180deg,#ffffff 0%,#ffffff 45%,#ffe3f1 55%,#ffd0e8 100%)!important;
+  box-shadow:inset 0 -2px 3px rgba(230,51,143,.25),0 0 0 2px rgba(255,255,255,.9),0 4px 12px rgba(190,30,110,.35)!important}
+body.night nav.tabs{background:
+    linear-gradient(180deg,rgba(255,255,255,.45) 0%,rgba(255,255,255,.1) 48%,rgba(255,255,255,0) 52%),
+    linear-gradient(180deg,#ff8cc8 0%,#e6338f 50%,#b81f72 100%)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(90,0,50,.35),0 10px 24px rgba(0,0,0,.4)!important}
 body.demo nav.tabs{padding-top:10px!important}
 .demobar{position:relative!important}
-@media(hover:hover){body nav.tabs button:not(.on):hover{background:rgba(255,255,255,.45)!important}}
+@media(hover:hover){body nav.tabs button:not(.on):hover{background:rgba(255,255,255,.28)!important}}
 @media(max-width:600px){
   body nav.tabs{justify-content:flex-start!important;padding:8px 10px!important;padding-top:calc(8px + env(safe-area-inset-top))!important}
   body.demo nav.tabs{padding-top:8px!important}
