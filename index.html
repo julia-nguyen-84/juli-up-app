@@ -813,6 +813,34 @@ body nav.tabs button.homebtn.on svg{filter:drop-shadow(0 1px 1px rgba(120,0,60,.
   body nav.tabs{align-items:center}
 }
 @media(max-width:370px){body nav.tabs button.homebtn{width:34px;height:34px;margin:0 9px 0 2px!important} body nav.tabs button.homebtn::after{right:-6px}}
+/* ---------- refined shapes & buttons: ít bo tròn, ít hồng ---------- */
+.card,.stat,.goal{border-radius:16px!important}
+.kpi,.cov,.wstage2,.askbox,.aipanel{border-radius:12px!important}
+.tag,.qtype,.goal .gcount,.goal .gmile,.fit,a.bmk,.nbchip,.cal .day{border-radius:6px!important}
+input[type=text],input[type=url],input[type=date],input[type=number],input[type=password],input[type=email],input:not([type]),select,textarea,.dumprow textarea{border-radius:10px!important}
+input.duein{border-radius:6px!important}
+.themebtn{border-radius:8px!important}
+/* nút chính: hồng phẳng */
+.btn,.item .btn,.task .btn,.mod .btn,td .btn{border-radius:10px!important;background:#E91E78!important;color:#fff!important;border:1px solid #E91E78!important;
+  box-shadow:0 1px 2px rgba(52,16,44,.12)!important;text-shadow:none!important;font-weight:600}
+.btn.sm{border-radius:8px!important}
+/* nút phụ: trắng, viền mảnh, chữ mận */
+.btn.ghost,.item .btn,.task .btn,.mod .btn,td .btn,.item .btn.ghost,.task .btn.ghost,.mod .btn.ghost,td .btn.ghost,label.btn.ghost{
+  background:#fff!important;color:#34102c!important;border:1px solid rgba(52,16,44,.16)!important;box-shadow:0 1px 2px rgba(52,16,44,.06)!important;font-weight:500}
+.item a.btn:not(.ghost),.mod a.btn:not(.ghost),td a.btn:not(.ghost){color:#b3135f!important;font-weight:600}
+@media(hover:hover){
+  .btn:hover{background:#cf1468!important;border-color:#cf1468!important;color:#fff!important}
+  .btn.ghost:hover,.item .btn:hover,.task .btn:hover,.mod .btn:hover,td .btn:hover{background:#faf5f8!important;border-color:rgba(52,16,44,.28)!important;color:#34102c!important}
+}
+/* nút chọn (segmented): nền xám, mục chọn là ô trắng */
+.seg2,.viewtoggle{border-radius:10px!important;background:rgba(52,16,44,.06)!important;padding:3px!important}
+.seg2 button,.viewtoggle button,.lvtabs button{border-radius:8px!important}
+.seg2 button.on,.viewtoggle button.on{background:#fff!important;color:#34102c!important;font-weight:600;box-shadow:0 1px 3px rgba(52,16,44,.15)!important}
+.lvtabs button{background:#fff!important;border:1px solid rgba(52,16,44,.14)!important;color:#34102c!important}
+.lvtabs button.on{background:#34102c!important;border-color:#34102c!important;color:#fff!important}
+body.night .seg2 button.on,body.night .viewtoggle button.on{color:#34102c!important}
+.demobar #demoSignIn{border-radius:8px!important}
+.askbox .btn.danger{background:#c2185b!important;border-color:#c2185b!important}
 </style>
 </head>
 <body>

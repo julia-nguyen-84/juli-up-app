@@ -24,7 +24,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Only the Supabase publishable key (`sb_publishable_...`) may appear in code.
 - Never use `prompt()`, `alert()`, `confirm()` — blocked in the iOS Home Screen app. Use `askText()` / in-app UI.
 - iOS Home Screen app: no SpeechRecognition, banners hidden while app is open, separate storage from Safari.
-- Design system: accent #E91E78, fonts Outfit (headings) + DM Sans (text), soft white pill buttons with pink text, round checkboxes, sentence-case subtitles, not bold. Pearl (light) and Night (dark) modes.
+- Design system: accent #E91E78, fonts Outfit (headings) + DM Sans (text). Restrained shapes: cards 16px radius, buttons 10px (small 8px), tags 6px; no pill buttons. Primary button = flat pink, secondary = white with thin border and plum text, no glows. Segmented controls: grey track, selected item white. Pink is the accent, not the default: the candy top menu is the one playful element. Round checkboxes, sentence-case subtitles, not bold. Pearl (light) and Night (dark) modes.
 - Enter submits single-line inputs; Cmd/Ctrl+Enter submits textareas (use `enterTo`).
 
 ## Workflow
