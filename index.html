@@ -917,7 +917,7 @@ body nav.tabs button.homebtn svg,body nav.tabs button.homebtn.on svg{filter:drop
   <div class="stats">
     <div class="stat zh"><div class="n" id="zhStreak">0</div><div class="l">中文 streak · best <span id="bestStreak">0</span></div></div>
     <div class="stat tech"><div class="n" id="techStreak">0</div><div class="l">Skills streak (Sundays off)</div></div>
-    <div class="stat"><div class="n sm" id="nextDue">–</div><div class="l" id="nextDueL">Next deadline</div></div>
+    <div class="stat"><div class="n" id="backlogN">0</div><div class="l" id="backlogL">Backlog</div></div>
     <div class="stat"><div class="n" id="jobsApplied">0</div><div class="l" id="jobsL">Jobs applied this month</div></div>
   </div>
 
@@ -1741,12 +1741,13 @@ function renderHeader(){
   setNum('zhStreak', zs); setNum('techStreak', ts); setNum('bestStreak', bestZh());
   document.getElementById('zhStreak').parentElement.classList.toggle('hot', zs>0);
   document.getElementById('techStreak').parentElement.classList.toggle('hot', ts>0);
-  // việc có hạn gần nhất: task + lịch Skills chưa xong
-  const dl = [...S.tasks.filter(t=>!t.done && t.due && t.due>=TODAY).map(t=>({t:t.text, d:t.due})),
-              ...PLAN.filter(m=>!S.tech.done[m.id] && m.due>=TODAY).map(m=>({t:m.t, d:m.due}))].sort((a,b)=>a.d.localeCompare(b.d))[0];
-  const nd = document.getElementById('nextDue'), ndl = document.getElementById('nextDueL');
-  if (dl){ const n = Math.round((new Date(dl.d)-new Date(TODAY))/864e5); nd.textContent = n===0?'Today':n===1?'Tomorrow':`In ${n} days`; ndl.textContent = dl.t; ndl.title = dl.t; }
-  else { nd.textContent='–'; ndl.textContent='No upcoming deadlines'; }
+  // backlog: task chưa xong + bài Skills đã quá hạn
+  const openT = S.tasks.filter(t=>!t.done), lateT = openT.filter(t=>t.due && t.due<TODAY).length, lateM = overdue().length, late = lateT + lateM;
+  setNum('backlogN', openT.length + lateM);
+  const bl = document.getElementById('backlogL');
+  bl.textContent = late ? `Backlog · ${late} late` : 'Backlog';
+  bl.title = `${openT.length} open task${openT.length===1?'':'s'} + ${lateM} overdue Skills item${lateM===1?'':'s'}`;
+  bl.style.color = late ? 'var(--zh)' : '';
   const mo = TODAY.slice(0,7), jobs = Object.values((S.career||{}).jobs||{});
   setNum('jobsApplied', jobs.filter(j=>j.status!=='saved' && (j.applied||j.added||'').slice(0,7)===mo).length);
   document.getElementById('jobsL').textContent = `Jobs applied · ${new Date().toLocaleDateString('en-GB',{month:'short'})}`;
