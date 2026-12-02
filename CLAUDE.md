@@ -15,7 +15,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 ## Architecture
 - State in localStorage `julia_study_v1` (object `S`), synced to Supabase table `app_state` via REST (`fetch`, no supabase-js). Practice data in `julia_study_v1_prac`.
 - Cross-device merge: per-item timestamps (`MAPS`, `stampChanges`, `mergeState`). New synced lists must be added to MAPS.
-- Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings.
+- Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings. Menu shows Home, 中文, Skills, Career, Stats; Notebooks and Settings sit in the "⋯" dropdown (keys 1–7 still map to all seven).
 - AI: client sends to Edge Function `assistant`; Claude returns `tool_use`; the client runs it in `TOOL_RUN`. Tool menu comes from the `ai_tools` table.
 - Push: pg_cron → `notify` → Web Push → `sw.js` `push` handler.
 
@@ -37,4 +37,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - HSK 4/5 content; split HSK data for faster load; remove unused Reading code
 - Tone-level pronunciation scoring (e.g. Azure)
 - Export tailored CV to Word
-- Career: skill demand forecast. Count skills across saved job descriptions by month (trend), compare with the career vault to show gaps, suggest what to add to the Skills roadmap. Optional: AI market scan via the `assistant` Edge Function (needs a new tool).
+- Career: skill demand forecast (planned for 4.0, Julia wants all three parts):
+  1. Count skills across saved job descriptions by month and show the trend.
+  2. Compare with the career vault to flag gaps and suggest additions to the Skills roadmap.
+  3. AI market scan beyond saved jobs via the `assistant` Edge Function (needs a new tool; give Supabase steps).

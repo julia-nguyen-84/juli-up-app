@@ -927,6 +927,21 @@ body nav.tabs button.gearbtn svg{transition:transform .4s ease}
 body nav.tabs button.gearbtn.on svg{transform:rotate(30deg)}
 @media(max-width:600px){body nav.tabs button.gearbtn{width:32px;height:32px}}
 @media(max-width:370px){body nav.tabs button.gearbtn{width:28px;height:28px}}
+/* nút "⋯" gom Notebooks + Settings */
+body nav.tabs{overflow:visible!important}
+#tabs .morewrap{position:relative;flex:none;display:flex;align-items:center}
+#tabs .morebtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#6b0f45;cursor:pointer;transition:background .15s}
+#tabs .morewrap.open .morebtn,#tabs .morewrap:has(button.on) .morebtn{background:#fff;color:#b01a78;box-shadow:0 1px 3px rgba(140,10,80,.2)}
+@media(hover:hover){#tabs .morebtn:hover{background:rgba(255,255,255,.35)}}
+#tabs .moremenu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:#fff;border:1px solid #f0e3eb;border-radius:12px;
+  box-shadow:0 10px 30px rgba(74,1,51,.16);padding:6px;z-index:200}
+#tabs .morewrap.open .moremenu{display:block}
+body nav.tabs .moremenu button{display:flex!important;align-items:center;gap:10px;width:100%;text-align:left;border-radius:8px!important;
+  padding:10px 12px!important;font-size:14.5px!important;color:#34102c!important;background:transparent!important;box-shadow:none!important}
+body nav.tabs .moremenu button svg{color:#b01a78;flex:none}
+body nav.tabs .moremenu button.on{background:#fdeaf3!important;color:#b01a78!important}
+@media(hover:hover){body nav.tabs .moremenu button:not(.on):hover{background:#faf4f7!important}}
+@media(max-width:600px){#tabs .morebtn{width:32px;height:32px}}
 </style>
 </head>
 <body>
@@ -936,10 +951,15 @@ body nav.tabs button.gearbtn.on svg{transform:rotate(30deg)}
     <button data-tab="today" class="on homebtn" aria-label="Today" title="Today"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3.5 10.6 12 3.8l8.5 6.8V19a1.6 1.6 0 0 1-1.6 1.6h-4.2v-5.4h-5.4v5.4H5.1A1.6 1.6 0 0 1 3.5 19z" fill="currentColor"/></svg><span class="homelbl">Today</span></button>
     <button data-tab="zh">中文</button>
     <button data-tab="road">Skills</button>
-    <button data-tab="nb">Notebooks</button>
     <button data-tab="career">Career</button>
     <button data-tab="stats">Stats</button>
-    <button data-tab="settings" class="gearbtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3a.5.5 0 0 0 .6.2l2.4-1a7.3 7.3 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h3.8a.5.5 0 0 0 .5-.4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.4 1a.5.5 0 0 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+    <div class="morewrap">
+      <div class="morebtn" role="button" tabindex="0" aria-label="More" aria-haspopup="menu" aria-expanded="false" title="More"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></div>
+      <div class="moremenu" role="menu">
+        <button data-tab="nb" role="menuitem"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 3h11a2 2 0 0 1 2 2v14a1 1 0 0 1-1 1H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zm0 2v10.2c.3-.1.6-.2 1-.2h10V5H6zm1 12a1 1 0 0 0 0 2h10v-2H7zm2-9h6v2H9V8z"/></svg><span>Notebooks</span></button>
+        <button data-tab="settings" role="menuitem"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.3a.5.5 0 0 0-.6-.2l-2.4 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6l2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.3a.5.5 0 0 0 .6.2l2.4-1a7.3 7.3 0 0 0 1.7 1l.4 2.6a.5.5 0 0 0 .5.4h3.8a.5.5 0 0 0 .5-.4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.4 1a.5.5 0 0 0 .6-.2l1.9-3.3a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Settings</span></button>
+      </div>
+    </div>
   </nav>
 <div class="wrap">
   <header>
@@ -2370,6 +2390,15 @@ function renderStats(){
 
 /* ================== EVENTS ================== */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+// nút "⋯": Notebooks và Settings
+(function(){ const w=document.querySelector('#tabs .morewrap'); if(!w) return; const btn=w.querySelector('.morebtn');
+  const set=o=>{ w.classList.toggle('open',o); btn.setAttribute('aria-expanded',o?'true':'false'); };
+  btn.onclick=e=>{ e.stopPropagation(); set(!w.classList.contains('open')); };
+  btn.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); btn.click(); } if(e.key==='Escape') set(false); };
+  w.querySelectorAll('.moremenu button').forEach(b=>b.addEventListener('click',()=>set(false)));
+  document.addEventListener('click',e=>{ if(!w.contains(e.target)) set(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') set(false); });
+})();
 // laptop: phím 1–6 để chuyển tab
 document.addEventListener('keydown', e=>{
   if (e.metaKey||e.ctrlKey||e.altKey) return;
