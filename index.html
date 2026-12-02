@@ -712,6 +712,15 @@ body.nbfocus .aifab{display:none}
 .askov{position:fixed;inset:0;z-index:200;background:rgba(40,10,40,.28);display:flex;align-items:center;justify-content:center;padding:20px}
 .askbox{background:#fff;border-radius:22px;padding:18px;width:min(380px,100%);box-shadow:0 24px 60px rgba(40,0,40,.3);display:grid;gap:6px}
 .askbox b{font-family:var(--f-display);font-size:16px;margin-bottom:4px}
+/* ---------- demo banner ---------- */
+.demobar{position:sticky;top:0;z-index:150;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));
+  background:rgba(253,228,239,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(233,30,120,.18);color:#7a0f45;font-size:13.5px}
+.demobar b{font-family:var(--f-display);font-weight:600;color:#E91E78}
+.demobar .demosub{color:var(--mute)}
+.demobar #demoSignIn{background:#fff!important;color:#E91E78!important;box-shadow:0 2px 8px rgba(233,30,120,.15)!important;border:1px solid rgba(233,30,120,.2);flex:none}
+body.night .demobar{background:rgba(40,18,60,.9);border-bottom-color:rgba(233,30,120,.3);color:#f6d9ea}
+body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:#ff7ab6!important}
+@media(max-width:600px){.demobar .demosub{display:none}}
 </style>
 </head>
 <body>
@@ -914,7 +923,7 @@ body.nbfocus .aifab{display:none}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.2</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.3</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -944,6 +953,19 @@ body.nbfocus .aifab{display:none}
 <div class="toast" id="toast"></div>
 
 <script>
+/* ================== DEMO (chưa đăng nhập) ==================
+   Chưa đăng nhập Supabase → xem dữ liệu mẫu. Mọi đọc/ghi dữ liệu app (julia_study_v1*) đi vào bộ nhớ tạm,
+   không đụng tới localStorage thật. Riêng khóa đăng nhập (_sb) vẫn ghi thật để đăng nhập được. */
+const DEMO = (()=>{ try{ const s=JSON.parse(localStorage.getItem('julia_study_v1_sb'))||{}; return !(s.rt && s.uid); }catch(e){ return true; } })();
+if (DEMO){
+  document.body.classList.add('demo');
+  const mem = {}, P = Storage.prototype, real = {get:P.getItem, set:P.setItem, rm:P.removeItem};
+  const isData = (st, k) => { try{ return st===window.localStorage && typeof k==='string' && k.startsWith('julia_study_v1') && k!=='julia_study_v1_sb'; }catch(e){ return false; } };
+  P.getItem = function(k){ return isData(this,k) ? (k in mem ? mem[k] : null) : real.get.call(this,k); };
+  P.setItem = function(k,v){ if (isData(this,k)) mem[k]=String(v); else real.set.call(this,k,v); };
+  P.removeItem = function(k){ if (isData(this,k)) delete mem[k]; else real.rm.call(this,k); };
+}
+
 /* ================== DATA ================== */
 const LS = 'julia_study_v1';
 const HSK = {2:15, 3:20, 4:20, 5:36};
@@ -2843,7 +2865,79 @@ document.getElementById('reset').onclick=()=>{
   S=fresh(); saveLocal(); syncNow(true); renderAll(); renderSettings(); toast('Deleted');
 };
 
+/* ---- dữ liệu mẫu cho chế độ demo (nội dung giả) ---- */
+function seedDemo(){
+  let seed = 7; const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
+  S = normalize(fresh()); S.start = addDays(TODAY,-34); setPosition(S, 2, 1);
+  for (let i=34;i>=1;i--){
+    const k = addDays(TODAY,-i), rest = S.week[wday(k)]==='rest';
+    const day = {items:[...genZh(), ...genTech(k)], rest, dailyAdded:1, t:0}; addDaily(day);
+    day.items.forEach(it=>{ if (rnd() < (rest?0.3:0.85)){ it.done=true; if (it.kind==='zh') S.zh.done[it.key]=k; else if (it.id) S.tech.done[it.id]=k; } });
+    S.days[k] = day;
+  }
+  const d = n => addDays(TODAY,n), ts = n => new Date(d(n)).getTime();
+  S.tasks = [
+    {id:'dt1', text:'Book a study room for Thursday', due:d(2), track:'other', done:false},
+    {id:'dt2', text:'Re-read GA4 notes on event parameters', due:d(4), track:'ga4', done:false},
+    {id:'dt3', text:'Practise 10 SQL JOIN questions', due:d(6), track:'sql', done:false},
+    {id:'dt4', text:'Send a thank-you note after the coffee chat', due:d(-2), track:'job', done:true},
+    {id:'dt5', text:'Review HSK 2 words from this week', due:d(1), track:'zh', done:false}
+  ];
+  const E = S.nb.entries, page = (b,n,x) => E[b+'|'+d(n)] = {b, d:d(n), x};
+  page('bk_zh',-1,'你好 nǐ hǎo: hello\n谢谢 xièxie: thank you\n我们去哪儿？Where are we going?');
+  page('bk_zh',-6,'Measure words: 个 for most things, 本 for books, 杯 for cups.');
+  page('bk_ga4',-3,'Events = what users do. Parameters = details about the event.\nConversions are just events marked as key events.');
+  page('bk_sql',-8,'SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY. WHERE filters rows, HAVING filters groups.');
+  page('bk_gen',-2,'Weekly review: kept the Chinese streak, skipped one skills day. Next week: start earlier in the morning.');
+  const c = S.career;
+  c.projects = {
+    pd1:{name:'Coffee shop loyalty dashboard (sample)', kind:'self', status:'active', desc:'Built a simple dashboard that tracks repeat visits and average order value for a sample coffee shop dataset.', nb:['bk_ga4'], created:d(-30),
+      logs:{l1:{d:d(-20), x:'Cleaned the sample sales data and defined repeat customer.', ts:ts(-20)}, l2:{d:d(-9), x:'Built first chart: visits per week by customer type.', ts:ts(-9)}, l3:{d:d(-2), x:'Added a short write-up of three findings.', ts:ts(-2)}}},
+    pd2:{name:'Welcome email A/B test (class project)', kind:'school', status:'done', desc:'Planned an A/B test of two subject lines for a welcome email and wrote up how to read the results.', nb:[], created:d(-60),
+      logs:{l1:{d:d(-40), x:'Wrote hypothesis and success metric.', ts:ts(-40)}, l2:{d:d(-25), x:'Presented results to the class.', ts:ts(-25)}}}
+  };
+  c.jobs = {
+    jd1:{url:'https://example.com/jobs/1', title:'Marketing Analytics Intern', company:'Sample Co.', note:'Likes SQL + GA4', status:'applied', added:d(-5), applied:d(-4)},
+    jd2:{url:'https://example.com/jobs/2', title:'CRM Executive', company:'Demo Retail', note:'', status:'saved', added:d(-1)},
+    jd3:{url:'https://example.com/jobs/3', title:'Growth Marketing Trainee', company:'Example Labs', note:'Second round next week', status:'interview', added:d(-12), applied:d(-11)}
+  };
+  c.vault = {base:{x:'Sample CV (demo)\n\nAlex Demo, marketing student.\nSkills: GA4, SQL basics, email marketing, content planning.\nExperience: social media assistant at a sample company (6 months).', ts:ts(-30)},
+    v1:{x:'Ran a sample Instagram campaign that grew followers by 15% in 2 months.', ts:ts(-20)}};
+  const pm = addM(TODAY.slice(0,7), -1);
+  c.monthly = {[pm]:{learned:'GA4 basics: events, parameters, key events.\nSQL: filtering and grouping.', did:'Finished 8 Chinese lessons and the first dashboard draft.', skills:['GA4 event setup (sample)','SQL GROUP BY / HAVING (sample)']}};
+  normalize(S);
+}
+if (DEMO) seedDemo();
+
 migrate(); renderAll();
+
+/* ---- demo: khóa mọi thao tác chỉnh sửa, chỉ cho xem ---- */
+if (DEMO){
+  const OK_IN = '#sbEmail,#sbPass,#nbSearch,#hideDone,#tShowDone,#mSel,#wbPy';
+  const LOCK_IN = 'input,textarea,select,[contenteditable]';
+  const LOCK_BTN = ['#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
+    '#ovSave','#ovOpen','#syncBtn','#replan','#reset','#exp','#wReset','#pTpl','#pReset','#pRen','#pQ','#pNudge','#pLi','#pDescAI','#pDel','#nbRename','#nbNew','#nbDel',
+    '#pushOn','#pushTest','#pushOff','#aiFab','#aiPanel','label:has(#imp)','[data-add]','[data-delc]','[data-tdel]','[data-vdel]','[data-ldel]','[data-msk]','[data-jdel]',
+    '[data-jan]','[data-jtail]','[data-edit]','[data-nbl]'].join(',');
+  const locked = el => { if (!el || !el.closest) return null;
+    const b = el.closest(LOCK_BTN); if (b) return b;
+    const f = el.closest(LOCK_IN); return f && !f.matches(OK_IN) ? f : null; };
+  let tt = 0; const say = () => { if (Date.now()-tt > 1500){ tt = Date.now(); toast('Demo: sign in to edit'); } };
+  const stop = e => { if (!locked(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type==='click') say(); };
+  ['click','mousedown','dblclick','keydown','beforeinput','input','change','paste','drop','submit'].forEach(t=>document.addEventListener(t, stop, true));
+  document.addEventListener('focusin', e=>{ const el = locked(e.target); if (el && el.blur){ el.blur(); say(); } }, true);
+  // kéo thả lịch: chặn trước khi tới chip
+  document.addEventListener('pointerdown', e=>{ if (e.target.closest && e.target.closest('.chip[data-mid]')) e.stopPropagation(); }, true);
+  const st = document.createElement('style');
+  st.textContent = `body.demo :is(${LOCK_IN}):not(${OK_IN}), body.demo :is(${LOCK_BTN}){opacity:.55;cursor:not-allowed}
+    body.demo .chip[data-mid]{cursor:default}`;
+  document.head.appendChild(st);
+  const bar = document.createElement('div'); bar.className = 'demobar'; bar.setAttribute('role','status');
+  bar.innerHTML = '<span><b>Demo — view only</b><span class="demosub"> Sample data. Sign in to use your own.</span></span><button class="btn sm" type="button" id="demoSignIn">Sign in</button>';
+  document.body.insertBefore(bar, document.body.firstChild);
+  document.getElementById('demoSignIn').onclick = () => { showTab('settings'); const em = document.getElementById('sbEmail');
+    em.scrollIntoView({behavior:'smooth', block:'center'}); setTimeout(()=>em.focus({preventScroll:true}), 350); };
+}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -2867,7 +2961,9 @@ document.getElementById('installBtn').onclick=async()=>{ if(!deferredPrompt) ret
 document.getElementById('sbLogin').onclick=async()=>{
   const email=sbEmail.value.trim(), password=sbPass.value; if(!email||!password){ toast('Enter email and password'); return; }
   setSyncStatus('Signing in...');
-  try{ await sbAuthCall('password', {email, password}); sbPass.value=''; await importOldGist(); await syncNow(); renderSync(); toast('Sync is on'); }
+  try{ await sbAuthCall('password', {email, password}); sbPass.value='';
+    if (DEMO){ try{ sessionStorage.setItem('juliup_justin','1'); }catch(e){} location.reload(); return; }  // thoát demo: tải lại với dữ liệu thật
+    await importOldGist(); await syncNow(); renderSync(); toast('Sync is on'); }
   catch(e){ SY={}; saveSync(); renderSync(); setSyncStatus(e.message==='offline' ? 'No internet connection' : /invalid/i.test(e.message) ? 'Wrong email or password' : 'Could not sign in: '+e.message, true); }
 };
 document.getElementById('sbPass').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('sbLogin').click(); };
@@ -2875,7 +2971,11 @@ document.getElementById('syncBtn').onclick=()=>syncNow();
 document.getElementById('syncOffBtn').onclick=()=>{ if(!confirm('Sign out on this device? Data on this device stays.')) return;
   const tok=SY.at; SY={}; saveSync(); renderSync();
   if (tok) fetch(SB_URL+'/auth/v1/logout', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok}}).catch(()=>{});
+  setTimeout(()=>location.reload(), 300);  // chưa đăng nhập → vào chế độ demo
 };
+// vừa đăng nhập từ demo: gộp dữ liệu Gist cũ (nếu có) rồi đồng bộ
+(function(){ let f=null; try{ f=sessionStorage.getItem('juliup_justin'); sessionStorage.removeItem('juliup_justin'); }catch(e){}
+  if (f && signedIn()) importOldGist().then(()=>{ syncNow(); toast('Sync is on'); }); })();
 
 
 /* ---- thông báo đẩy ---- */
