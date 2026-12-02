@@ -1158,7 +1158,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.9</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.10</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -2967,7 +2967,7 @@ const HSK3 = {
   function startWave(cv){
     if(!cv) return {boost(){},stop(){}};
     cv.hidden=false; const g=cv.getContext('2d'), W=cv.width, H=cv.height, N=36, lv=new Array(N).fill(0);
-    let raf=0, t=0, boost=.18, stream=null, ac=null, an=null, buf=null, live=false;
+    let raf=0, t=0, boost=.18, kick=0, stream=null, ac=null, an=null, buf=null, live=false;
     if(!isIOS && navigator.mediaDevices && window.AudioContext){
       navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{ if(!raf){ st.getTracks().forEach(x=>x.stop()); return; }
         stream=st; ac=new AudioContext(); an=ac.createAnalyser(); an.fftSize=1024; buf=new Uint8Array(an.fftSize);
@@ -2976,16 +2976,17 @@ const HSK3 = {
     const grad=g.createLinearGradient(0,0,W,0); grad.addColorStop(0,'#ff7cbf'); grad.addColorStop(.5,'#D6248F'); grad.addColorStop(1,'#7a0150');
     const draw=()=>{ t+=.12; g.clearRect(0,0,W,H);
       let vol=0; if(live){ an.getByteTimeDomainData(buf); let sq=0; for(let i=0;i<buf.length;i++){ const d=buf[i]-128; sq+=d*d; } vol=Math.min(1,Math.pow(Math.sqrt(sq/buf.length)/24,.7)); }
+      if(!live) kick*=.97;
       for(let i=0;i<N;i++){
         const wave=(Math.sin(t+i*.5)*.5+.5)*(Math.sin(t*.7+i*.23)*.3+.7);
-        const target=live ? Math.max(.06, vol*(.55+.45*wave)) : Math.max(.06, boost*wave);
+        const k=Math.max(boost,kick); const target=live ? Math.max(.06, vol*(.55+.45*wave)) : Math.max(.06, k*(k>.3 ? .45+.55*wave : wave));
         lv[i]+= (target-lv[i])*.25;
         const bw=W/N*.55, x=i*W/N+(W/N-bw)/2, h=Math.max(4,lv[i]*H*.92);
         g.fillStyle=grad; g.beginPath(); g.roundRect ? g.roundRect(x,(H-h)/2,bw,h,bw/2) : g.rect(x,(H-h)/2,bw,h); g.fill();
       }
       raf=requestAnimationFrame(draw); };
     raf=requestAnimationFrame(draw);
-    return { boost(){ boost=.85; },
+    return { boost(){ boost=.45; kick=.9; }, pulse(){ boost=Math.max(boost,.35); kick=1; },
       stop(){ cancelAnimationFrame(raf); raf=0; cv.hidden=true; if(stream) stream.getTracks().forEach(x=>x.stop()); if(ac) ac.close().catch(()=>{}); } };
   }
   function listen(){
@@ -2993,24 +2994,31 @@ const HSK3 = {
     if(isIOS && standalone()){ say(`Apple chặn chấm phát âm trong app ở màn hình chính. <a href="x-safari-${location.href.split('#')[0]}#speak">Mở bằng Safari</a> để luyện nói.`); return; }
     if(!SR){ say('Trình duyệt này không có nhận dạng giọng nói. Dùng Chrome hoặc Safari.'); return; }
     const btn=$('sMic'); btn.textContent='Đang nghe…'; btn.disabled=true; say('Đang mở micro…');
-    try{ speechSynthesis.cancel(); }catch(e){}
-    const r=new SR(); r.lang='zh-CN'; r.interimResults=false; r.maxAlternatives=5;
-    let got=false, alive=false, ended=false;
+    try{ if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
+    const r=new SR(); r.lang='zh-CN'; r.interimResults=true; r.continuous=false; r.maxAlternatives=5;
+    let got=false, alive=false, ended=false, heard='', t3=0;
     const wv=startWave($('sWave'));
-    const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
+    const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
     // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
     // chờ quyền micro: nhắc sau 4 giây, chỉ dừng hẳn sau 20 giây
     const t0=setTimeout(()=>{ if(!alive && !ended) say('Nếu máy hỏi quyền micro hoặc nhận dạng giọng nói, bấm Allow rồi nói.'); }, 4000);
     const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say(isIOS ? 'Micro không phản hồi. Bật Settings → General → Keyboard → Enable Dictation, và Settings → Apps → Safari → Microphone → Allow, rồi thử lại.' : 'Micro không phản hồi. Cho phép micro cho trang này rồi thử lại.'); } }, 20000);
     let t2=0; const armStop=()=>{ clearTimeout(t2); t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000); };
     r.onstart=r.onaudiostart=()=>{ if(!alive){ alive=true; armStop(); say('Nói đi, app đang nghe…'); } };
-    r.onspeechstart=()=>{ alive=true; wv.boost(); say('Đang ghi nhận…'); };
-    r.onresult=e=>{ got=true; done(); const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
-      for(const alt of e.results[0]){ const t=alt.transcript; const keep=lcs(tgt,[...norm(t)]); const hit=keep.filter(Boolean).length; const extra=Math.max(0,[...norm(t)].length-tgt.length); const sc=Math.max(0,Math.round((hit-extra*0.5)/tgt.length*100)); if(sc>best.score||!best.text) best={text:t,score:sc}; }
+    r.onspeechstart=r.onsoundstart=()=>{ alive=true; wv.boost(); say('Đang ghi nhận…'); };
+    const finish=alts=>{ got=true; done(); const tgt=[...norm(SP.cur.zh)]; let best={text:'',score:0};
+      for(const alt of alts){ const t=alt.transcript; const keep=lcs(tgt,[...norm(t)]); const hit=keep.filter(Boolean).length; const extra=Math.max(0,[...norm(t)].length-tgt.length); const sc=Math.max(0,Math.round((hit-extra*0.5)/tgt.length*100)); if(sc>best.score||!best.text) best={text:t,score:sc}; }
       SP.tries++; const prevBest=SP.bestScore||0; SP.bestScore=Math.max(prevBest,best.score);
       drawSpeak({text:best.text,score:best.score,best:SP.bestScore}); if(best.score>=80 && typeof buzz==='function') buzz(); };
+    r.onresult=e=>{ if(ended) return; alive=true; let fin=null, txt='';
+      for(let i=0;i<e.results.length;i++){ const res=e.results[i]; txt+=res[0].transcript; if(res.isFinal!==false) fin=res; }
+      heard=txt;
+      if(fin){ finish(e.results.length===1 ? [...fin] : [{transcript:txt}]); return; }
+      wv.pulse(); armStop(); say('Nghe được: <b>'+esc(txt)+'</b>');
+      // im 2 giây sau chữ cuối: chốt câu; nếu Safari không báo kết thúc thì tự chấm từ chữ đã nghe
+      clearTimeout(t3); t3=setTimeout(()=>{ if(ended) return; try{ r.stop(); }catch(_){} setTimeout(()=>{ if(!ended && heard) finish([{transcript:heard}]); }, 1200); }, 2000); };
     r.onerror=e=>{ if(ended) return; done(); say(e.error==='not-allowed'||e.error==='service-not-allowed' ? (isIOS&&standalone() ? 'App trên màn hình chính không được dùng nhận dạng giọng nói. Mở JuliUp bằng Safari để luyện nói.' : 'Cho phép micro (và Dictation trên iPhone/Mac) rồi thử lại') : e.error==='network' ? 'Cần mạng để chấm phát âm' : e.error==='no-speech' ? 'Chưa nghe thấy gì, nói to hơn chút' : 'Không nghe rõ, thử lại'); };
-    r.onend=()=>{ if(!got && !ended){ done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); } };
+    r.onend=()=>{ if(got || ended) return; if(heard){ finish([{transcript:heard}]); return; } done(); say('Không nghe thấy gì. Nói to, rõ, gần micro hơn rồi bấm ● Nói lại.'); };
     try{ r.start(); }catch(err){ done(); say('Không mở được micro: '+esc(err.message||'lỗi')+'. Thử lại.'); }
   }
 
