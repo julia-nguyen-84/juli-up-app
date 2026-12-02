@@ -942,6 +942,13 @@ body nav.tabs .moremenu button svg{color:#b01a78;flex:none}
 body nav.tabs .moremenu button.on{background:#fdeaf3!important;color:#b01a78!important}
 @media(hover:hover){body nav.tabs .moremenu button:not(.on):hover{background:#faf4f7!important}}
 @media(max-width:600px){#tabs .morebtn{width:32px;height:32px}}
+/* Stats thành nút icon riêng */
+body nav.tabs button.iconbtn{display:inline-flex!important;align-items:center;justify-content:center;width:36px;height:36px;padding:0!important;border-radius:50%!important;flex:none!important;margin-left:auto!important}
+body nav.tabs button.iconbtn svg{transition:transform .2s ease}
+@media(hover:hover){body nav.tabs button.iconbtn:hover svg{transform:translateY(-1px) scale(1.08)}}
+#tabs .morewrap{margin-left:4px}
+@media(min-width:601px){body nav.tabs button.iconbtn{margin-left:8px!important}}
+@media(max-width:600px){body nav.tabs button.iconbtn{width:32px;height:32px} body nav.tabs button:not(.homebtn):not(.iconbtn){flex:0 1 auto!important;padding:6px 10px!important}}
 </style>
 </head>
 <body>
@@ -952,7 +959,7 @@ body nav.tabs .moremenu button.on{background:#fdeaf3!important;color:#b01a78!imp
     <button data-tab="zh">中文</button>
     <button data-tab="road">Skills</button>
     <button data-tab="career">Career</button>
-    <button data-tab="stats">Stats</button>
+    <button data-tab="stats" class="iconbtn" aria-label="Stats" title="Stats"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M4 20h16v2H4a2 2 0 0 1-2-2V4h2v16zm3-3V11h3v6H7zm5 0V6h3v11h-3zm5 0v-8h3v8h-3z"/></svg></button>
     <div class="morewrap">
       <div class="morebtn" role="button" tabindex="0" aria-label="More" aria-haspopup="menu" aria-expanded="false" title="More"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></div>
       <div class="moremenu" role="menu">
