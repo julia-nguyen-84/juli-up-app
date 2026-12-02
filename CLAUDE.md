@@ -37,3 +37,4 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - HSK 4/5 content; split HSK data for faster load; remove unused Reading code
 - Tone-level pronunciation scoring (e.g. Azure)
 - Export tailored CV to Word
+- Career: skill demand forecast. Count skills across saved job descriptions by month (trend), compare with the career vault to show gaps, suggest what to add to the Skills roadmap. Optional: AI market scan via the `assistant` Edge Function (needs a new tool).
