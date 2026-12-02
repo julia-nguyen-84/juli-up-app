@@ -15,7 +15,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 ## Architecture
 - State in localStorage `julia_study_v1` (object `S`), synced to Supabase table `app_state` via REST (`fetch`, no supabase-js). Practice data in `julia_study_v1_prac`.
 - Cross-device merge: per-item timestamps (`MAPS`, `stampChanges`, `mergeState`). New synced lists must be added to MAPS.
-- Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings. Menu shows Home, 中文, Skills, Career and a Stats chart icon; Notebooks and Settings sit in the "⋯" dropdown (keys 1–7 still map to all seven).
+- Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings. Menu shows Home, 中文, Skills, Career; Stats, Notebooks and Settings sit in the ☰ (three-line) dropdown (keys 1–7 still map to all seven).
 - AI: client sends to Edge Function `assistant`; Claude returns `tool_use`; the client runs it in `TOOL_RUN`. Tool menu comes from the `ai_tools` table.
 - Push: pg_cron → `notify` → Web Push → `sw.js` `push` handler.
 
