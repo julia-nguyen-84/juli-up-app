@@ -796,6 +796,16 @@ body.nbfocus .wrap{max-width:900px}
       </div>
     </div>
     <div class="card">
+      <h2>Notifications</h2>
+      <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
+      <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
+      <div class="row">
+        <button class="btn" id="pushOn">Turn on for this device</button>
+        <button class="btn ghost" id="pushTest">Send a test</button>
+        <button class="btn ghost" id="pushOff">Turn off</button>
+      </div>
+    </div>
+    <div class="card">
       <h2>Install on your phone</h2>
       <div class="small" id="installInfo"><b>iPhone / iPad:</b> open the app link in <b>Safari</b> → tap Share (square with ↑) → scroll down → <b>Add to Home Screen</b> → Add. Apple does not allow a one-tap install button.<br>
       <b>Android (Chrome):</b> tap ⋮ → "Install app" / "Add to Home screen".</div>
@@ -1417,6 +1427,9 @@ function renderToday(){
     + (()=>{ const o=overdue().length; return o ? `<div class="small" style="margin-top:8px;color:var(--zh)">${o} roadmap item${o>1?'s are':' is'} overdue. Tap "+ Today" in Skills to catch up.</div>` : '<div class="small muted" style="margin-top:8px">Roadmap on track.</div>'; })();
   { const tot = day.items.reduce((a,i)=>a+estMin(i),0), left = day.items.filter(i=>!i.done).reduce((a,i)=>a+estMin(i),0), dn = day.items.filter(i=>i.done).length;
     document.getElementById('todaySum').textContent = `${day.items.length} tasks · ~${fmtMin(tot)} total · ${dn}/${day.items.length} done${left&&dn?` · ~${fmtMin(left)} left`:''}`; }
+  { // tóm tắt cho thông báo đẩy (server đọc data.agenda)
+    const ag = {d:TODAY, items:day.items.map(it=>({t: it.kind==='daily' ? ((DAILY.find(d=>d.id===it.id)||{}).t||it.id) : it.kind==='zh' ? zhLabel(it) : ((it.id && modById(it.id))||{t:'Pick your own lesson'}).t, done:!!it.done}))};
+    if (J(S.agenda)!==J(ag)){ S.agenda=ag; saveLocal(); scheduleSync(); } }
   const sk=document.getElementById('skipMissed');
   if (sk) sk.onclick=()=>{ if(!confirmSkip()) return; day.dismissed=[...new Set([...(day.dismissed||[]), 'virt', ...day.items.filter(i=>i.from&&!i.done).map(i=>i.key||i.id)])]; day.items=day.items.filter(i=>!(i.from&&!i.done)&&!(i.kind==='zh'&&!i.done)); if(!day.items.some(i=>i.kind==='zh'&&i.done)) day.items.unshift(...genZh()); day.carrySig=null; save(); renderAll(); toast('Missed tasks skipped for today'); };
   box.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
@@ -1710,9 +1723,10 @@ function renderSync(){
   document.getElementById('syncOn').classList.toggle('hide', !on);
   if (on) document.getElementById('sbWho').textContent = SY.email||'';
   setSyncStatus(syncLabel());
+  if (window.renderPush) renderPush();
 }
 function renderSettings(){
-  renderSync();
+  renderSync(); renderPush();
   const cur = currentLesson() || {lv:5,n:36};
   document.getElementById('sLv').innerHTML = [2,3,4,5].map(l=>`<option ${l===cur.lv?'selected':''}>${l}</option>`).join('');
   document.getElementById('sLesson').value = cur.n;
@@ -2576,6 +2590,52 @@ document.getElementById('syncBtn').onclick=()=>syncNow();
 document.getElementById('syncOffBtn').onclick=()=>{ if(!confirm('Sign out on this device? Data on this device stays.')) return;
   const tok=SY.at; SY={}; saveSync(); renderSync();
   if (tok) fetch(SB_URL+'/auth/v1/logout', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok}}).catch(()=>{});
+};
+
+
+/* ---- thông báo đẩy ---- */
+const b64u = s => { const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b, c=>c.charCodeAt(0)); };
+const ab64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function pushSub(){ if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+async function renderPush(){
+  const st = document.getElementById('pushStatus'); if (!st) return;
+  const on = document.getElementById('pushOn'), test = document.getElementById('pushTest'), off = document.getElementById('pushOff');
+  const show = (msg, a, b, c) => { st.textContent = msg; on.classList.toggle('hide', !a); test.classList.toggle('hide', !b); off.classList.toggle('hide', !c); };
+  if (!signedIn()) return show('Sign in to sync first (above).', false, false, false);
+  if (isIOS && !standalone()) return show('On iPhone/iPad, open JuliUp from its Home Screen icon to turn on notifications.', false, false, false);
+  if (!('PushManager' in window)) return show('This browser does not support notifications.', false, false, false);
+  if (Notification.permission === 'denied') return show('Notifications are blocked. Allow them in the browser or iOS Settings for JuliUp.', false, false, false);
+  const sub = await pushSub().catch(()=>null);
+  show(sub ? 'On for this device.' : 'Off for this device.', !sub, !!sub, !!sub);
+}
+window.renderPush = renderPush;
+document.getElementById('pushOn').onclick = async ()=>{
+  try{
+    const perm = await Notification.requestPermission(); if (perm !== 'granted'){ renderPush(); return; }
+    const tok = await sbToken();
+    const kr = await fetch(SB_URL+'/functions/v1/notify', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:J({action:'key'})});
+    const key = (await kr.json().catch(()=>({}))).key; if (!key) throw new Error('notify function not ready ('+kr.status+')');
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:b64u(key)});
+    await sb('/push_subs?on_conflict=endpoint', {method:'POST', headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:J({endpoint:sub.endpoint, user_id:SY.uid, p256dh:ab64(sub.getKey('p256dh')), auth:ab64(sub.getKey('auth')), device:DEVICE})});
+    toast('Notifications on'); renderPush();
+  }catch(e){ document.getElementById('pushStatus').textContent = 'Could not turn on: '+(e.message||e); }
+};
+document.getElementById('pushTest').onclick = async ()=>{
+  try{
+    const tok = await sbToken();
+    const r = await fetch(SB_URL+'/functions/v1/notify', {method:'POST', headers:{apikey:SB_KEY, Authorization:'Bearer '+tok, 'Content-Type':'application/json'}, body:J({slot:'test'})});
+    const d = await r.json().catch(()=>({}));
+    toast(r.ok ? (d.sent ? 'Test sent' : 'No device found, turn on again') : 'Test failed ('+r.status+')');
+  }catch(e){ toast('Test failed: '+e.message); }
+};
+document.getElementById('pushOff').onclick = async ()=>{
+  const sub = await pushSub().catch(()=>null); if (!sub) return renderPush();
+  try{ await sb('/push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint), {method:'DELETE', headers:{Prefer:'return=minimal'}}); }catch(e){}
+  await sub.unsubscribe().catch(()=>{}); toast('Notifications off'); renderPush();
 };
 
 // mở lại app: sang ngày mới thì tải lại, không thì đồng bộ. Ẩn app thì đẩy thay đổi lên ngay.
