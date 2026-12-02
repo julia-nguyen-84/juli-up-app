@@ -2660,8 +2660,8 @@ const HSK3 = {
     const reset = () => { if(btn && btn.isConnected) btn.textContent = lbl; };
     if(btn) btn.textContent='▶ Đang đọc…';
     const msg = $('sMsg');
-    setTimeout(()=>{ if(!started){ reset(); const h = isIOS ? 'Không nghe tiếng? Tắt chế độ im lặng (nút gạt bên hông iPhone) và tăng âm lượng, rồi bấm lại.' : 'Máy chưa phát được tiếng đọc. Kiểm tra âm lượng rồi bấm lại.'; if(msg && msg.isConnected) msg.textContent=h; else toast(h); } }, 2500);
-    if(!ZHV && !warnedVoice){ warnedVoice=true; toast('No Chinese voice on this device. Add one: Settings → Accessibility → Spoken Content → Voices → Chinese'); }
+    setTimeout(()=>{ if(!started){ reset(); const h = isIOS ? 'Không nghe tiếng? Tắt chế độ im lặng (nút gạt bên hông) và tăng âm lượng. Vẫn im thì tải giọng: Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland).' : 'Máy chưa phát được tiếng đọc. Kiểm tra âm lượng rồi bấm lại.'; if(msg && msg.isConnected) msg.textContent=h; else toast(h); } }, 2500);
+    if(!ZHV && !warnedVoice){ warnedVoice=true; toast('Máy chưa có giọng tiếng Trung. Tải: Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland)'); }
     const ss=speechSynthesis, go=withVoice=>{ const u=new SpeechSynthesisUtterance(t); window.__utt=u; u.lang='zh-CN'; if(withVoice&&ZHV&&!isIOS) u.voice=ZHV; u.rate=.8; u.volume=1;
       u.onstart=()=>{ started=true; }; u.onend=reset;
       u.onerror=e=>{ if(withVoice && !started && e.error!=='interrupted' && e.error!=='canceled') go(false); };
@@ -3000,8 +3000,8 @@ const HSK3 = {
     const done=()=>{ ended=true; wv.stop(); clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); if(btn.isConnected){ btn.textContent='● Nói'; btn.disabled=false; } };
     // micro không phản hồi sau 4 giây, hoặc nghe quá 10 giây mà chưa có kết quả: dừng và báo
     // chờ quyền micro: nhắc sau 4 giây, chỉ dừng hẳn sau 20 giây
-    const t0=setTimeout(()=>{ if(!alive && !ended) say('Nếu máy hỏi quyền micro hoặc nhận dạng giọng nói, bấm Cho phép rồi nói.'); }, 4000);
-    const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say(isIOS ? 'Micro không phản hồi. Vào Cài đặt iPhone → Safari → Micro → Cho phép, và bật Cài đặt → Bàn phím → Đọc chính tả (Dictation), rồi thử lại.' : 'Micro không phản hồi. Cho phép micro cho trang này rồi thử lại.'); } }, 20000);
+    const t0=setTimeout(()=>{ if(!alive && !ended) say('Nếu máy hỏi quyền micro hoặc nhận dạng giọng nói, bấm Allow rồi nói.'); }, 4000);
+    const t1=setTimeout(()=>{ if(!alive && !ended){ try{ r.abort(); }catch(e){} done(); say(isIOS ? 'Micro không phản hồi. Bật Settings → General → Keyboard → Enable Dictation, và Settings → Apps → Safari → Microphone → Allow, rồi thử lại.' : 'Micro không phản hồi. Cho phép micro cho trang này rồi thử lại.'); } }, 20000);
     let t2=0; const armStop=()=>{ clearTimeout(t2); t2=setTimeout(()=>{ if(!got && !ended){ try{ r.stop(); }catch(e){} } }, 10000); };
     r.onstart=r.onaudiostart=()=>{ if(!alive){ alive=true; armStop(); say('Nói đi, app đang nghe…'); } };
     r.onspeechstart=()=>{ alive=true; wv.boost(); say('Đang ghi nhận…'); };
