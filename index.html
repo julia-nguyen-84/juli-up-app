@@ -721,11 +721,53 @@ body.nbfocus .aifab{display:none}
 body.night .demobar{background:rgba(40,18,60,.9);border-bottom-color:rgba(233,30,120,.3);color:#f6d9ea}
 body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:#ff7ab6!important}
 @media(max-width:600px){.demobar .demosub{display:none}}
+/* ---------- top navigation bar ---------- */
+body nav.tabs{position:sticky!important;top:0!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:120!important;
+  display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:2px!important;width:100%!important;max-width:none!important;margin:0!important;
+  padding:10px 16px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;border:0!important;border-radius:0!important;
+  background:linear-gradient(120deg,#f03d8a 0%,#E91E78 50%,#b8125f 100%)!important;box-shadow:0 4px 18px rgba(233,30,120,.22)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow-x:auto;scrollbar-width:none}
+body nav.tabs::-webkit-scrollbar{display:none}
+body nav.tabs button{flex:none!important;font-family:"Outfit","DM Sans",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif!important;font-size:13px!important;font-weight:600!important;
+  text-transform:uppercase;letter-spacing:.09em!important;color:rgba(255,255,255,.82)!important;background:transparent!important;border:0!important;border-radius:999px!important;
+  padding:8px 16px!important;margin:0!important;box-shadow:none!important;white-space:nowrap}
+body nav.tabs button.on{background:#fff!important;color:#E91E78!important;box-shadow:0 2px 10px rgba(120,0,50,.18)!important}
+body.night nav.tabs{background:linear-gradient(120deg,#a3155f 0%,#7d0f52 55%,#4e0c45 100%)!important;box-shadow:0 4px 18px rgba(0,0,0,.35)!important}
+body.night nav.tabs button.on{background:#fff!important;color:#b8125f!important}
+body.demo nav.tabs{padding-top:10px!important}
+.demobar{position:relative!important}
+@media(hover:hover){body nav.tabs button:not(.on):hover{color:#fff!important;background:rgba(255,255,255,.16)!important}}
+@media(max-width:600px){
+  body nav.tabs{justify-content:flex-start!important;padding:8px 10px!important;padding-top:calc(8px + env(safe-area-inset-top))!important}
+  body.demo nav.tabs{padding-top:8px!important}
+  body nav.tabs{gap:0!important;padding-left:6px!important;padding-right:6px!important}
+  body nav.tabs button{flex:1 1 auto!important;font-size:12.5px!important;text-transform:none;letter-spacing:.01em!important;padding:7px 5px!important}
+  .wrap{padding-top:14px!important;padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom))!important}
+  .aifab{bottom:calc(20px + env(safe-area-inset-bottom))!important}
+  .aipanel{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:370px){body nav.tabs{padding-left:2px!important;padding-right:2px!important} body nav.tabs button{font-size:11px!important;padding:7px 3px!important}}
+@media(min-width:601px){.wrap{padding-top:20px!important}}
+/* danh sách gom lại */
+.fold{display:contents}
+.fold:not(.open) .fhide{display:none}
+.fold.open .fhide{display:contents}
+.foldbar{display:flex;justify-content:center;margin:8px 0 4px;grid-column:1/-1}
 </style>
 </head>
 <body>
 <script>try{if(localStorage.getItem("juliup_theme")==="night")document.body.classList.add("night")}catch(e){}</script>
 <div class="discoball" aria-hidden="true"></div>
+<nav class="tabs" id="tabs">
+    <button data-tab="today" class="on">Today</button>
+    <button data-tab="zh">中文</button>
+    <button data-tab="road">Skills</button>
+    <button data-tab="nb">Notebooks</button>
+    <button data-tab="career">Career</button>
+    <button data-tab="stats">Stats</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
 <div class="wrap">
   <header>
     <div>
@@ -743,15 +785,6 @@ body.night .demobar #demoSignIn{background:rgba(255,255,255,.1)!important;color:
     <div class="stat"><div class="n" id="jobsApplied">0</div><div class="l" id="jobsL">Jobs applied this month</div></div>
   </div>
 
-  <nav class="tabs" id="tabs">
-    <button data-tab="today" class="on">Today</button>
-    <button data-tab="zh">中文</button>
-    <button data-tab="road">Skills</button>
-    <button data-tab="nb">Notebooks</button>
-    <button data-tab="career">Career</button>
-    <button data-tab="stats">Stats</button>
-    <button data-tab="settings">Settings</button>
-  </nav>
 
   <!-- TODAY -->
   <section id="tab-today">
@@ -1644,6 +1677,19 @@ function renderTodayTasks(){
 }
 
 let viewLv = null;
+/* ---- gom danh sách dài: chỉ hiện mục đang cần + mục liền trước + liền sau, còn lại xổ xuống ---- */
+const FOLD_OPEN = new Set();
+function fold(key, parts, focus, what){
+  const n = parts.length; if (n <= 3) return parts.join('');
+  focus = Math.max(0, Math.min(focus, n-1));
+  const lo = Math.max(0, Math.min(focus-1, n-3)), hi = lo+2, open = FOLD_OPEN.has(key), more = `Show all ${n}${what?' '+what:''} ▾`;
+  return `<div class="fold${open?' open':''}" data-fold="${esc(key)}">${parts.map((h,i)=> i<lo||i>hi ? `<div class="fhide">${h}</div>` : h).join('')}<div class="foldbar"><button type="button" class="btn ghost sm foldbtn" data-more="${esc(more)}">${open?'Show less ▴':more}</button></div></div>`;
+}
+document.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('.foldbtn'); if (!b) return;
+  const f = b.closest('.fold'), open = f.classList.toggle('open');
+  open ? FOLD_OPEN.add(f.dataset.fold) : FOLD_OPEN.delete(f.dataset.fold);
+  b.textContent = open ? 'Show less ▴' : b.dataset.more; });
+const firstUndone = (arr, isDone) => { const i = arr.findIndex(x=>!isDone(x)); return i<0 ? arr.length-1 : i; };
 let zhAll = false;  // false: chỉ hiện bài đang học + bài trước + bài sau
 function renderZh(){
   const cur = currentLesson();
@@ -1838,7 +1884,7 @@ function renderRoad(){
       return `<div class="card">
         <h2>${esc(tr.name)} <span class="small muted">${done}/${mods.length} · finish by ${last}${late?` · <span style="color:var(--zh)">${late} overdue</span>`:''}</span></h2>
         <div class="bar tech" style="margin-bottom:8px"><b style="width:${done/mods.length*100}%"></b></div>
-        ${mods.map(m=>modRow(m,false)).join('')}
+        ${fold('tr:'+k, mods.map(m=>modRow(m,false)), firstUndone(mods, m=>S.tech.done[m.id]), 'items')}
       </div>`;
     }).join('');
   } else {
@@ -1846,15 +1892,16 @@ function renderRoad(){
     const monday = k => { let d=k; while (wday(d)!==1) d=addDays(d,-1); return d; };
     const weeks = {};
     PLAN.filter(m=>!(hideDone && S.tech.done[m.id])).forEach(m=>{ const w=monday(m.due); (weeks[w]=weeks[w]||[]).push(m); });
-    const thisWeek = monday(TODAY);
-    body = Object.keys(weeks).sort().map(w=>{
+    const thisWeek = monday(TODAY), wkeys = Object.keys(weeks).sort();
+    let wf = wkeys.findIndex(w=>w>=thisWeek); if (wf<0) wf = wkeys.length-1;
+    body = fold('weeks', wkeys.map(w=>{
       const items = weeks[w], mins = items.reduce((a,m)=>a+modMin(m),0), dn = items.filter(m=>S.tech.done[m.id]).length;
       const label = w===thisWeek ? 'This week' : w===addDays(thisWeek,7) ? 'Next week' : `Week of ${dmy(w)}`;
       return `<div class="card ${w===thisWeek?'thisweek':''}" ${w===thisWeek?'id="wk-now"':''}>
         <h2>${label} <span class="small muted">${dmy(w)}–${dmy(addDays(w,6))} · ${items.length} items · ~${fmtMin(mins)}${dn?` · ${dn} done`:''}</span></h2>
         ${items.map(m=>modRow(m,true)).join('')}
       </div>`;
-    }).join('') || '<div class="card"><div class="empty">Everything is done.</div></div>';
+    }), wf, 'weeks') || '<div class="card"><div class="empty">Everything is done.</div></div>';
   }
   document.getElementById('roadList').innerHTML = renderGoal() + renderOverview() + toggle + body;
   document.querySelectorAll('#roadList [data-view]').forEach(b=>b.onclick=()=>{ roadView=b.dataset.view; try{localStorage.setItem(LS+'_view',roadView);}catch(e){} renderRoad(); if(roadView==='date'){ const el=document.getElementById('wk-now'); el && el.scrollIntoView({behavior:'smooth',block:'start'}); } });
@@ -1917,7 +1964,8 @@ function renderNB(jump){
   const days = Object.values(S.nb.entries).filter(e=>e.b===nbSel && e.d!==TODAY && (!q || e.x.toLowerCase().includes(q))).sort((a,b)=>a.d.localeCompare(b.d));
   const today = (S.nb.entries[nbKey(nbSel,TODAY)]||{}).x || '';
   const sec = (d, x, isToday) => `<div class="nbsec ${isToday?'today':''}"><div class="nbdate">${isToday?'Today · ':''}${fmtDay(d)}</div><textarea class="nbta" data-d="${d}" rows="${isToday?6:1}" placeholder="${isToday?'Start writing...':''}">${esc(x)}</textarea></div>`;
-  page.innerHTML = (days.length ? days.map(e=>sec(e.d, e.x, false)).join('') : (q?'':'<div class="nbempty">This is the first page of this notebook.</div>'))
+  const secs = days.map(e=>sec(e.d, e.x, false));
+  page.innerHTML = (days.length ? (q ? secs.join('') : fold('nb:'+nbSel, secs, secs.length-1, 'pages')) : (q?'':'<div class="nbempty">This is the first page of this notebook.</div>'))
     + (!q || today.toLowerCase().includes(q) ? sec(TODAY, today, true) : '');
   document.getElementById('nbFoot').textContent = 'Saves automatically. Each day starts a new page; scroll up to read earlier days.';
   page.querySelectorAll('.nbta').forEach(ta=>{
@@ -1944,7 +1992,7 @@ function renderTasks(){
   const show = document.getElementById('tShowDone').checked;
   const list = S.tasks.filter(t=>show||!t.done).sort((a,b)=>(a.done-b.done)||(a.due||'9999').localeCompare(b.due||'9999'));
   const box=document.getElementById('taskList');
-  box.innerHTML = list.length ? list.map(taskRow).join('') : '<div class="empty">Empty. Add a task above.</div>';
+  box.innerHTML = list.length ? fold('tasks', list.map(taskRow), firstUndone(list, t=>t.done), 'tasks') : '<div class="empty">Empty. Add a task above.</div>';
   bindTasks(box);
 }
 
@@ -3147,10 +3195,10 @@ function renderProjects(body){
     <select id="npKind"><option value="school">NUS / school</option><option value="self">Self project</option></select>
     <select id="npStatus"><option value="active">In progress</option><option value="done">Already finished</option></select><button class="btn" id="npAdd">Add</button></div>
     <p class="hint">Finished last semester? Choose "Already finished", then paste what you did into the description and add dated log entries. You can also type progress in the dump box on Today, e.g. "ActiveSG: finished the regression".</p></div>
-    ${ps.length ? `<div class="pgrid">${ps.map(([id,p])=>{ const n=Object.keys(p.logs||{}).length, last=Object.values(p.logs||{}).map(l=>l.d).sort().pop();
+    ${ps.length ? `<div class="pgrid">${fold('projects', ps.map(([id,p])=>{ const n=Object.keys(p.logs||{}).length, last=Object.values(p.logs||{}).map(l=>l.d).sort().pop();
       return `<button class="card pcard" data-p="${id}"><div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="tag ${p.kind==='school'?'zh':'tech'}">${p.kind==='school'?'School':'Self'}</span></div>
       <div class="small muted">${PSTATUS[p.status]||p.status} · ${n} update${n===1?'':'s'}${last?' · last '+dmy(last):''}</div>
-      <div class="small pdesc">${esc((p.desc||'No description yet.').slice(0,140))}${(p.desc||'').length>140?'…':''}</div></button>`; }).join('')}</div>` : '<div class="card"><div class="empty">No projects yet.</div></div>'}`;
+      <div class="small pdesc">${esc((p.desc||'No description yet.').slice(0,140))}${(p.desc||'').length>140?'…':''}</div></button>`; }), 0, 'projects')}</div>` : '<div class="card"><div class="empty">No projects yet.</div></div>'}`;
   const add=()=>{ const n=npName.value.trim(); if(!n) return; const id=findOrMakeProject(n, npKind.value); C().projects[id]={...C().projects[id], status:npStatus.value}; save(); crProj=id; renderCareer(); };
   npAdd.onclick=add; npName.onkeydown=e=>{ if(e.key==='Enter') add(); };
   body.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ crProj=b.dataset.p; renderCareer(); });
@@ -3179,7 +3227,7 @@ function renderProject(body, id){
       <div class="card"><h2>Progress log</h2>
         <textarea id="pLog" rows="3" placeholder="What did you do or decide? For past work, change the date first."></textarea>
         <div class="row" style="justify-content:flex-end;margin-top:6px"><input type="date" id="pLogD" value="${TODAY}" style="width:auto"><button class="btn" id="pLogAdd">Add to log</button></div>
-        <div class="plog">${logs.length?logs.map(([lid,l])=>`<div class="plrow"><span class="pld">${dmy(l.d)}${l.d.slice(0,4)!==TODAY.slice(0,4)?'/'+l.d.slice(2,4):''}</span><span style="flex:1;white-space:pre-wrap">${esc(l.x)}</span><button class="x" data-ldel="${lid}">×</button></div>`).join(''):'<div class="empty">No updates yet.</div>'}</div></div>
+        <div class="plog">${logs.length?fold('log:'+id, logs.map(([lid,l])=>`<div class="plrow"><span class="pld">${dmy(l.d)}${l.d.slice(0,4)!==TODAY.slice(0,4)?'/'+l.d.slice(2,4):''}</span><span style="flex:1;white-space:pre-wrap">${esc(l.x)}</span><button class="x" data-ldel="${lid}">×</button></div>`), 0, 'updates'):'<div class="empty">No updates yet.</div>'}</div></div>
       <div class="card"><h2>Linked notebooks</h2>
         <div class="row">${books.map(([bid,b])=>`<button class="nbchip ${(p.nb||[]).includes(bid)?'on':''}" data-nbl="${bid}">${esc(b.name)}</button>`).join('')}</div>
         ${(p.nb||[]).length?`<div class="small" style="margin-top:8px">Open: ${(p.nb||[]).filter(b=>S.nb.books[b]).map(b=>`<a href="#" data-nbo="${b}">${esc(S.nb.books[b].name)}</a>`).join(' · ')}</div>`:''}</div>
@@ -3222,7 +3270,7 @@ function renderJobs(body){
       <details id="jPasteBox" style="margin-top:8px"><summary class="small">Or paste the job description</summary><textarea id="jPaste" rows="6" placeholder="LinkedIn often hides the page from apps. Copy the job description and paste it here."></textarea></details>
       <div class="small muted" style="margin-top:8px">One-click from any job page: drag this to your bookmarks bar → <a class="bmk" href="${BOOKMARKLET}">Send to JuliUp</a>. AI uses only facts in your career vault.</div>
       <div id="jMsg" class="small" style="margin-top:6px"></div></div>
-    ${jobs.length?jobs.map(([id,j])=>jobCard(id,j)).join(''):'<div class="card"><div class="empty">No jobs yet.</div></div>'}`;
+    ${jobs.length?fold('jobs', jobs.map(([id,j])=>jobCard(id,j)), Math.max(0, jobs.findIndex(([id])=>id===crJob)), 'jobs'):'<div class="card"><div class="empty">No jobs yet.</div></div>'}`;
   jobPrefill='';
   const $=x=>document.getElementById(x);
   setTimeout(()=>{ enterTo($('jUrl'),()=>$('jGo').click()); enterTo($('jPaste'),()=>$('jGo').click()); },0);
@@ -3305,7 +3353,7 @@ function renderVault(body){
       <p class="hint">Anything true about you that is not in your CV: achievements, numbers, tools, feedback you got.</p>
       <textarea id="vEx" rows="5" placeholder="e.g. Ran a 3-person team for the DBS case study. Used R tidyverse to clean 40k ActiveSG check-ins."></textarea>
       <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" id="vExAdd">Add fact</button></div>
-      ${ex.filter(([k])=>!k.startsWith('d')).map(([k,e])=>`<div class="plrow"><span style="flex:1;white-space:pre-wrap">${esc(e.x)}</span><button class="x" data-vdel="${k}">×</button></div>`).join('')}
+      ${(fx=>fold('facts', fx, fx.length-1, 'facts'))(ex.filter(([k])=>!k.startsWith('d')).map(([k,e])=>`<div class="plrow"><span style="flex:1;white-space:pre-wrap">${esc(e.x)}</span><button class="x" data-vdel="${k}">×</button></div>`))}
       <div class="small muted" style="margin-top:8px">Also included automatically: ${auto} project description${auto===1?'':'s'} and ${sk} skill line${sk===1?'':'s'} from Monthly reviews.</div></div>`;
   const $=x=>document.getElementById(x);
   $('vBase').onblur=()=>{ if($('vBase').value!==((C().vault.base||{}).x||'')){ C().vault.base={x:$('vBase').value, ts:Date.now()}; save(); } };
