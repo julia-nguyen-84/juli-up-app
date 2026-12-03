@@ -950,6 +950,78 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
 @media(min-width:601px){#tabs .morewrap{margin-left:8px}}
 @media(min-width:601px){body nav.tabs button.iconbtn{margin-left:8px!important}}
 @media(max-width:600px){body nav.tabs button.iconbtn{width:32px;height:32px} body nav.tabs button:not(.homebtn):not(.iconbtn){flex:0 1 auto!important;padding:6px 10px!important}}
+/* ---------- Lock in ---------- */
+.lockcard .lkhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lockcard .lkhead h2{margin:0}
+.lkclock{font-family:var(--f-display);font-weight:600;font-size:56px;line-height:1.05;letter-spacing:.01em;font-variant-numeric:tabular-nums;text-align:center;margin:14px 0 6px;color:#c9bcc6}
+.lockcard.running .lkclock{color:#34102c}
+.lockcard.paused .lkclock{color:#9a8a96}
+.lklabel{font-size:13px;color:var(--mute);margin:10px 0 6px}
+.lksubs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lksub{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13.5px;padding:6px 11px;border-radius:8px;border:1px solid rgba(214,36,143,.18);background:#fff;color:#5a1640;cursor:pointer}
+.lksub i,.lknow i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.lksub.on{border-color:#D6248F;background:#fdeaf3;color:#b01a78;font-weight:600}
+.lknow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:14px;text-align:center}
+.lkstate{text-align:center;font-size:13.5px;color:var(--mute);min-height:20px;margin:6px 0 4px}
+.lkstate.warn{color:#b01a78;font-weight:600}
+.lockcard .lkrow{justify-content:center;gap:8px;margin-top:6px}
+.lockcard.over{box-shadow:0 0 0 2px rgba(214,36,143,.45),0 6px 18px rgba(214,36,143,.12)!important;animation:lkpulse 1.6s ease-in-out infinite}
+@keyframes lkpulse{50%{box-shadow:0 0 0 4px rgba(214,36,143,.25),0 6px 18px rgba(214,36,143,.12)}}
+@media(prefers-reduced-motion:reduce){.lockcard.over{animation:none}}
+@media(max-width:600px){.lkclock{font-size:46px} .lockcard .lkrow #lkIn{flex:1 1 100%;min-height:42px} .lksub{font-size:13px;padding:6px 9px}}
+/* đồng hồ nhỏ trên menu */
+#tabs .lkchip{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 10px;border-radius:8px;background:#fff;color:#b01a78;
+  font:600 13px/1 "DM Sans",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:0 1px 3px rgba(140,10,80,.2);margin-left:auto}
+#tabs .lkchip[hidden]{display:none}
+#tabs .lkchip i{width:7px;height:7px;border-radius:50%;background:#D6248F;animation:lkdot 1.2s ease-in-out infinite}
+#tabs .lkchip.paused i{animation:none;background:#9a8a96}
+#tabs .lkchip.paused{color:#7a6a76}
+@keyframes lkdot{50%{opacity:.3}}
+#tabs .lkchip:not([hidden]) ~ .morewrap{margin-left:6px}
+@media(min-width:601px){#tabs .lkchip{margin-left:10px}}
+@media(max-width:370px){#tabs .lkchip{padding:0 7px;font-size:12px}#tabs .lkchip i{display:none}}
+/* ---------- Stats: lịch học ---------- */
+.bcol.dim .seg{opacity:.38}
+.scal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.scw{font-size:11.5px;color:var(--mute);text-align:center;padding-bottom:2px}
+@media(max-width:600px){.scw span{display:none}}
+.scd{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:74px;padding:6px 3px 5px;border:1px solid #efe6ec;border-radius:10px;background:#fff;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.scd.fut{opacity:.45}
+.scd.has{border-color:rgba(214,36,143,.22)}
+.scd.today .scn{background:#D6248F;color:#fff}
+.scd.sel{box-shadow:0 0 0 2px #D6248F;border-color:transparent}
+.scn{font:600 13px/1 var(--f-display);width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.scb{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%}
+.scb i{width:9px;height:9px;border-radius:3px;display:block}
+.scb em{font-size:10px;font-style:normal;color:var(--mute)}
+.sct{font-size:11.5px;font-weight:600;color:#34102c;line-height:1.1}
+.scs{font-size:10.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
+@media(max-width:600px){.scal{gap:4px}.scd{min-height:62px;padding:4px 2px;border-radius:8px}.scs{display:none}.scb i{width:7px;height:7px;border-radius:2px}}
+.ygrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 18px;margin:6px 0 8px;max-width:1040px}
+@media(max-width:900px){.ygrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.ygrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}}
+.ymn{font:600 13px var(--f-display);margin-bottom:5px}
+.ymg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:150px}
+.ymg i,.ylegend i{display:block;aspect-ratio:1;border-radius:3px;background:#efe8f1;cursor:pointer}
+.ymg i.gap{background:transparent;cursor:default}
+.ymg i.fut{opacity:.45;cursor:default}
+.l1{background:#f3b9d4!important}.l2{background:#de5b97!important}.l3{background:#b2246c!important}
+.ymg i.today{outline:2px solid #34102c;outline-offset:1px}
+.ymg i.sel{outline:2px solid #D6248F;outline-offset:1px}
+.ylegend{align-items:center;gap:6px}.ylegend i{width:11px;height:11px;cursor:default;margin:0}
+.sdet{border:1px solid #efe6ec;border-radius:12px;padding:10px 12px;background:#fff}
+.sdh{font:600 14px var(--f-display);margin-bottom:6px}
+.sdr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f4edf1;font-size:13.5px}
+.sdr:first-of-type{border-top:0}
+.sdr i{width:8px;height:8px;border-radius:50%;flex:none}
+.sdt{color:var(--mute);font-variant-numeric:tabular-nums;min-width:92px}
+.sdn{flex:1;min-width:0;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdm{font-weight:600;white-space:nowrap}
+body.night .ymg i:not(.gap):not(.l1):not(.l2):not(.l3),body.night .ylegend i.l0{background:#ddd0e2}
+body.night .scd{background:#fff}
+/* ô "Last 16 weeks": khối có khoảng cách, bo góc, dễ nhìn hơn */
+.heat{--cell:12px;gap:4px!important}
+.heat i{border-radius:3px!important}
 </style>
 </head>
 <body>
@@ -960,6 +1032,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
     <button data-tab="zh">中文</button>
     <button data-tab="road">Skills</button>
     <button data-tab="career">Career</button>
+    <div class="lkchip" id="lkChip" role="button" tabindex="0" title="Lock in đang chạy" hidden><i></i><span></span></div>
     <div class="morewrap">
       <div class="morebtn" role="button" tabindex="0" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" title="Menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
       <div class="moremenu" role="menu">
@@ -989,6 +1062,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
 
   <!-- TODAY -->
   <section id="tab-today">
+    <div class="card lockcard" id="lockCard"></div>
     <div class="grid2">
       <div class="card">
         <h2><span>Today's plan<span class="small muted" id="todaySum" style="display:block;font-weight:400;margin-top:2px"></span></span> <span class="row"><button class="btn ghost sm" id="extraZh">+ One more Chinese step</button></span></h2>
@@ -1158,7 +1232,7 @@ body nav.tabs button.iconbtn svg{transition:transform .2s ease}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 3.11</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.0</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -1400,14 +1474,14 @@ function migrateNotes(x){
     parts.forEach(([k])=>delete E[k]);
   }
 }
-function normalize(x){ x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly']) x.career[k]=x.career[k]||{}; return x; }
+function normalize(x){ x.sessions=x.sessions||{}; x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly']) x.career[k]=x.career[k]||{}; return x; }
 normalize(S);
 let snap = JSON.stringify(S);
 function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Could not save data'); } }
 function save(){ stampChanges(JSON.parse(snap), S); saveLocal(); scheduleSync(); }
 
 /* ---- đánh dấu thời gian thay đổi để gộp dữ liệu giữa các máy ---- */
-const MAPS = {prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
+const MAPS = {ses:x=>x.sessions, prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
 const J = v => JSON.stringify(v);
 const noT = o => { const c={...o}; delete c.t; delete c.ts; return J(c); };
 function stampChanges(prev, cur){
@@ -2232,6 +2306,7 @@ function renderSettings(){
 }
 
 function renderAll(){
+  if (window.renderLock) renderLock();
   rebuildPlan();
   renderHeader(); renderToday(); renderHeat(); renderWeek();
   renderZh(); renderRoad(); renderNB(false); renderTasks();
@@ -2240,7 +2315,93 @@ function renderAll(){
 
 /* ================== STATS / REPORT ================== */
 const CAT = {zh:{name:'中文', c:'#c2246a'}, skills:{name:'Skills', c:'#6a55d8'}, job:{name:'Job search', c:'#11907a'}};
-let RV = {mode:'week', off:0};
+/* ================== LOCK IN: đồng hồ học ==================
+   Mỗi buổi: S.sessions[id] = {sub, note, d:'YYYY-MM-DD' (ngày bắt đầu), segs:[[start,end|0]...], st:'run'|'pause'|'done', ps (lúc bắt đầu nghỉ), rem (số lần đã nhắc), e}
+   Thời gian học = tổng các đoạn segs (đoạn đang chạy tính tới bây giờ). */
+const LK_PAUSE = 10*60*1000;
+const LKC = {zh:{name:'中文',c:'#c2246a'}, skills:{name:'Skills',c:'#6a55d8'}, job:{name:'Job search',c:'#11907a'}, other:{name:'Other',c:'#d9822b'}};
+const LK_ORDER = ['zh','skills','job','other'];
+const LK_SHORT = {zh:'中文', ga4:'GA4', sql:'SQL', growth:'A/B & growth', ai:'AI', crm:'CRM', job:'Job search', proj:'Project', other:'Other'};
+const lkSubs = () => [['zh','中文'], ...Object.keys(TRACKS).map(k=>[k, LK_SHORT[k]||TRACKS[k].name]), ['other','Other']];
+const lkName = k => LK_SHORT[k] || (TRACKS[k] ? TRACKS[k].name : 'Other');
+const lkCat = k => k==='zh' ? 'zh' : k==='job' ? 'job' : (TRACKS[k] ? 'skills' : 'other');
+const sesMs = (x, now=Date.now()) => (x.segs||[]).reduce((a,g)=>a+Math.max(0,(g[1]||now)-g[0]),0);
+const lkActive = () => { for (const [id,x] of Object.entries(S.sessions||{})) if (x && x.st!=='done') return [id,x]; return null; };
+const clk = ms => { const t=Math.max(0,Math.floor(ms/1000)); return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(v=>String(v).padStart(2,'0')).join(':'); };
+const clkShort = ms => { const t=Math.max(0,Math.floor(ms/1000)), h=Math.floor(t/3600), m=Math.floor(t%3600/60), sec=t%60; return h ? `${h}:${String(m).padStart(2,'0')}` : `${m}:${String(sec).padStart(2,'0')}`; };
+const doneSessions = () => Object.entries(S.sessions||{}).filter(([,x])=>x && x.st==='done').map(([id,x])=>({id,...x, ms:sesMs(x)}));
+let lkSub = null;
+function lkDefaultSub(){
+  const day=S.days[TODAY]; const it=day && day.items.find(i=>!i.done && i.kind!=='daily');
+  if (!it) return 'zh'; if (it.kind==='zh') return 'zh'; const m=it.id&&MOD[it.id]; return m ? (m.track==='proj'?'other':m.track) : 'other';
+}
+function renderLock(){
+  const box=document.getElementById('lockCard'); if (!box) return;
+  if (document.activeElement && document.activeElement.id==='lkNote' && !lkActive()){ lkTick(); return; }
+  const a=lkActive(), todayS=doneSessions().filter(x=>x.d===TODAY), todayMs=todayS.reduce((n,x)=>n+x.ms,0)+(a&&a[1].d===TODAY?sesMs(a[1]):0);
+  const head=`<div class="lkhead"><h2>Lock in</h2><span class="small muted" id="lkToday">${todayMs?`Today ${fmtMin(Math.round(todayMs/60000))} · ${todayS.length+(a?1:0)} session${todayS.length+(a?1:0)===1?'':'s'}`:'Nothing logged today yet'}</span></div>`;
+  if (!a){
+    if (!lkSub) lkSub=lkDefaultSub();
+    box.className='card lockcard';
+    box.innerHTML=head+`<div class="lkclock" id="lkClock">00:00:00</div>
+      <div class="lklabel">What are you studying?</div>
+      <div class="lksubs">${lkSubs().map(([k,n])=>`<button type="button" class="lksub${k===lkSub?' on':''}" data-lksub="${k}" title="${esc(k==='zh'||k==='other'?n:(TRACKS[k]||{}).name||n)}"><i style="background:${LKC[lkCat(k)].c}"></i>${esc(n)}</button>`).join('')}</div>
+      <div class="row lkrow"><input type="text" id="lkNote" placeholder="What exactly? e.g. HSK 3 lesson 11 (optional)" style="flex:1;min-width:180px"><button class="btn" id="lkIn">Clock in</button></div>`;
+    box.querySelectorAll('[data-lksub]').forEach(b=>b.onclick=()=>{ lkSub=b.dataset.lksub; box.querySelectorAll('[data-lksub]').forEach(x=>x.classList.toggle('on',x===b)); });
+    document.getElementById('lkIn').onclick=lkClockIn; enterTo(document.getElementById('lkNote'), lkClockIn);
+  } else {
+    const [id,x]=a, paused=x.st==='pause';
+    box.className='card lockcard '+(paused?'paused':'running');
+    box.innerHTML=head+`<div class="lkclock" id="lkClock">${clk(sesMs(x))}</div>
+      <div class="lknow"><i style="background:${LKC[lkCat(x.sub)].c}"></i><b>${esc(lkName(x.sub))}</b>${x.note?` · ${esc(x.note)}`:''}<span class="muted"> · started ${new Date(x.segs[0][0]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</span></div>
+      <div class="lkstate" id="lkState"></div>
+      <div class="row lkrow">${paused?`<button class="btn" id="lkResume">Resume</button>`:`<button class="btn ghost" id="lkPause">Pause</button>`}<button class="btn${paused?' ghost':''}" id="lkOut">Clock out</button><button class="btn ghost sm" id="lkDiscard" title="Delete this session">Discard</button></div>`;
+    if (paused) document.getElementById('lkResume').onclick=lkResume; else document.getElementById('lkPause').onclick=lkPause;
+    document.getElementById('lkOut').onclick=lkClockOut;
+    document.getElementById('lkDiscard').onclick=async()=>{ if(!await askConfirm('Delete this session? The time will not be saved.')) return; delete S.sessions[id]; save(); renderLock(); toast('Session deleted'); };
+  }
+  lkTick();
+}
+function lkClockIn(){
+  if (lkActive()) return;
+  const note=(document.getElementById('lkNote')||{}).value||'';
+  S.sessions['ss'+uid()]={sub:lkSub||'zh', note:note.trim(), d:TODAY, segs:[[Date.now(),0]], st:'run'};
+  save(); renderLock(); lkAskNotify();
+}
+function lkPause(){ const a=lkActive(); if(!a) return; const x=a[1], now=Date.now(); const g=x.segs[x.segs.length-1]; if(!g[1]) g[1]=now; x.st='pause'; x.ps=now; x.rem=0; save(); renderLock(); }
+function lkResume(){ const a=lkActive(); if(!a) return; const x=a[1]; x.segs.push([Date.now(),0]); x.st='run'; delete x.ps; delete x.rem; save(); renderLock(); }
+function lkClockOut(){
+  const a=lkActive(); if(!a) return; const [id,x]=a, now=Date.now(); const g=x.segs[x.segs.length-1]; if(!g[1]) g[1]=now;
+  x.st='done'; x.e=now; delete x.ps; delete x.rem; const ms=sesMs(x);
+  if (ms<60000){ delete S.sessions[id]; toast('Under 1 minute, so not saved'); }
+  else toast(`Saved ${fmtMin(Math.max(1,Math.round(ms/60000)))} of ${lkName(x.sub)}`);
+  save(); renderLock(); renderHeader && renderHeader();
+  if (!document.getElementById('tab-stats').classList.contains('hide')) renderStats();
+}
+function lkAskNotify(){ try{ if ('Notification' in window && Notification.permission==='default' && !(isIOS && !standalone())) Notification.requestPermission().catch(()=>{}); }catch(e){} }
+function lkRemind(mins){
+  const msg=`Bạn đã nghỉ ${mins} phút. Quay lại học thôi!`;
+  toast(msg); try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+  try{ if ('Notification' in window && Notification.permission==='granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r=>r.showNotification('JuliUp · Lock in',{body:msg, tag:'lockin', icon:'icon-192.png', badge:'icon-192.png'})).catch(()=>{}); }catch(e){}
+}
+function lkTick(){
+  const a=lkActive(), chip=document.getElementById('lkChip');
+  if (!a){ if(chip) chip.hidden=true; document.title='JuliUp'; return; }
+  const x=a[1], now=Date.now(), ms=sesMs(x,now);
+  const c=document.getElementById('lkClock'); if (c) c.textContent=clk(ms);
+  if (chip){ chip.hidden=false; chip.classList.toggle('paused', x.st==='pause'); chip.querySelector('span').textContent=clkShort(ms); }
+  const st=document.getElementById('lkState');
+  if (x.st==='pause'){
+    const p=now-(x.ps||now), over=p>=LK_PAUSE;
+    if (st){ st.textContent = over ? `Paused for ${clkShort(p)}. Break is over, time to get back to it.` : `Paused ${clkShort(p)} · reminder at 10:00`; st.classList.toggle('warn', over); }
+    document.getElementById('lockCard').classList.toggle('over', over);
+    const due=Math.floor(p/LK_PAUSE); if (due>=1 && (x.rem||0)<due){ x.rem=due; saveLocal(); lkRemind(Math.round(p/60000)); }
+    document.title=(over?'⏸ ':'')+'Paused · JuliUp';
+  } else { if (st){ st.textContent=''; st.classList.remove('warn'); } document.title=clkShort(ms)+' · JuliUp'; }
+}
+window.renderLock=renderLock;
+setInterval(lkTick, 1000);
+let RV = {mode:'week', off:0, sel:null};
 function itemCat(it){
   if (it.kind==='zh') return 'zh';
   if (it.kind==='daily') return 'job';
@@ -2252,7 +2413,9 @@ function periodRange(mode, off){
     let s=TODAY; while (wday(s)!==1) s=addDays(s,-1);
     s=addDays(s, 7*off); return {from:s, to:addDays(s,6)};
   }
-  const [y,m]=TODAY.split('-').map(Number), d=new Date(y, m-1+off, 1);
+  const [y,m]=TODAY.split('-').map(Number);
+  if (mode==='year') return {from:`${y+off}-01-01`, to:`${y+off}-12-31`};
+  const d=new Date(y, m-1+off, 1);
   const from=dkey(d), to=dkey(new Date(d.getFullYear(), d.getMonth()+1, 0));
   return {from,to};
 }
@@ -2283,14 +2446,101 @@ function delta(cur, prev, unit){
   if (prev===0 && cur===0) return '<span class="dl">same as before</span>';
   if (prev===0) return '<span class="dl up">new</span>';
   const p=Math.round((cur-prev)/prev*100);
+  if (p===0) return `<span class="dl">same as last ${RV.mode}</span>`;
   return `<span class="dl ${p>=0?'up':'down'}">${p>=0?'▲':'▼'} ${Math.abs(p)}%${unit||''} vs last ${RV.mode}</span>`;
+}
+/* ---- Stats: thời gian học từ Lock in ---- */
+const MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const minsOf = ms => Math.round(ms/60000);
+function sesIn(R){ return doneSessions().filter(x=>x.d>=R.from && x.d<=R.to); }
+// cột chồng dùng chung khung .bchart sẵn có: bucket = {lab, tip, segs:[{v,c}], cur, fut}
+function barChart(buckets, H, gap, fmt){
+  const max=Math.max(1, ...buckets.map(b=>b.segs.reduce((a,x)=>a+x.v,0)));
+  const nice=v=>{ if(v<=30) return 30; if(v<=60) return 60; const st=v<=240?60:v<=600?120:v<=1800?300:600; return Math.ceil(v/st)*st; }, top=nice(max);
+  const cols=buckets.map(b=>{ const segs=b.segs.filter(x=>x.v>0).map(x=>`<div class="seg" style="height:${Math.max(3,x.v/top*H)}px;background:${x.c}"></div>`).join('');
+    return `<div class="bcol${b.cur?' today':''}${b.fut?' fut':''}${b.dim?' dim':''}" data-tip="${esc(b.tip)}" tabindex="0"><div class="bstack">${segs}</div><div class="blab">${esc(b.lab)}</div></div>`; }).join('');
+  const ticks=[0,.5,1].map(f=>`<div class="tick" style="bottom:${f*H+18}px"><span>${fmt(Math.round(top*f))}</span></div>`).join('');
+  return `<div class="bchart" style="height:${H+22}px">${ticks}<div class="bars" style="gap:${gap}px">${cols}</div><div class="btip"></div></div>`;
+}
+const fmtM = m => m ? fmtMin(m) : '0';
+function catSplit(list){ const o={zh:0,skills:0,job:0,other:0}; list.forEach(x=>o[lkCat(x.sub)]+=x.ms); return o; }
+function tipFor(title, list){ const c=catSplit(list), tot=list.reduce((a,x)=>a+x.ms,0);
+  return `<b>${title}</b> · ${fmtM(minsOf(tot))}`+LK_ORDER.filter(k=>c[k]).map(k=>`<br>${LKC[k].name}: ${fmtM(minsOf(c[k]))}`).join(''); }
+function studyBuckets(R){
+  const all=sesIn(R);
+  if (RV.mode==='year'){ const y=+R.from.slice(0,4);
+    return MON3.map((m,i)=>{ const pre=`${y}-${String(i+1).padStart(2,'0')}`, L=all.filter(x=>x.d.slice(0,7)===pre), c=catSplit(L);
+      return {lab:m[0]+(innerWidth>600?m.slice(1):''), tip:tipFor(`${m} ${y}`,L), segs:LK_ORDER.map(k=>({v:minsOf(c[k]),c:LKC[k].c})), cur:pre===TODAY.slice(0,7), fut:pre>TODAY.slice(0,7)}; }); }
+  const out=[]; let k=R.from, i=0;
+  while(k<=R.to){ const L=all.filter(x=>x.d===k), c=catSplit(L);
+    out.push({lab: RV.mode==='week' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] : ((i+1)%5===0||i===0?String(i+1):''), tip:tipFor(dmy(k),L), segs:LK_ORDER.map(q=>({v:minsOf(c[q]),c:LKC[q].c})), cur:k===TODAY, fut:k>TODAY});
+    k=addDays(k,1); i++; }
+  return out;
+}
+function studyTrend(){ // tổng thời gian các kỳ gần nhất để so sánh
+  const n = RV.mode==='week' ? 8 : RV.mode==='month' ? 12 : 5, out=[];
+  for (let j=n-1;j>=0;j--){ const off=RV.off-j, R=periodRange(RV.mode, off), L=sesIn(R), tot=minsOf(L.reduce((a,x)=>a+x.ms,0));
+    const lab = RV.mode==='week' ? dmy(R.from) : RV.mode==='month' ? MON3[+R.from.slice(5,7)-1] : R.from.slice(0,4);
+    const name = RV.mode==='week' ? `Week of ${dmy(R.from)}` : RV.mode==='month' ? `${MON3[+R.from.slice(5,7)-1]} ${R.from.slice(0,4)}` : R.from.slice(0,4);
+    out.push({lab, tip:`<b>${name}</b> · ${fmtM(tot)}${L.length?` · ${L.length} session${L.length>1?'s':''}`:''}`, segs:[{v:tot,c:'#D6248F'}], cur:j===0, dim:j!==0, fut:R.from>TODAY}); }
+  return out;
+}
+function lvlOf(m){ return !m ? 0 : m<30 ? 1 : m<90 ? 2 : 3; }
+function dayMins(k){ return minsOf(doneSessions().filter(x=>x.d===k).reduce((a,x)=>a+x.ms,0)); }
+function monthCal(ym){ // lịch tháng: mỗi ô là 1 ngày, các khối màu là từng buổi học
+  const [y,m]=ym.split('-').map(Number), first=new Date(y,m-1,1), days=new Date(y,m,0).getDate(), lead=(first.getDay()+6)%7, all=doneSessions();
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="scw">${d[0]}<span>${d.slice(1)}</span></div>`).join('')+'<div class="scgap"></div>'.repeat(lead);
+  for(let d=1; d<=days; d++){ const k=`${ym}-${String(d).padStart(2,'0')}`, L=all.filter(x=>x.d===k).sort((a,b)=>a.segs[0][0]-b.segs[0][0]), tot=minsOf(L.reduce((a,x)=>a+x.ms,0));
+    const blocks=L.slice(0,6).map(x=>`<i style="background:${LKC[lkCat(x.sub)].c}"></i>`).join('')+(L.length>6?`<em>+${L.length-6}</em>`:'');
+    h+=`<button type="button" class="scd${k===TODAY?' today':''}${k===RV.sel?' sel':''}${k>TODAY?' fut':''}${L.length?' has':''}" data-day="${k}" aria-label="${dmy(k)}: ${tot?fmtMin(tot):'no study'}">
+      <span class="scn">${d}</span><span class="scb">${blocks}</span>${L.length?`<span class="sct">${fmtMin(tot)}</span><span class="scs">${esc(lkName(L[0].sub))}</span>`:''}</button>`; }
+  return `<div class="scal">${h}</div>`;
+}
+function yearGrid(y){ // 12 tháng, mỗi ô vuông có khoảng cách, đậm nhạt theo số phút học
+  return `<div class="ygrid">${MON3.map((mn,i)=>{ const ym=`${y}-${String(i+1).padStart(2,'0')}`, first=new Date(y,i,1), days=new Date(y,i+1,0).getDate(), lead=(first.getDay()+6)%7;
+    let c='<i class="gap"></i>'.repeat(lead); for(let d=1; d<=days; d++){ const k=`${ym}-${String(d).padStart(2,'0')}`, m=dayMins(k);
+      c+=`<i class="l${lvlOf(m)}${k===TODAY?' today':''}${k===RV.sel?' sel':''}${k>TODAY?' fut':''}" data-day="${k}" title="${dmy(k)} · ${m?fmtMin(m):'no study'}"></i>`; }
+    return `<div class="ym"><div class="ymn">${mn}</div><div class="ymg">${c}</div></div>`; }).join('')}</div>
+    <div class="legend ylegend"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>More</span><span class="muted">· under 30 min, 30–90 min, 90+ min</span></div>`;
+}
+function dayDetail(k){
+  const L=doneSessions().filter(x=>x.d===k).sort((a,b)=>a.segs[0][0]-b.segs[0][0]);
+  const t=ms=>new Date(ms).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  if (!L.length) return `<div class="sdet"><div class="sdh">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="small muted">No study sessions on this day.</div></div>`;
+  return `<div class="sdet"><div class="sdh">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${fmtMin(minsOf(L.reduce((a,x)=>a+x.ms,0)))}</div>
+    ${L.map(x=>`<div class="sdr"><span class="sdt">${t(x.segs[0][0])}–${t(x.e||x.segs[x.segs.length-1][1])}</span><i style="background:${LKC[lkCat(x.sub)].c}"></i><b>${esc(lkName(x.sub))}</b><span class="sdn">${esc(x.note||'')}</span><span class="sdm">${fmtMin(Math.max(1,minsOf(x.ms)))}</span></div>`).join('')}</div>`;
+}
+function studyTimeHtml(r, pr){
+  const L=sesIn(r), P=sesIn(pr), tot=minsOf(L.reduce((a,x)=>a+x.ms,0)), ptot=minsOf(P.reduce((a,x)=>a+x.ms,0));
+  const days=new Set(L.map(x=>x.d)).size, pdays=new Set(P.map(x=>x.d)).size, longest=L.reduce((a,x)=>Math.max(a,x.ms),0);
+  const elapsed=Math.max(1, Math.round((Date.parse((r.to<TODAY?r.to:TODAY)+'T00:00')-Date.parse(r.from+'T00:00'))/864e5)+1);
+  const tile=(v,l,sub)=>`<div class="kpi"><div class="kv">${v}</div><div class="kl">${l}</div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;
+  if (!RV.sel || RV.sel<r.from || RV.sel>r.to) RV.sel = (TODAY>=r.from && TODAY<=r.to) ? TODAY : ([...L].sort((a,b)=>b.d.localeCompare(a.d))[0]||{d:r.to}).d;
+  const per = RV.mode==='year' ? 'month' : 'day';
+  const cal = RV.mode==='year' ? yearGrid(+r.from.slice(0,4)) : monthCal((RV.mode==='month'? r.from : (RV.sel||r.from)).slice(0,7));
+  return `<h3 class="sh3">Study time <span class="small muted" style="font-weight:400">from Lock in</span></h3>
+    <div class="kpis">
+      ${tile(tot?fmtMin(tot):'0','Time studied',delta(tot,ptot))}
+      ${tile(L.length,'Sessions',delta(L.length,P.length))}
+      ${tile(days,'Days studied',delta(days,pdays))}
+      ${tile(longest?fmtMin(minsOf(longest)):'–','Longest session',tot?`avg ${fmtMin(Math.round(tot/elapsed))} a day`:'')}
+    </div>
+    ${tot||ptot?'':'<p class="small muted">Clock in on Today to start tracking. Each finished session shows up here.</p>'}
+    <div class="legend">${LK_ORDER.map(k=>`<span><i style="background:${LKC[k].c}"></i>${LKC[k].name}</span>`).join('')}</div>
+    <div class="small muted" style="margin-bottom:4px">Minutes per ${per}</div>
+    ${barChart(studyBuckets(r), 130, RV.mode==='week'?14:RV.mode==='year'?8:3, fmtM)}
+    <h3 class="sh3">Compared with earlier ${RV.mode}s</h3>
+    ${barChart(studyTrend(), 90, RV.mode==='year'?18:8, fmtM)}
+    <h3 class="sh3">${RV.mode==='year'?r.from.slice(0,4):new Date(((RV.mode==='month'?r.from:(RV.sel||r.from)).slice(0,7))+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h3>
+    ${cal}
+    <div id="sDetail">${dayDetail(RV.sel)}</div>`;
 }
 function renderStats(){
   const r=periodRange(RV.mode, RV.off), pr=periodRange(RV.mode, RV.off-1);
   const t=periodStats(r), p=periodStats(pr);
   const inR=(d,R)=>d && d!=='pre' && d>=R.from && d<=R.to;
-  const label = RV.mode==='week' ? `${dmy(r.from)} – ${dmy(r.to)}` : new Date(r.from+'T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-  const word = RV.mode==='week' ? 'this week' : 'this month';
+  const label = RV.mode==='week' ? `${dmy(r.from)} – ${dmy(r.to)}` : RV.mode==='year' ? r.from.slice(0,4) : new Date(r.from+'T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  const word = RV.mode==='week' ? 'this week' : RV.mode==='year' ? 'this year' : 'this month';
   // ---- kết quả trong kỳ ----
   const book = lv => lv==2 ? HSK2 : lv==3 ? HSK3 : null;
   const lessonInfo = key => { const [lv,n]=key.split('-').map(Number), L=(book(lv)||{})[n]; return {lv, n, t:L?L.t:'', words:L?L.w:[]}; };
@@ -2313,12 +2563,17 @@ function renderStats(){
   const tile=(v,l,sub)=>`<div class="kpi"><div class="kv">${v}</div><div class="kl">${l}</div>${sub?`<div class="ks">${sub}</div>`:''}</div>`;
 
   // ---- biểu đồ 1: số việc hoàn thành mỗi ngày ----
-  const cnt = t.days.map(d=>d.future?{zh:0,skills:0,job:0}:dayCount(d.k));
-  const maxc = Math.max(3, ...cnt.map(c=>c.zh+c.skills+c.job)), H=140, gap=RV.mode==='week'?14:4;
+  let cnt = t.days.map(d=>d.future?{zh:0,skills:0,job:0}:dayCount(d.k));
+  if (RV.mode==='year'){ // gom theo tháng
+    const y=r.from.slice(0,4), mc=MON3.map(()=>({zh:0,skills:0,job:0}));
+    t.days.forEach((d,i)=>{ const c=cnt[i], m=+d.k.slice(5,7)-1; mc[m].zh+=c.zh; mc[m].skills+=c.skills; mc[m].job+=c.job; });
+    cnt=mc; t.days=MON3.map((mn,i)=>{ const ym=`${y}-${String(i+1).padStart(2,'0')}`; return {k:ym+'-01', ym, mn, future: ym>TODAY.slice(0,7)}; });
+  }
+  const maxc = Math.max(3, ...cnt.map(c=>c.zh+c.skills+c.job)), H=140, gap=RV.mode==='week'?14:RV.mode==='year'?8:4;
   const bars = t.days.map((d,i)=>{ const c=cnt[i]; let segs='';
     ['zh','skills','job'].forEach(k=>{ if(!c[k]) return; segs+=`<div class="seg" style="height:${Math.max(4,c[k]/maxc*H)}px;background:${CAT[k].c}"></div>`; });
-    const tot=c.zh+c.skills+c.job, tip=`${dmy(d.k)}${d.future?'':` · ${tot} done`}`+['zh','skills','job'].filter(k=>c[k]).map(k=>`<br>${CAT[k].name}: ${c[k]}`).join('');
-    const lab = RV.mode==='week' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] : ((i+1)%5===0||i===0?String(i+1):'');
+    const tot=c.zh+c.skills+c.job, tip=`${RV.mode==='year'?d.mn+' '+r.from.slice(0,4):dmy(d.k)}${d.future?'':` · ${tot} done`}`+['zh','skills','job'].filter(k=>c[k]).map(k=>`<br>${CAT[k].name}: ${c[k]}`).join('');
+    const lab = RV.mode==='week' ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i] : RV.mode==='year' ? d.mn[0]+(innerWidth>600?d.mn.slice(1):'') : ((i+1)%5===0||i===0?String(i+1):'');
     return `<div class="bcol${d.k===TODAY?' today':''}${d.future?' fut':''}" data-tip="${esc(tip)}"><div class="bstack">${segs}</div><div class="blab">${lab}</div></div>`; }).join('');
   const ticks=[0,.5,1].map(f=>`<div class="tick" style="bottom:${f*H+18}px"><span>${Math.round(maxc*f)}</span></div>`).join('');
 
@@ -2355,9 +2610,11 @@ function renderStats(){
   const list = (title, items) => items.length ? `<div class="cov"><div class="covh">${title}</div><ul>${items.join('')}</ul></div>` : '';
   document.getElementById('statsBox').innerHTML = `
     <div class="shead">
-      <div class="seg2" id="rvMode"><button data-m="week" class="${RV.mode==='week'?'on':''}">Week</button><button data-m="month" class="${RV.mode==='month'?'on':''}">Month</button></div>
+      <div class="seg2" id="rvMode"><button data-m="week" class="${RV.mode==='week'?'on':''}">Week</button><button data-m="month" class="${RV.mode==='month'?'on':''}">Month</button><button data-m="year" class="${RV.mode==='year'?'on':''}">Year</button></div>
       <div class="snav"><button class="btn ghost sm" id="rvPrev">‹</button><b>${label}</b><button class="btn ghost sm" id="rvNext" ${RV.off>=0?'disabled':''}>›</button></div>
     </div>
+    ${studyTimeHtml(r, pr)}
+    <h3 class="sh3">Lessons and tasks</h3>
     <p class="ssum">${summary}</p>
     <div class="kpis">
       ${tile(nDone,'Things finished',delta(nDone,pDone))}
@@ -2372,9 +2629,9 @@ function renderStats(){
     <h3 class="sh3">Progress over time</h3>
     <div class="legend"><span><i style="background:${CAT.zh.c}"></i>HSK 2–5 done</span><span><i style="background:${CAT.skills.c}"></i>Skills roadmap done</span></div>
     ${prog}
-    <h3 class="sh3">Finished per day</h3>
+    <h3 class="sh3">Finished per ${RV.mode==='year'?'month':'day'}</h3>
     <div class="legend">${['zh','skills','job'].map(c=>`<span><i style="background:${CAT[c].c}"></i>${c==='job'?'Job search & tasks':CAT[c].name}</span>`).join('')}</div>
-    <div class="bchart" style="height:${H+22}px">${ticks}<div class="bars" style="gap:${gap}px">${bars}</div><div class="btip" id="btip"></div></div>
+    <div class="bchart" style="height:${H+22}px">${ticks}<div class="bars" style="gap:${gap}px">${bars}</div><div class="btip"></div></div>
     ${hasScores?`<h3 class="sh3">Practice scores</h3><div class="legend"><span><i style="background:${CAT.zh.c}"></i>Writing (avg ${t.wAvg??'–'})</span><span><i style="background:${CAT.job.c}"></i>Speaking (avg ${t.sAvg??'–'})</span></div>${scores}`:''}
     <h3 class="sh3">What you covered</h3>
     <div class="covgrid">
@@ -2389,15 +2646,20 @@ function renderStats(){
   document.querySelectorAll('#rvMode button').forEach(b=>b.onclick=()=>{ RV.mode=b.dataset.m; RV.off=0; renderStats(); });
   document.getElementById('rvPrev').onclick=()=>{ RV.off--; renderStats(); };
   document.getElementById('rvNext').onclick=()=>{ if(RV.off<0){ RV.off++; renderStats(); } };
-  const tipEl=document.getElementById('btip'), chart=tipEl.parentElement;
-  chart.querySelectorAll('.bcol').forEach(c=>{
-    const show=()=>{ tipEl.innerHTML=c.dataset.tip; tipEl.style.display='block'; const cr=chart.getBoundingClientRect(), br=c.getBoundingClientRect(); let x=br.left-cr.left+br.width/2; x=Math.max(70,Math.min(cr.width-70,x)); tipEl.style.left=x+'px'; };
-    c.onmouseenter=show; c.onclick=show; c.onmouseleave=()=>tipEl.style.display='none';
-  });
+  document.querySelectorAll('#statsBox .bchart').forEach(chart=>{ const tipEl=chart.querySelector('.btip'); if(!tipEl) return;
+    chart.querySelectorAll('.bcol').forEach(c=>{
+      const show=()=>{ tipEl.innerHTML=c.dataset.tip; tipEl.style.display='block'; const cr=chart.getBoundingClientRect(), br=c.getBoundingClientRect(); let x=br.left-cr.left+br.width/2; x=Math.max(70,Math.min(cr.width-70,x)); tipEl.style.left=x+'px'; };
+      c.onmouseenter=show; c.onclick=show; c.onfocus=show; c.onmouseleave=c.onblur=()=>tipEl.style.display='none'; }); });
+  document.querySelectorAll('#statsBox [data-day]').forEach(el=>el.onclick=()=>{ RV.sel=el.dataset.day;
+    document.querySelectorAll('#statsBox [data-day]').forEach(x=>x.classList.toggle('sel', x.dataset.day===RV.sel));
+    document.getElementById('sDetail').innerHTML=dayDetail(RV.sel); });
 }
 
 /* ================== EVENTS ================== */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+// đồng hồ nhỏ trên menu: bấm để về khung Lock in
+(function(){ const c=document.getElementById('lkChip'); if(!c) return; const go=()=>{ showTab('today'); setTimeout(()=>{ const el=document.getElementById('lockCard'); el && el.scrollIntoView({behavior:'smooth',block:'start'}); },50); };
+  c.onclick=go; c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }; })();
 // nút "⋯": Notebooks và Settings
 (function(){ const w=document.querySelector('#tabs .morewrap'); if(!w) return; const btn=w.querySelector('.morebtn');
   const set=o=>{ w.classList.toggle('open',o); btn.setAttribute('aria-expanded',o?'true':'false'); };
@@ -3246,6 +3508,11 @@ function seedDemo(){
   };
   c.vault = {base:{x:'Sample CV (demo)\n\nAlex Demo, marketing student.\nSkills: GA4, SQL basics, email marketing, content planning.\nExperience: social media assistant at a sample company (6 months).', ts:ts(-30)},
     v1:{x:'Ran a sample Instagram campaign that grew followers by 15% in 2 months.', ts:ts(-20)}};
+  // buổi học mẫu cho Lock in (10 tuần gần đây)
+  const subs=['zh','zh','zh','ga4','sql','growth','crm','job','other'], notes={zh:['HSK lesson + workbook','Vocab review','Speaking practice'],ga4:['GA4 events course'],sql:['JOIN practice','GROUP BY drills'],growth:['A/B test reading'],crm:['Email flow notes'],job:['Applications'],other:['Reading']};
+  for (let i=70;i>=1;i--){ const k=d(-i); if (rnd()<.3) continue; const n=1+Math.floor(rnd()*3); let t=new Date(k+'T08:30').getTime()+Math.floor(rnd()*4)*3600e3;
+    for (let j=0;j<n;j++){ const sub=subs[Math.floor(rnd()*subs.length)], len=(15+Math.floor(rnd()*75))*60e3, nl=notes[sub];
+      S.sessions['dss'+i+'_'+j]={sub, note:nl[Math.floor(rnd()*nl.length)], d:k, segs:[[t,t+len]], st:'done', e:t+len}; t+=len+(30+Math.floor(rnd()*120))*60e3; } }
   const pm = addM(TODAY.slice(0,7), -1);
   c.monthly = {[pm]:{learned:'GA4 basics: events, parameters, key events.\nSQL: filtering and grouping.', did:'Finished 8 Chinese lessons and the first dashboard draft.', skills:['GA4 event setup (sample)','SQL GROUP BY / HAVING (sample)']}};
   normalize(S);
@@ -3258,7 +3525,7 @@ migrate(); renderAll();
 if (DEMO){
   const OK_IN = '#sbEmail,#sbPass,#nbSearch,#hideDone,#tShowDone,#mSel,#wbPy';
   const LOCK_IN = 'input,textarea,select,[contenteditable]';
-  const LOCK_BTN = ['#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
+  const LOCK_BTN = ['#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
     '#ovSave','#ovOpen','#syncBtn','#replan','#reset','#exp','#wReset','#pTpl','#pReset','#pRen','#pQ','#pNudge','#pLi','#pDescAI','#pDel','#nbRename','#nbNew','#nbDel',
     '#pushOn','#pushTest','#pushOff','#aiFab','#aiPanel','label:has(#imp)','[data-add]','[data-delc]','[data-tdel]','[data-vdel]','[data-ldel]','[data-msk]','[data-jdel]',
     '[data-jan]','[data-jtail]','[data-edit]','[data-nbl]'].join(',');

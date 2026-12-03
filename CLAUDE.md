@@ -15,6 +15,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 ## Architecture
 - State in localStorage `julia_study_v1` (object `S`), synced to Supabase table `app_state` via REST (`fetch`, no supabase-js). Practice data in `julia_study_v1_prac`.
 - Cross-device merge: per-item timestamps (`MAPS`, `stampChanges`, `mergeState`). New synced lists must be added to MAPS.
+- Lock in (study timer, 4.0): `S.sessions[id] = {sub, note, d, segs:[[start,end|0]], st:'run'|'pause'|'done', ps, rem, e}`, synced via MAPS key `ses`. Time = sum of segs. At most one non-done session. Pause reminder every 10 min (toast, vibrate, local notification while the page is alive; no server push when the app is closed). Stats "Study time" reads done sessions: KPIs, stacked minutes chart, comparison with earlier periods, month calendar / year grid, day detail list. Category colors (validated): 中文 #c2246a, Skills #6a55d8, Job search #11907a, Other #d9822b.
 - Tabs: Today, 中文, Skills, Notebooks, Career, Stats, Settings. Menu shows Home, 中文, Skills, Career; Stats, Notebooks and Settings sit in the ☰ (three-line) dropdown (keys 1–7 still map to all seven).
 - AI: client sends to Edge Function `assistant`; Claude returns `tool_use`; the client runs it in `TOOL_RUN`. Tool menu comes from the `ai_tools` table.
 - Push: pg_cron → `notify` → Web Push → `sw.js` `push` handler.
@@ -33,7 +34,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
 
-## Status (updated 2026-12-03, live version 3.11)
+## Status (updated 2026-12-03, live version 4.0)
 Shipped since 3.2:
 - 3.3 Demo mode: signed-out visitors see fake sample data held in memory (real localStorage untouched), editing locked, "Demo — view only" banner with Sign in. Signing in reloads into real data.
 - 3.4–3.6 Practice crash fix after sync; lists fold to 3 items around the current one ("Show all"); in-app `askConfirm()` replaced all `confirm()`; Night/phone layout fixes; sw.js fetches with `cache: 'no-cache'`.
@@ -42,7 +43,10 @@ Shipped since 3.2:
 - 3.9 Menu: Home, 中文, Skills, Career + ☰ dropdown (Stats, Notebooks, Settings).
 - 3.7–3.11 Speaking practice (中文 → Lesson practice → Speak): status line under the buttons, recording wave (real mic level on laptop, animated on iPhone, bumps on each partial result), live "Nghe được: …", scores from partial text if Safari never finalizes, permission wait up to 20s, aborts the recognizer after each try so the next try works in iPhone Safari. Listen uses the installed zh-CN voice (no forced premium voice on iOS).
 
+- 4.0 Lock in: study timer card at the top of Today (pick subject, optional note, Clock in / Pause / Resume / Clock out / Discard), live chip in the top menu, pause reminder after 10 min. Stats gains Year mode and a Study time section (calendar like the Hevy app, spaced year grid, week/month/year comparison). Today heatmap cells spaced and rounded.
+
 Open items:
+- Lock in reminder cannot fire when the iPhone app is closed; would need a Supabase reminders table + cron push. Offer if Julia asks.
 - Waiting for Julia to confirm on a real iPhone (Safari) that Listen and repeated Speak tries work in 3.11. Only emulated so far.
 - iPhone settings she may need (English UI): Settings → General → Keyboard → Enable Dictation; Settings → Apps → Safari → (Settings for Websites) Microphone, or in Safari aA → Website Settings → Microphone; Chinese voice: Settings → Accessibility → Read & Speak (older: Spoken Content) → Voices → Chinese (China mainland). Silent switch mutes the sample voice.
 - Home Screen app cannot do speech recognition (Apple); the app says so and links to Safari.
