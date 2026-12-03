@@ -33,6 +33,24 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
 
+## Status (updated 2026-12-03, live version 3.11)
+Shipped since 3.2:
+- 3.3 Demo mode: signed-out visitors see fake sample data held in memory (real localStorage untouched), editing locked, "Demo — view only" banner with Sign in. Signing in reloads into real data.
+- 3.4–3.6 Practice crash fix after sync; lists fold to 3 items around the current one ("Show all"); in-app `askConfirm()` replaced all `confirm()`; Night/phone layout fixes; sw.js fetches with `cache: 'no-cache'`.
+- 3.5–3.8 Visual pass: restrained shapes, accent #D6248F, flat background, thin flat pink top menu with jelly Home button.
+- 3.7 Header card "Tomorrow" replaced by Backlog count (open tasks + overdue Skills items).
+- 3.9 Menu: Home, 中文, Skills, Career + ☰ dropdown (Stats, Notebooks, Settings).
+- 3.7–3.11 Speaking practice (中文 → Lesson practice → Speak): status line under the buttons, recording wave (real mic level on laptop, animated on iPhone, bumps on each partial result), live "Nghe được: …", scores from partial text if Safari never finalizes, permission wait up to 20s, aborts the recognizer after each try so the next try works in iPhone Safari. Listen uses the installed zh-CN voice (no forced premium voice on iOS).
+
+Open items:
+- Waiting for Julia to confirm on a real iPhone (Safari) that Listen and repeated Speak tries work in 3.11. Only emulated so far.
+- iPhone settings she may need (English UI): Settings → General → Keyboard → Enable Dictation; Settings → Apps → Safari → (Settings for Websites) Microphone, or in Safari aA → Website Settings → Microphone; Chinese voice: Settings → Accessibility → Read & Speak (older: Spoken Content) → Voices → Chinese (China mainland). Silent switch mutes the sample voice.
+- Home Screen app cannot do speech recognition (Apple); the app says so and links to Safari.
+- Unanswered: should the "Julia's study desk" title change in demo mode?
+- Next big feature: 4.0 skill-demand forecast (see Backlog).
+
+Testing notes: no real device here. Test with Playwright (Chromium preinstalled), serve with `python3 -m http.server`, check desktop + iPhone 13 + 320px widths, Pearl and Night. Mock `SpeechRecognition`/`webkitSpeechRecognition` (Chromium has the unprefixed one) to test speaking flows.
+
 ## Backlog
 - HSK 4/5 content; split HSK data for faster load; remove unused Reading code
 - Tone-level pronunciation scoring (e.g. Azure)
