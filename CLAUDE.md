@@ -74,7 +74,7 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
 - Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
 
 ## Pending (done but not live / waiting on Julia)
-- New `assistant` Edge Function code (Phase 3) was sent to Julia: structured outputs, max_tokens 16000, server-side fallbacks, no JD echo, and the new `ask` action. Until she deploys it, Analyze may still fail on long JDs and the chat cannot answer questions.
+- `assistant` Edge Function Phase 3 (structured outputs, max_tokens 16000, server-side fallbacks, no JD echo, `ask` action) deployed by Julia on 2026-12-04. Not yet confirmed: Analyze on a long JD (ION job) and a chat roadmap.
 - Speaking practice 3.11 not yet confirmed on a real iPhone.
 
 ## Decided against (don't propose again)
