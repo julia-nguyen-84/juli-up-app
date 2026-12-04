@@ -63,3 +63,7 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
   1. Count skills across saved job descriptions by month and show the trend.
   2. Compare with the career vault to flag gaps and suggest additions to the Skills roadmap.
   3. AI market scan beyond saved jobs via the `assistant` Edge Function (needs a new tool; give Supabase steps).
+- 4.1 candidate, do together:
+  - Manage skill tracks in Settings: add / rename / recolor / hide tracks, add / edit / delete lessons per track, synced (tracks and lessons are hard-coded in `TRACKS` and `RAW` today; only one-off items can be added via Skills → day → "+ Add on this day").
+  - Chatbot answers questions and builds roadmaps: today `dump` forces a tool call (Haiku) so questions like "lộ trình AI/NLP?" just get filed into a notebook. Add an `ask_question` row to `ai_tools` + an `ask` action (Sonnet, structured output with an optional roadmap of lessons with due dates) in the `assistant` function; the chat shows the answer and an "Add to Skills" button that creates a new track from the roadmap. Give Julia the SQL + function code to paste.
+  - Later, the skill-demand forecast (part 2) feeds the same "add to roadmap" flow.
