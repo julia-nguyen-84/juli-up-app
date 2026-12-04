@@ -1087,6 +1087,46 @@ select.jst{font-weight:600;color:var(--st,#34102c)!important;border:1.5px solid 
 .aimsg.ans .asp{height:6px}
 .airm{margin-top:10px;padding-top:8px;border-top:1px solid rgba(214,36,143,.18);display:grid;gap:6px}
 .airmh{font-size:12.5px;font-weight:600;color:#7a0150}
+/* ---------- lịch tháng: thanh theo số giờ ---------- */
+.dt-wrap{margin-top:12px}
+.dt-axis,.dt-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.dt-axis{font-size:11px;color:var(--mute);margin-bottom:2px}
+.dt-ax{height:16px}.dt-ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dt-row{padding:3px 0}
+.dt-nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;min-width:0}
+.dt-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-nm i{width:8px;height:8px;border-radius:50%;flex:none}
+.dt-lane{position:relative;min-height:26px}
+.dt-wk{position:absolute;top:2px;bottom:2px;width:1px;background:rgba(80,40,90,.10)}
+.dt-today{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#34102c;border-radius:2px;z-index:2}
+.dt-bar{position:absolute;height:11px;border-radius:4px;background:color-mix(in srgb,var(--c) 24%,#fff);z-index:1;cursor:pointer;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;font-style:normal}
+.dt-bar.done{background:var(--c)}
+.dt-bar.late{background:#fde8ea;box-shadow:inset 0 0 0 1.5px #d93a4a}
+.dt-bar.sel{outline:2px solid #34102c;outline-offset:1px}
+.dt-bar u{text-decoration:none;font:600 9.5px/1 'DM Sans',sans-serif;color:color-mix(in srgb,var(--c) 70%,#000);padding-right:4px;white-space:nowrap}
+.dt-bar.done u{color:#fff}.dt-bar.late u{color:#c0283a}
+.dt-cnt{font-size:12px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:#34102c}
+.dt-cnt.late{color:#d93a4a}
+.dt-cnt small{display:block;font-weight:400;font-size:10.5px;color:var(--mute)}
+.dt-wrow{margin-top:6px;border-top:1px solid #f1e6ee;padding-top:6px}
+.dt-weeks{min-height:22px}
+.dt-wsum{position:absolute;top:2px;height:18px;display:flex;align-items:center;justify-content:center;font:600 11.5px/1 'DM Sans',sans-serif;color:#5a1640;background:#f7eef3;border-radius:5px;border:2px solid #fff;box-sizing:border-box}
+.dt-wsum.heavy{background:#fbe0ec;color:#b01a78}
+.dt-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute);margin:10px 0 2px}
+.dt-legend b{display:inline-block;width:16px;height:9px;border-radius:3px;background:#f3cde3;margin-right:5px;vertical-align:0}
+.dt-legend b.done{background:#b01a78}.dt-legend b.late{background:#fde8ea;box-shadow:inset 0 0 0 1.5px #d93a4a}.dt-legend b.today{width:2px;height:12px;background:#34102c}
+body.night .dt-wsum{border-color:transparent}
+@media(max-width:600px){.dt-axis,.dt-row{grid-template-columns:78px minmax(0,1fr) 46px;gap:6px}
+  .dt-nm{font-size:12px;align-items:flex-start;line-height:1.15}.dt-nm span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dt-nm i{margin-top:3px}
+  .dt-bar u{display:none}.dt-cnt small{font-size:9.5px}.dt-wsum{font-size:9.5px}}
+/* sửa bài */
+.x.ledit{font-size:14px;color:#7a5a72}
+.lesbox{width:min(460px,100%)}
+.lesbox input,.lesbox textarea,.lesbox select{width:100%}
+.lesgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.lesgrid label{display:block;margin-bottom:4px}
+.trl{grid-template-columns:18px minmax(0,1fr) 150px auto auto!important}
+@media(max-width:600px){.trl{grid-template-columns:16px minmax(0,1fr) auto auto!important}.trl input[type=text]{grid-column:2 / -1}.trl input[type=date]{grid-column:2}}
 </style>
 </head>
 <body>
@@ -1276,7 +1316,7 @@ select.jst{font-weight:600;color:var(--st,#34102c)!important;border:1.5px solid 
       <h2>Skill tracks</h2>
       <p class="small muted" style="margin-top:0">Add your own tracks, rename or recolor them, hide the ones you are not doing. Lessons with a due date show up in Skills and in Today's plan on Skills days.</p>
       <div id="trList"></div>
-      <div class="row" style="margin-top:10px"><button class="btn" id="trNew" type="button">+ New track</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="trNewAI" type="button">+ New track with AI</button><button class="btn ghost" id="trNew" type="button">+ New track (empty)</button></div>
     </div>
     <div class="card">
       <h2>Weekly skills schedule</h2>
@@ -1303,7 +1343,7 @@ select.jst{font-weight:600;color:var(--st,#34102c)!important;border:1.5px solid 
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.1</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.2</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -1478,7 +1518,7 @@ function buildPlan(st){
   if (st) applyTracks(st);
   const off = k => TRACKS[k] && TRACKS[k].hidden;
   CURR = {};
-  for (const k in RAW) if (!off(k)) CURR[k] = RAW[k].filter(r=>!hide[r[0]]).map(([id,d0,t,u,d])=>({id, due:due[id]||d0, t:(over[id]&&over[id].t)||t, u, d, track:k}));
+  for (const k in RAW) if (!off(k)) CURR[k] = RAW[k].filter(r=>!hide[r[0]]).map(([id,d0,t,u,d])=>{ const o=over[id]||{}; return {id, due:due[id]||d0, t:o.t||t, u:o.u!=null?o.u:u, d:o.d!=null?o.d:d, track:k, ...(o.min?{min:+o.min}:{})}; });
   for (const k in TRACKS) if (!CURR[k] && !off(k)) CURR[k] = [];
   for (const [id,c] of Object.entries(cus)){ if (!c || !c.t || hide[id]) continue; if (off(c.track)) continue; const k = CURR[c.track] ? c.track : 'job'; CURR[k].push({id, due:c.due, t:c.t, u:c.u||'', d:c.d||'', track:k, min:c.min||60, custom:true}); }
   for (const k in CURR) CURR[k].sort((a,b)=>a.due.localeCompare(b.due));
@@ -2140,26 +2180,40 @@ function addCustom(t, track, d, min){
 }
 function delCustom(id){ if (!S.tech.custom[id]) return; delete S.tech.custom[id]; delete S.tech.done[id]; save(); renderAll(); }
 
+/* ---- lịch tháng: mỗi bài là một thanh kết thúc đúng ngày hạn, dài theo số giờ ước tính (1 ngày ≈ 1 tiếng) ---- */
+function ovTimeline(ym){
+  const [y,mo]=ym.split('-').map(Number), first=ym+'-01', dim=new Date(y,mo,0).getDate(), last=ym+'-'+String(dim).padStart(2,'0'), dayW=100/dim;
+  const pos=k=>((dnum(k)-dnum(first))+.5)*dayW;
+  let wk=''; for(let d=1; d<=dim; d++){ const k=`${ym}-${String(d).padStart(2,'0')}`; if(wday(k)===1) wk+=`<i class="dt-wk" style="left:${(d-1)*dayW}%"></i>`; }
+  const today = TODAY>=first&&TODAY<=last ? `<i class="dt-today" style="left:${pos(TODAY)}%"></i>` : '';
+  let axis=''; for(let d=1; d<=dim; d++){ const k=`${ym}-${String(d).padStart(2,'0')}`; if(wday(k)===1||d===1) axis+=`<span style="left:${pos(k)}%">${d===1?d+'/'+mo:d}</span>`; }
+  const rows=liveTracks().filter(k=>CURR[k]).map(k=>{
+    const items=CURR[k].filter(m=>m.due>=first&&m.due<=last).sort((a,b)=>a.due.localeCompare(b.due)); if(!items.length) return '';
+    const dn=items.filter(m=>S.tech.done[m.id]).length, late=items.filter(m=>!S.tech.done[m.id]&&m.due<TODAY).length, lanes=[];
+    const bars=items.map(m=>{ const min=modMin(m), end=((dnum(m.due)-dnum(first))+1)*dayW, w=Math.max(dayW*.35, Math.min(min/60,7)*dayW*.9), st=end-w;
+      let ln=lanes.findIndex(e=>e<=st+.01); if(ln<0){ ln=lanes.length; lanes.push(0); } lanes[ln]=end;
+      const cls=S.tech.done[m.id]?'done':m.due<TODAY?'late':'';
+      return `<i class="dt-bar ${cls}${m.due===ovSel?' sel':''}" data-bday="${m.due}" style="left:${st}%;width:${w}%;top:${4+ln*14}px;--c:${TRACK_COLOR[k]}" title="${esc(dmy(m.due)+' · ~'+fmtMin(min)+' · '+m.t)}">${w>dayW*2.2?`<u>${fmtMin(min)}</u>`:''}</i>`; }).join('');
+    const hrs=items.reduce((a,m)=>a+modMin(m),0);
+    return `<div class="dt-row"><div class="dt-nm" title="${esc(TRACKS[k].name)}"><i style="background:${TRACK_COLOR[k]}"></i><span>${esc(TRACKS[k].name)}</span></div>
+      <div class="dt-lane" style="height:${12+lanes.length*14}px">${wk}${today}${bars}</div><div class="dt-cnt${late?' late':''}" title="${dn} done${late?', '+late+' late':''}">${dn}/${items.length}<small>${fmtMin(hrs)}</small></div></div>`; }).join('');
+  if (!rows) return '';
+  const all=liveTracks().filter(k=>CURR[k]).flatMap(k=>CURR[k].filter(m=>m.due>=first&&m.due<=last));
+  let weeks='', ws=first; while(wday(ws)!==1) ws=addDays(ws,-1);
+  for(let w=ws; w<=last; w=addDays(w,7)){ const we=addDays(w,6), a=w<first?first:w, b=we>last?last:we;
+    const min=all.filter(m=>m.due>=w&&m.due<=we).reduce((x,m)=>x+modMin(m),0);
+    weeks+=`<span class="dt-wsum${min>=8*60?' heavy':''}" style="left:${(dnum(a)-dnum(first))*dayW}%;width:${(dnum(b)-dnum(a)+1)*dayW}%" title="${dmy(a)}–${dmy(b)}: ${min?fmtMin(min):'nothing due'}">${min?fmtMin(min):'–'}</span>`; }
+  return `<div class="dt-wrap"><div class="dt-axis"><div></div><div class="dt-lane dt-ax">${axis}</div><div></div></div>${rows}
+    <div class="dt-row dt-wrow"><div class="dt-nm"><span>Hours per week</span></div><div class="dt-lane dt-weeks">${weeks}</div><div></div></div>
+    <div class="dt-legend"><span><b class="done"></b>done</span><span><b></b>coming up</span><span><b class="late"></b>late</span><span><b class="today"></b>today</span><span>bar length = estimated time (1 day wide ≈ 1 hour), ends on the due date · tap a bar to see the day</span></div></div>`;
+}
 function renderOverview(){
   const ym = ovMonth, [y,mo] = ym.split('-').map(Number);
   const first = ym+'-01', dim = new Date(y,mo,0).getDate(), last = ym+'-'+String(dim).padStart(2,'0');
   const inMonth = PLAN.filter(m=>m.due>=first && m.due<=last);
   const doneN = inMonth.filter(m=>S.tech.done[m.id]).length, lateN = inMonth.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
   const pos = k => (Math.max(0, Math.min(dim, dnum(k)-dnum(first)))/dim*100);
-  // spans per track
-  const spans = liveTracks().filter(k=>CURR[k]).map(k=>{
-    const items = CURR[k].filter(m=>START[m.id]<=last && m.due>=first);
-    if (!items.length) return '';
-    const st = items.map(m=>START[m.id]).sort()[0], en = items.map(m=>m.due).sort().at(-1);
-    const s0 = st<first?first:st, e0 = en>last?last:en;
-    const days = Math.round(dnum(e0)-dnum(s0))+1;
-    const due = items.filter(m=>m.due>=first && m.due<=last), dn = due.filter(m=>S.tech.done[m.id]).length;
-    const left = pos(s0), width = Math.max(4, pos(addDays(e0,1))-left);
-    const hrs = due.reduce((a,m)=>a+modMin(m),0);
-    const label = `${due.length} item${due.length>1?'s':''} · ~${fmtMin(hrs)} · ${days} day${days>1?'s':''} · ${dmy(s0)}–${dmy(e0)}${dn?` · ${dn} done`:''}`;
-    return `<div class="span-row"><div class="nm" title="${esc(TRACKS[k].name)}"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[k]};margin-right:6px"></i>${esc(TRACKS[k].name)}</div>
-      <div class="span-track"><div class="span-bar" style="left:${left}%;width:${width}%;background:${TRACK_COLOR[k]}" title="${esc(label)}">${esc(label)}</div>${TODAY>=first&&TODAY<=last?`<div class="span-today" style="left:${pos(TODAY)+50/dim}%"></div>`:''}</div></div>`;
-  }).join('');
+  const spans = ovTimeline(ym);
   // calendar
   const lead = (new Date(y,mo-1,1).getDay()+6)%7; let cells='';
   for (let i=0;i<lead;i++) cells+='<div class="day out"></div>';
@@ -2247,7 +2301,7 @@ function renderRoad(){
         <input type="checkbox" data-m="${m.id}" ${S.tech.done[m.id]?'checked':''} style="margin-top:3px">
         <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]};color:#fff">${esc(trName(m.track))}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due</span> <input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline"> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
         <div class="row">${m.u?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(m.u)}">Open</a>`:''}
-        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>
+        ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}<button class="x ledit" data-ledit="${m.id}" title="Edit link, note, time" aria-label="Edit lesson">✎</button>${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>
       </div>`;
   const toggle = `<div class="viewtoggle"><span class="small muted">View by</span>
       <button data-view="track" class="${roadView==='track'?'on':''}">Track</button>
@@ -2285,6 +2339,8 @@ function renderRoad(){
   document.querySelectorAll('#roadList [data-view]').forEach(b=>b.onclick=()=>{ roadView=b.dataset.view; try{localStorage.setItem(LS+'_view',roadView);}catch(e){} renderRoad(); if(roadView==='date'){ const el=document.getElementById('wk-now'); el && el.scrollIntoView({behavior:'smooth',block:'start'}); } });
   const hd=document.getElementById('hideDone'); if (hd) hd.onchange=()=>{ hideDone=hd.checked; try{localStorage.setItem(LS+'_hide',hideDone?'1':'');}catch(e){} renderRoad(); };
   document.querySelectorAll('#roadList [data-ov]').forEach(b=>b.onclick=()=>{ ovMonth = addM(ovMonth, +b.dataset.ov); ovSel = ovMonth===TODAY.slice(0,7) ? TODAY : (PLAN.find(m=>m.due.startsWith(ovMonth))||{due:ovMonth+'-01'}).due; renderRoad(); });
+  document.querySelectorAll('#roadList [data-ledit]').forEach(b=>b.onclick=()=>editLesson(b.dataset.ledit));
+  document.querySelectorAll('#roadList [data-bday]').forEach(b=>b.onclick=()=>{ ovSel=b.dataset.bday; ovAdding=null; renderRoad(); const el=document.querySelector('#roadList .ov-day'); el&&el.scrollIntoView({behavior:'smooth',block:'nearest'}); });
   document.querySelectorAll('#roadList .cal [data-day]').forEach(b=>b.onclick=e=>{ if (dragJustEnded) return; const add=e.target.closest('[data-addday]'); ovSel=b.dataset.day; ovAdding = add ? ovSel : (ovAdding===ovSel ? ovSel : null); renderRoad(); if (add){ const t=document.getElementById('ovT'); t && t.focus(); } });
   document.querySelectorAll('#roadList [data-due]').forEach(inp=>inp.onchange=()=>setDue(inp.dataset.due, inp.value));
   document.querySelectorAll('#roadList [data-delc]').forEach(b=>b.onclick=async()=>{ if (await askConfirm('Delete this item?')) delCustom(b.dataset.delc); });
@@ -2402,6 +2458,39 @@ function renderAll(){
 
 /* ================== STATS / REPORT ================== */
 const CAT = {zh:{name:'中文', c:'#c2246a'}, skills:{name:'Skills', c:'#6a55d8'}, job:{name:'Job search', c:'#11907a'}};
+/* ---- sửa một bài: tên, link, ghi chú, thời lượng, hạn chót ---- */
+const LES_MIN=[15,30,45,60,90,120,180,240];
+function lessonSrc(id){ // giá trị gốc và hiện tại của bài
+  if (S.tech.custom[id]){ const c=S.tech.custom[id]; return {custom:true, cur:{t:c.t, u:c.u||'', d:c.d||'', min:+c.min||60, due:c.due}}; }
+  const r=Object.values(RAW).flat().find(x=>x[0]===id); if(!r) return null;
+  const base={t:r[2], u:r[3]||'', d:r[4]||'', due:BASE_DUE[id]}; base.min=modMin({id, track:Object.keys(RAW).find(k=>RAW[k].includes(r))});
+  const o=S.tech.over[id]||{}; return {custom:false, base, cur:{t:o.t||base.t, u:o.u!=null?o.u:base.u, d:o.d!=null?o.d:base.d, min:o.min?+o.min:base.min, due:S.tech.due[id]||base.due}};
+}
+function editLesson(id){
+  const L=lessonSrc(id); if(!L) return; const c=L.cur, mins=[...new Set([...LES_MIN, c.min])].sort((a,b)=>a-b);
+  const ov=document.createElement('div'); ov.className='askov';
+  ov.innerHTML=`<div class="askbox lesbox" role="dialog" aria-label="Edit lesson"><b>Edit lesson</b>
+    <label class="small muted">Title</label><input type="text" data-f="t" value="${esc(c.t)}">
+    <label class="small muted">Study link</label><input type="url" data-f="u" value="${esc(c.u)}" placeholder="https://... (course, video, article)">
+    <label class="small muted">Note</label><textarea data-f="d" rows="3" placeholder="What to do, which part to study">${esc(c.d)}</textarea>
+    <div class="lesgrid"><div><label class="small muted">Estimated time</label><select data-f="min">${mins.map(m=>`<option value="${m}" ${m===c.min?'selected':''}>${fmtMin(m)}</option>`).join('')}</select></div>
+      <div><label class="small muted">Due date</label><input type="date" data-f="due" value="${c.due}"></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:10px">${L.custom?'<span></span>':'<button class="btn ghost sm" data-reset type="button">Reset to original</button>'}
+      <span class="row"><button class="btn ghost sm" data-c type="button">Cancel</button><button class="btn sm" data-ok type="button">Save</button></span></div></div>`;
+  document.body.appendChild(ov);
+  const f=k=>ov.querySelector(`[data-f="${k}"]`), close=()=>{ ov.remove(); document.removeEventListener('keydown',key,true); };
+  const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); close(); } }; document.addEventListener('keydown',key,true);
+  const doSave=()=>{ const v={t:f('t').value.trim()||c.t, u:f('u').value.trim(), d:f('d').value.trim(), min:+f('min').value, due:f('due').value||c.due};
+    if (L.custom) S.tech.custom[id]={...S.tech.custom[id], ...v};
+    else { const B=L.base, o={}; if(v.t!==B.t) o.t=v.t; if(v.u!==B.u) o.u=v.u; if(v.d!==B.d) o.d=v.d; if(v.min!==B.min) o.min=v.min;
+      if(Object.keys(o).length) S.tech.over[id]=o; else delete S.tech.over[id];
+      if(v.due===B.due) delete S.tech.due[id]; else S.tech.due[id]=v.due; }
+    save(); renderAll(); if(window.renderTracksMgr) renderTracksMgr(); close(); toast('Lesson saved'); };
+  ov.querySelector('[data-ok]').onclick=doSave; ov.querySelector('[data-c]').onclick=close; ov.onclick=e=>{ if(e.target===ov) close(); };
+  ['t','u'].forEach(k=>enterTo(f(k),doSave)); enterTo(f('d'),doSave);
+  const rs=ov.querySelector('[data-reset]'); if(rs) rs.onclick=()=>{ delete S.tech.over[id]; delete S.tech.due[id]; save(); renderAll(); if(window.renderTracksMgr) renderTracksMgr(); close(); toast('Back to the original lesson'); };
+  setTimeout(()=>f('t').focus(),30);
+}
 /* ---- quản lý track (Settings) ---- */
 let trOpen = null;
 function trLessons(k){ // mọi bài của track, kể cả bài đã ẩn
@@ -2425,7 +2514,7 @@ function renderTracksMgr(){
       ${open?`<div class="trles">${L.map(x=>`<div class="trl${x.hidden?' off':''}"><span class="trck">${S.tech.done[x.id]?'✓':''}</span>
           <input type="text" data-tlt="${x.id}" data-tc="${x.custom?1:0}" value="${esc(x.t)}" aria-label="Lesson title">
           <input type="date" data-tld="${x.id}" value="${x.due}" aria-label="Due date">
-          ${x.custom?`<button class="x" type="button" data-tldel="${x.id}" title="Delete lesson">×</button>`:`<button class="btn ghost sm" type="button" data-tlhide="${x.id}">${x.hidden?'Show':'Hide'}</button>`}</div>`).join('')||'<p class="small muted">No lessons yet.</p>'}
+          <button class="x ledit" type="button" data-tledit="${x.id}" title="Edit link, note, time" aria-label="Edit lesson">✎</button>${x.custom?`<button class="x" type="button" data-tldel="${x.id}" title="Delete lesson">×</button>`:`<button class="btn ghost sm" type="button" data-tlhide="${x.id}">${x.hidden?'Show':'Hide'}</button>`}</div>`).join('')||'<p class="small muted">No lessons yet.</p>'}
         <div class="trl tradd"><span class="trck">+</span><input type="text" id="trAddT" placeholder="New lesson, e.g. Intro to NLP: tokenization"><input type="date" id="trAddD" value="${(()=>{ const last=L.filter(x=>x.due>=TODAY).pop(); return last?addDays(last.due,2):addDays(TODAY,1); })()}"><button class="btn sm" type="button" id="trAdd">Add</button></div>
       </div>`:''}</div>`; }).join('');
   const $q=sel=>box.querySelectorAll(sel);
@@ -2443,6 +2532,7 @@ function renderTracksMgr(){
   $q('[data-tld]').forEach(i=>i.onchange=()=>{ const id=i.dataset.tld, d=i.value; if(!d) return;
     if(S.tech.custom[id]){ S.tech.custom[id]={...S.tech.custom[id], due:d}; } else { const orig=BASE_DUE[id]; if(orig===d) delete S.tech.due[id]; else S.tech.due[id]=d; } save(); renderAll(); renderTracksMgr(); });
   $q('[data-tlhide]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tlhide; if(S.tech.hide[id]) delete S.tech.hide[id]; else S.tech.hide[id]=1; save(); renderAll(); renderTracksMgr(); });
+  $q('[data-tledit]').forEach(b=>b.onclick=()=>editLesson(b.dataset.tledit));
   $q('[data-tldel]').forEach(b=>b.onclick=async()=>{ if(!await askConfirm('Delete this lesson?')) return; delCustom(b.dataset.tldel); renderTracksMgr(); });
   const add=document.getElementById('trAdd'); if(add){ const go=()=>{ const t=document.getElementById('trAddT').value.trim(), d=document.getElementById('trAddD').value; if(!t||!d) return;
       S.tech.custom['c'+uid()]={t, track:trOpen, due:d, min:60}; save(); renderAll(); renderTracksMgr(); setTimeout(()=>{ const x=document.getElementById('trAddT'); x&&x.focus(); },30); };
@@ -2455,6 +2545,10 @@ function newTrack(name, lessons){ // lessons: [{title, week, minutes, url, note}
       S.tech.custom['c'+uid()]={t:String(x.title||'Lesson').slice(0,160), track:id, due, min:Math.max(15,Math.min(240,+x.minutes||60)), u:x.url||'', d:x.note||''}; }); }
   save(); renderAll(); return id;
 }
+document.getElementById('trNewAI').onclick=async()=>{
+  const v=await askText('New track with AI',[{label:'What do you want to learn?',placeholder:'e.g. HubSpot CRM certificate, NLP basics, Python for marketing'},{label:'How many weeks?',value:'6'},{label:'Minutes a day',value:'60'}]);
+  if(!v||!(v[0]||'').trim()) return; const q=`Lên lộ trình học "${v[0].trim()}" trong ${+v[1]||6} tuần, mỗi ngày khoảng ${+v[2]||60} phút. Chia thành các bài có link học và thời lượng.`;
+  aiToggle(true); aiPush('me', q); runAsk(q); };
 document.getElementById('trNew').onclick=async()=>{ const v=await askText('New track',[{label:'Name',placeholder:'e.g. NLP & AI, Python, Portfolio'}]); const n=(v&&v[0]||'').trim(); if(!n) return;
   trOpen=newTrack(n); renderTracksMgr(); toast('Track added. Now add its lessons.'); };
 /* ================== LOCK IN: đồng hồ học ==================
@@ -3671,7 +3765,7 @@ migrate(); renderAll();
 if (DEMO){
   const OK_IN = '#sbEmail,#sbPass,#nbSearch,#hideDone,#tShowDone,#mSel,#wbPy';
   const LOCK_IN = 'input,textarea,select,[contenteditable]';
-  const LOCK_BTN = ['#trMgr button','#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
+  const LOCK_BTN = ['[data-ledit]','[data-tledit]','#trMgr button','#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
     '#ovSave','#ovOpen','#syncBtn','#replan','#reset','#exp','#wReset','#pTpl','#pReset','#pRen','#pQ','#pNudge','#pLi','#pDescAI','#pDel','#nbRename','#nbNew','#nbDel',
     '#pushOn','#pushTest','#pushOff','#aiFab','#aiPanel','label:has(#imp)','[data-add]','[data-delc]','[data-tdel]','[data-vdel]','[data-ldel]','[data-msk]','[data-jdel]',
     '[data-jan]','[data-jtail]','[data-edit]','[data-nbl]'].join(',');
@@ -3840,7 +3934,7 @@ const TOOL_RUN = {
   add_job: i => { C().jobs['j'+uid()] = {url:i.url||'', title:i.title||'', company:i.company||'', note:i.note||'', status:'saved', added:TODAY}; return `Job saved: ${[i.title,i.company].filter(Boolean).join(' · ')||i.url||'new job'}`; },
   add_idea: i => { const b=findOrMakeBook('Ideas'); appendPage(b, i.text); return 'Idea → Ideas notebook'; },
 };
-const isQuestion = t => /[?？]\s*$/.test(t) || /(lộ trình|roadmap|làm sao|làm thế nào|thế nào|nên học|nên làm|có nên|là gì|giải thích|gợi ý|tư vấn|giúp (t|mình|tôi|em)\b|how (do|can|should|to)|what is|what are|should i|explain|recommend|plan for)/i.test(t) || /(ko|không|hông|hok|chưa|nhỉ|ạ)\s*[?？.]?\s*$/i.test(t);
+const isQuestion = t => /[?？]\s*$/.test(t) || /(khóa học|khoá học|\bkhóa\b|\bkhoá\b|chứng chỉ|certificat|course|academy|bootcamp|\btrack\b|lộ trình|kế hoạch học|muốn học|nên học|học (thêm|sâu|về)|learn(ing)? (path|plan)|study plan|roadmap)/i.test(t) || /(lộ trình|roadmap|làm sao|làm thế nào|thế nào|nên học|nên làm|có nên|là gì|giải thích|gợi ý|tư vấn|giúp (t|mình|tôi|em)\b|how (do|can|should|to)|what is|what are|should i|explain|recommend|plan for)/i.test(t) || /(ko|không|hông|hok|chưa|nhỉ|ạ)\s*[?？.]?\s*$/i.test(t);
 async function runDump(){
   const ta=document.getElementById('dumpText'), out=document.getElementById('dumpOut'), btn=document.getElementById('dumpGo');
   const text=ta.value.trim(); if(!text) return;
@@ -3854,7 +3948,7 @@ async function runAsk(text){
     const hist=AIL.slice(-7,-1).map(m=>`${m.who==='me'?'Julia':'Assistant'}: ${String(m.text).slice(0,600)}`).join('\n');
     const d=await ai('ask',{question:text, history:hist, context:{today:TODAY, weekday:new Date().toLocaleDateString('en-GB',{weekday:'long'}),
       tracks:liveTracks().map(k=>TRACKS[k].name), goal:GOAL.title+' · target roles: '+GOAL.tiers.map(t=>t[1]).join(', '), week:S.week, vault:vaultText().slice(0,4000)}});
-    aiPush('ai', d.answer||'(no answer)', {ans:1, rm:(d.roadmap&&(d.roadmap.lessons||[]).length)?d.roadmap:null});
+    aiPush('ai', d.answer||'(no answer)', {ans:1, src:text, rm:(d.roadmap&&(d.roadmap.lessons||[]).length)?d.roadmap:null});
     if (d.to_sort && d.to_sort.trim()) await runSort(d.to_sort.trim(), true);
   }catch(e){
     if (/unknown action/i.test(e.message)){ aiPush('err','To get answers and learning plans, update the "assistant" function on Supabase (Julia: ask Claude Code for the latest assistant.ts). Sorting the note instead.'); await runSort(text, true); }
@@ -3872,7 +3966,7 @@ async function runSort(text, quiet){
     const lines = (d.calls||[]).map(c => TOOL_RUN[c.name] ? '✓ '+TOOL_RUN[c.name](c.input||{}) : '• Not supported yet: '+c.name);
     if (!lines.length) lines.push('Nothing to sort. Try adding a bit more detail.');
     save(); renderAll();
-    aiPush('ai', lines.join('\n'));
+    aiPush('ai', lines.join('\n'), {src:text});
   }catch(e){ aiPush('err', e.message); if(!quiet && !ta.value) ta.value=text; }
   if(!quiet) busy(btn,false);
 }
@@ -4220,10 +4314,11 @@ function aiRender(){
   const el=document.getElementById('aiLog');
   el.innerHTML = AIL.length ? AIL.map((m,i)=>`<div class="aimsg ${m.who}${m.ans?' ans':''}">${m.ans?mdLite(m.text):esc(m.text)}${m.rm&&(m.rm.lessons||[]).length?`<div class="airm">
       <div class="airmh">${esc(m.rm.track||'New track')} · ${m.rm.lessons.length} lessons over ${Math.max(...m.rm.lessons.map(x=>+x.week||1))} weeks</div>
-      ${m.added&&TRACKS[m.added]?`<button class="btn ghost sm" type="button" data-rmopen="${i}">Added ✓ · open Skills</button>`:`<button class="btn sm" type="button" data-rmadd="${i}">Add to Skills as a new track</button>`}</div>`:''}</div>`).join('') : `<div class="aimsg ai">Hi Julia. Type anything you need to remember: tasks, deadlines, what you learned, project progress, a job link. I'll put each piece in the right place.</div>`;
+      ${m.added&&TRACKS[m.added]?`<button class="btn ghost sm" type="button" data-rmopen="${i}">Added ✓ · open Skills</button>`:`<button class="btn sm" type="button" data-rmadd="${i}">Add to Skills as a new track</button>`}</div>`:(m.who==='ai'&&m.src&&i===AIL.length-1?`<div class="airm"><button class="btn ghost sm" type="button" data-mktrack="${i}">Make it a learning track</button></div>`:'')}</div>`).join('') : `<div class="aimsg ai">Hi Julia. Type anything you need to remember: tasks, deadlines, what you learned, project progress, a job link. I'll put each piece in the right place.</div>`;
   el.scrollTop = el.scrollHeight;
   el.querySelectorAll('[data-rmadd]').forEach(b=>b.onclick=()=>{ const m=AIL[+b.dataset.rmadd]; if(!m||!m.rm) return; const id=newTrack(m.rm.track||'New track', m.rm.lessons); m.added=id;
     try{ localStorage.setItem(LS+'_ai', J(AIL)); }catch(e){} aiRender(); toast(`Added "${m.rm.track}" with ${m.rm.lessons.length} lessons to Skills`); });
+  el.querySelectorAll('[data-mktrack]').forEach(b=>b.onclick=()=>{ const m=AIL[+b.dataset.mktrack]; if(!m) return; aiPush('me','Make it a learning track'); runAsk(`Make a learning track (roadmap with lessons, weeks and estimated time) from this: ${m.src}`); });
   el.querySelectorAll('[data-rmopen]').forEach(b=>b.onclick=()=>{ aiToggle(false); showTab('road'); });
 }
 function aiToggle(open){ const p=document.getElementById('aiPanel'); const on = open===undefined ? p.classList.contains('hide') : open;
