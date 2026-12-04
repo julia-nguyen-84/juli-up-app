@@ -30,6 +30,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 
 ## Workflow
 - Batch fixes: collect everything I report, fix together, then ship one version. Don't push after every tiny change unless I ask.
+- Every idea we discuss goes into Backlog right away (even if not decided). Ask me which items to include before starting a new build.
 - Versioning: 3.x for fix batches, 4.0 for big features. On each release bump the label in Settings ("JuliUp 3.x") AND `CACHE` in `sw.js` (`juliup-3.x`) so devices update.
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
@@ -67,3 +68,17 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
   - Manage skill tracks in Settings: add / rename / recolor / hide tracks, add / edit / delete lessons per track, synced (tracks and lessons are hard-coded in `TRACKS` and `RAW` today; only one-off items can be added via Skills → day → "+ Add on this day").
   - Chatbot answers questions and builds roadmaps: today `dump` forces a tool call (Haiku) so questions like "lộ trình AI/NLP?" just get filed into a notebook. Add an `ask_question` row to `ai_tools` + an `ask` action (Sonnet, structured output with an optional roadmap of lessons with due dates) in the `assistant` function; the chat shows the answer and an "Add to Skills" button that creates a new track from the roadmap. Give Julia the SQL + function code to paste.
   - Later, the skill-demand forecast (part 2) feeds the same "add to roadmap" flow.
+- Quick skill-gap table in Career (small, no Supabase change): add up the `gaps` the AI already saved for each analyzed job, e.g. "SQL missing in 6/10 jobs". Proposed as the light version of the forecast; Julia has not confirmed.
+- Lock in reminder when the iPhone app is closed: a Supabase table for the pause time + pg_cron + `notify` push after 10 min. Needs SQL + function code for Julia.
+- Lock in / Stats chart colors in app tones (pink 中文, purple Skills, plum Job search, grey-pink Other) instead of the validated green/orange. Offered, Julia has not answered.
+- Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
+
+## Pending (done but not live / waiting on Julia)
+- Branch `claude/wizardly-cannon-infd2k` has commits not on `main`: Analyze retries once with a shorter description when the AI reply is not valid JSON. Push when Julia says so.
+- New `assistant` Edge Function code was sent to Julia (structured outputs, max_tokens 16000, fallbacks, no JD echo) to fix "AI did not return JSON". Waiting for her to deploy and test the ION job.
+- Speaking practice 3.11 not yet confirmed on a real iPhone.
+
+## Decided against (don't propose again)
+- Clean white redesign that drops the pink background, title and decorations: Julia prefers the current look.
+- Mint, yellow, orange or plum as accent colors next to the pink; purple-tinted secondary buttons.
+- Candy/glossy thick menu bar on laptop (too heavy); now a thin flat pink bar on all screens.
