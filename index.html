@@ -3831,7 +3831,12 @@ function renderJobs(body){
   $('jGo').onclick=async()=>{ const b=$('jGo'), url=$('jUrl').value.trim(), jd=$('jPaste').value.trim(); if(!url&&!jd) return;
     if(!vaultText()){ $('jMsg').textContent='Add your CV in Career vault first, so AI can compare.'; return; }
     busy(b,true,'Reading...'); $('jMsg').textContent='';
-    try{ const d=await ai('job_analyze',{url, jd, vault:vaultText()});
+    try{ let d;
+      try{ d=await ai('job_analyze',{url, jd, vault:vaultText()}); }
+      catch(err){ if(!/JSON/i.test(err.message)) throw err;
+        // AI trả lời bị cắt/hỏng: thử lại 1 lần, gửi mô tả gọn hơn (bỏ phần quy trình/phúc lợi ở cuối)
+        $('jMsg').textContent='AI reply was cut off, trying again with a shorter description…';
+        d=await ai('job_analyze',{url: jd?'':url, jd: jd.replace(/\n{3,}/g,'\n\n').slice(0,6000), vault:vaultText()}); }
       if(d.needPaste){ $('jPasteBox').open=true; $('jMsg').innerHTML='<span style="color:var(--zh)">Could not read that page. Paste the job description below and press Analyze again.</span>'; }
       else { const id='j'+uid(); C().jobs[id]={url, title:d.title, company:d.company, location:d.location, deadline:d.deadline||'', summary:d.summary, fit:d.fit, matches:d.matches, gaps:d.gaps, jd:d.jd||jd, status:'saved', added:TODAY}; save(); crJob=id; renderCareer(); }
     }catch(e){ $('jMsg').textContent=e.message; }
