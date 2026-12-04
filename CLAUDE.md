@@ -67,6 +67,7 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
   2. Compare with the career vault to flag gaps and suggest additions to the Skills roadmap.
   3. AI market scan beyond saved jobs via the `assistant` Edge Function (needs a new tool; give Supabase steps).
 - Later: the skill-demand forecast (part 2) should feed the same "add to roadmap" flow as the chat roadmap (`newTrack`).
+- NUS Sem 2 courses (idea, discussed 2026-12-04, not decided): a Courses view with one card per module (code + name), linking its notebook, deadlines with grade weight (assignment 20%...), related Career projects, and Lock in time per module; modules selectable as a Lock in subject and as a task track. Today the advice is: notes in a Notebook per module, deadlines as Tasks with due dates, only portfolio-worthy work in Career → Projects.
 - Lock in reminder when the iPhone app is closed: a Supabase table for the pause time + pg_cron + `notify` push after 10 min. Needs SQL + function code for Julia.
 - Lock in / Stats chart colors in app tones (pink 中文, purple Skills, plum Job search, grey-pink Other) instead of the validated green/orange. Offered, Julia has not answered.
 - Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
