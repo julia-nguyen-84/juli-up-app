@@ -30,7 +30,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 
 ## Workflow
 - Batch fixes: collect everything I report, fix together, then ship one version. Don't push after every tiny change unless I ask.
-- Every idea we discuss goes into Backlog right away (even if not decided). Ask me which items to include before starting a new build.
+- Every idea we discuss goes into Backlog right away (even if not decided). When I say "build", build EVERYTHING in Backlog in that release. Only items that truly need something from me (a key, an account, a permission, content only I have) are skipped; list exactly what is needed for each and ask for all of it in one message.
 - Versioning: 3.x for fix batches, 4.0 for big features. On each release bump the label in Settings ("JuliUp 3.x") AND `CACHE` in `sw.js` (`juliup-3.x`) so devices update.
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
