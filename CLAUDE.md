@@ -73,6 +73,11 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
 - Lock in / Stats chart colors in app tones (pink 中文, purple Skills, plum Job search, grey-pink Other) instead of the validated green/orange. Offered, Julia has not answered.
 - Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
 
+- Career tab UI (Julia reported 2026-12-04):
+  - Sub-tabs Projects / Jobs / Career vault / Monthly look faded (esp. Night). Put Jobs first and make it the most prominent (the other three are sources that feed it); restyle the whole row so it feels more dynamic.
+  - Add a job: the "paste the job description" box is hidden in a collapsed <details>, so she pastes the JD into the link field. Show the JD box openly (or one smart box that detects a URL vs pasted text).
+  - Analyze button: no loading feedback while the AI runs; add a spinner / progress state.
+
 ## Pending (done but not live / waiting on Julia)
 - Branch `claude/wizardly-cannon-infd2k` has commits not on `main`: Analyze retries once with a shorter description when the AI reply is not valid JSON. Push when Julia says so.
 - New `assistant` Edge Function code was sent to Julia (structured outputs, max_tokens 16000, fallbacks, no JD echo) to fix "AI did not return JSON". Waiting for her to deploy and test the ION job.
