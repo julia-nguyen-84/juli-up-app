@@ -35,7 +35,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
 
-## Status (updated 2026-12-04, live version 4.2)
+## Status (updated 2026-12-04, live version 4.3)
 Shipped since 3.2:
 - 3.3 Demo mode: signed-out visitors see fake sample data held in memory (real localStorage untouched), editing locked, "Demo — view only" banner with Sign in. Signing in reloads into real data.
 - 3.4–3.6 Practice crash fix after sync; lists fold to 3 items around the current one ("Show all"); in-app `askConfirm()` replaced all `confirm()`; Night/phone layout fixes; sw.js fetches with `cache: 'no-cache'`.
@@ -54,26 +54,18 @@ Shipped since 3.2:
 - Waiting for Julia to confirm on a real iPhone (Safari) that Listen and repeated Speak tries work in 3.11. Only emulated so far.
 - iPhone settings she may need (English UI): Settings → General → Keyboard → Enable Dictation; Settings → Apps → Safari → (Settings for Websites) Microphone, or in Safari aA → Website Settings → Microphone; Chinese voice: Settings → Accessibility → Read & Speak (older: Spoken Content) → Voices → Chinese (China mainland). Silent switch mutes the sample voice.
 - Home Screen app cannot do speech recognition (Apple); the app says so and links to Safari.
-- Unanswered: should the "Julia's study desk" title change in demo mode?
 - Next big feature: 4.0 skill-demand forecast (see Backlog).
 
 Testing notes: no real device here. Test with Playwright (Chromium preinstalled), serve with `python3 -m http.server`, check desktop + iPhone 13 + 320px widths, Pearl and Night. Mock `SpeechRecognition`/`webkitSpeechRecognition` (Chromium has the unprefixed one) to test speaking flows.
 
 ## Backlog
-- HSK 4/5 content; split HSK data for faster load; remove unused Reading code
-- Tone-level pronunciation scoring (e.g. Azure)
-- Export tailored CV to Word
-- Career: skill demand forecast (planned for 4.0, Julia wants all three parts):
-  1. Count skills across saved job descriptions by month and show the trend.
-  2. Compare with the career vault to flag gaps and suggest additions to the Skills roadmap.
-  3. AI market scan beyond saved jobs via the `assistant` Edge Function (needs a new tool; give Supabase steps).
-- Later: the skill-demand forecast (part 2) should feed the same "add to roadmap" flow as the chat roadmap (`newTrack`).
-- NUS Sem 2 courses (idea, discussed 2026-12-04, not decided): a Courses view with one card per module (code + name), linking its notebook, deadlines with grade weight (assignment 20%...), related Career projects, and Lock in time per module; modules selectable as a Lock in subject and as a task track. Today the advice is: notes in a Notebook per module, deadlines as Tasks with due dates, only portfolio-worthy work in Career → Projects. Deadlines must show on the Skills month calendar and timeline: one Gantt-style row per module in the existing span rows (start → deadline bar) and a deadline chip on the day cell, module color; dated Tasks should appear there too. Julia tracks this in a Notion Gantt today; when building, offer to import her Notion deadlines (only with her permission). Until then she keeps using Notion.
-- Lock in reminder when the iPhone app is closed: a Supabase table for the pause time + pg_cron + `notify` push after 10 min. Needs SQL + function code for Julia.
-- Lock in / Stats chart colors in app tones (pink 中文, purple Skills, plum Job search, grey-pink Other) instead of the validated green/orange. Offered, Julia has not answered.
-- Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
-
+- HSK 4/5 lesson content (needs Julia's textbook list or her OK to use AI-drafted word lists).
+- Split HSK data for faster load: skipped in 4.3, gain is small (~100 KB of a cached 500 KB page) and it touches Today/中文 code; there is no Reading code left to remove.
+- Notion import of NUS deadlines: needs Julia's permission and which Notion page.
+- Tone-level pronunciation scoring (Azure Speech): needs an Azure account + Speech key and region (free tier ~5 h/month).
+- Lock in reminder when the iPhone app is closed: needs the current `notify` Edge Function code from Julia (to reuse its Web Push setup), then SQL (table + pg_cron) and function code for her to paste.
 ## Pending (done but not live / waiting on Julia)
+- `assistant` Edge Function Phase 4 (adds `market_scan` with web search) sent to Julia 2026-12-04, not deployed yet; web search must be allowed for the Anthropic org (Console → Settings → web search) and costs about $10 per 1,000 searches.
 - `assistant` Edge Function Phase 3 (structured outputs, max_tokens 16000, server-side fallbacks, no JD echo, `ask` action) deployed by Julia on 2026-12-04. Not yet confirmed: Analyze on a long JD (ION job) and a chat roadmap.
 - Speaking practice 3.11 not yet confirmed on a real iPhone.
 
