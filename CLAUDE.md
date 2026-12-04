@@ -35,7 +35,7 @@ Personal study and career PWA. Live at https://julia-nguyen-84.github.io/juli-up
 - Before committing: check the app loads with no console errors on desktop and phone sizes.
 - Commit with a clear message, push to `main`, then tell me what changed in 2–3 lines.
 
-## Status (updated 2026-12-03, live version 4.0)
+## Status (updated 2026-12-04, live version 4.1)
 Shipped since 3.2:
 - 3.3 Demo mode: signed-out visitors see fake sample data held in memory (real localStorage untouched), editing locked, "Demo — view only" banner with Sign in. Signing in reloads into real data.
 - 3.4–3.6 Practice crash fix after sync; lists fold to 3 items around the current one ("Show all"); in-app `askConfirm()` replaced all `confirm()`; Night/phone layout fixes; sw.js fetches with `cache: 'no-cache'`.
@@ -45,6 +45,8 @@ Shipped since 3.2:
 - 3.7–3.11 Speaking practice (中文 → Lesson practice → Speak): status line under the buttons, recording wave (real mic level on laptop, animated on iPhone, bumps on each partial result), live "Nghe được: …", scores from partial text if Safari never finalizes, permission wait up to 20s, aborts the recognizer after each try so the next try works in iPhone Safari. Listen uses the installed zh-CN voice (no forced premium voice on iOS).
 
 - 4.0 Lock in: study timer card at the top of Today (pick subject, optional note, Clock in / Pause / Resume / Clock out / Discard), live chip in the top menu, pause reminder after 10 min. Stats gains Year mode and a Study time section (calendar like the Hevy app, spaced year grid, week/month/year comparison). Today heatmap cells spaced and rounded.
+
+- 4.1 Career: Jobs tab first and most prominent (count badge), other sub-tabs with icons; job description box always visible, text pasted into the link field moves to it; "Re-check fit" button per job (re-scores the saved JD against the latest vault); job status colors (saved grey, applied purple, interview amber, offer green, rejected red) with a colored card edge; "Skills employers ask for that you don't show yet" card (keyword-grouped `gaps` across analyzed jobs, "Plan it" opens the chat). Stats: Job applications section (saved/applied this period, interview rate, offers, status bars). Loading: every `busy()` button shows a spinner with step labels, plus a thin progress bar at the top. Settings → Skill tracks: add / rename / recolor / hide tracks, add / edit / hide / delete lessons (`S.tracks`, `S.tech.over`, `S.tech.hide`, all in MAPS; `applyTracks` runs inside `buildPlan`). Chat: questions (detected by `isQuestion`) go to the new `ask` action (Sonnet, structured output with an optional roadmap); "Add to Skills as a new track" turns the roadmap into a track with dated lessons; note parts in the same message are still sorted. If the function has no `ask` yet the app says so and sorts instead.
 
 Open items:
 - Lock in reminder cannot fire when the iPhone app is closed; would need a Supabase reminders table + cron push. Offer if Julia asks.
@@ -64,23 +66,13 @@ Testing notes: no real device here. Test with Playwright (Chromium preinstalled)
   1. Count skills across saved job descriptions by month and show the trend.
   2. Compare with the career vault to flag gaps and suggest additions to the Skills roadmap.
   3. AI market scan beyond saved jobs via the `assistant` Edge Function (needs a new tool; give Supabase steps).
-- 4.1 candidate, do together:
-  - Manage skill tracks in Settings: add / rename / recolor / hide tracks, add / edit / delete lessons per track, synced (tracks and lessons are hard-coded in `TRACKS` and `RAW` today; only one-off items can be added via Skills → day → "+ Add on this day").
-  - Chatbot answers questions and builds roadmaps: today `dump` forces a tool call (Haiku) so questions like "lộ trình AI/NLP?" just get filed into a notebook. Add an `ask_question` row to `ai_tools` + an `ask` action (Sonnet, structured output with an optional roadmap of lessons with due dates) in the `assistant` function; the chat shows the answer and an "Add to Skills" button that creates a new track from the roadmap. Give Julia the SQL + function code to paste.
-  - Later, the skill-demand forecast (part 2) feeds the same "add to roadmap" flow.
-- Quick skill-gap table in Career (small, no Supabase change): add up the `gaps` the AI already saved for each analyzed job, e.g. "SQL missing in 6/10 jobs". Proposed as the light version of the forecast; Julia has not confirmed.
+- Later: the skill-demand forecast (part 2) should feed the same "add to roadmap" flow as the chat roadmap (`newTrack`).
 - Lock in reminder when the iPhone app is closed: a Supabase table for the pause time + pg_cron + `notify` push after 10 min. Needs SQL + function code for Julia.
 - Lock in / Stats chart colors in app tones (pink 中文, purple Skills, plum Job search, grey-pink Other) instead of the validated green/orange. Offered, Julia has not answered.
 - Demo mode: change the "Julia's study desk" title to "JuliUp" for visitors. Asked, no answer yet.
 
-- Career tab UI (Julia reported 2026-12-04):
-  - Sub-tabs Projects / Jobs / Career vault / Monthly look faded (esp. Night). Put Jobs first and make it the most prominent (the other three are sources that feed it); restyle the whole row so it feels more dynamic.
-  - Add a job: the "paste the job description" box is hidden in a collapsed <details>, so she pastes the JD into the link field. Show the JD box openly (or one smart box that detects a URL vs pasted text).
-  - Analyze button: no loading feedback while the AI runs; add a spinner / progress state.
-
 ## Pending (done but not live / waiting on Julia)
-- Branch `claude/wizardly-cannon-infd2k` has commits not on `main`: Analyze retries once with a shorter description when the AI reply is not valid JSON. Push when Julia says so.
-- New `assistant` Edge Function code was sent to Julia (structured outputs, max_tokens 16000, fallbacks, no JD echo) to fix "AI did not return JSON". Waiting for her to deploy and test the ION job.
+- New `assistant` Edge Function code (Phase 3) was sent to Julia: structured outputs, max_tokens 16000, server-side fallbacks, no JD echo, and the new `ask` action. Until she deploys it, Analyze may still fail on long JDs and the chat cannot answer questions.
 - Speaking practice 3.11 not yet confirmed on a real iPhone.
 
 ## Decided against (don't propose again)

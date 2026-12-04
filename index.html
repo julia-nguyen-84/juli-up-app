@@ -1022,6 +1022,71 @@ body.night .scd{background:#fff}
 /* ô "Last 16 weeks": khối có khoảng cách, bo góc, dễ nhìn hơn */
 .heat{--cell:12px;gap:4px!important}
 .heat i{border-radius:3px!important}
+/* ---------- loading ---------- */
+.btn .spin,.spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none;vertical-align:-2px}
+.btn.isbusy{opacity:.92;cursor:progress}
+@keyframes spin{to{transform:rotate(360deg)}}
+#busyBar{position:fixed;left:0;right:0;top:0;height:3px;z-index:300;pointer-events:none;opacity:0;transition:opacity .2s;overflow:hidden}
+#busyBar.on{opacity:1}
+#busyBar::before{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#D6248F,#7a0150,transparent);animation:busymove 1.2s ease-in-out infinite}
+@keyframes busymove{from{left:-40%}to{left:100%}}
+@media(prefers-reduced-motion:reduce){.spin,.btn .spin{animation-duration:2s}#busyBar::before{animation-duration:3s}}
+/* ---------- Career: hàng tab ---------- */
+.crtabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.crtabs button{display:inline-flex;align-items:center;gap:6px;font:500 14px/1 var(--f-display);padding:9px 13px;border-radius:10px;cursor:pointer;
+  background:#fff;color:#34102c;border:1px solid rgba(52,16,44,.14);box-shadow:0 1px 2px rgba(52,16,44,.06);transition:transform .12s,box-shadow .15s}
+.crtabs button svg{color:#b01a78}
+.crtabs button.on{background:linear-gradient(140deg,#7a0150 0%,#5e0140 55%,#4a0133 100%);color:#fff;border-color:transparent}
+.crtabs button.on svg{color:#ffc2e2}
+.crtabs .crjobs{font-size:16.5px;font-weight:600;padding:12px 18px;border:1.5px solid #D6248F;color:#b01a78;margin-right:6px}
+.crtabs .crjobs.on{background:linear-gradient(140deg,#e0479f 0%,#D6248F 55%,#b01a78 100%);color:#fff;box-shadow:0 6px 16px rgba(214,36,143,.32)}
+.crtabs .crjobs.on svg{color:#fff}
+.crtabs .crjobs em{font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:#fdeaf3;color:#b01a78}
+.crtabs .crjobs.on em{background:rgba(255,255,255,.25);color:#fff}
+.crtabs .crjobs em:empty{display:none}
+@media(hover:hover){.crtabs button:not(.on):hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(52,16,44,.10)}}
+@media(max-width:600px){.crtabs{gap:6px}.crtabs .crjobs{flex:1 1 100%;justify-content:center;margin-right:0}.crtabs button:not(.crjobs){flex:1 1 0;justify-content:center;padding:9px 6px;font-size:13px}}
+/* ---------- Jobs: ô mô tả, trạng thái có màu ---------- */
+.jdlab{display:block;margin:10px 0 4px;font-weight:600}
+.jcard{border-left:4px solid var(--st,#8a7a86)!important}
+select.jst{font-weight:600;color:var(--st,#34102c)!important;border:1.5px solid var(--st,#e6dfe4)!important;background:#fff!important}
+.jcard select.jst{--st:inherit}
+.stpill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;color:#fff}
+/* gap table + job pipeline */
+.gaprow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(60px,1fr) auto auto;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #f4edf1;font-size:14px}
+.gaprow:first-of-type{border-top:0}
+.gapbar,.jpb{height:8px;border-radius:4px;background:#f3ecf1;overflow:hidden;display:block}
+.gapbar i{display:block;height:100%;border-radius:4px;background:#D6248F}
+.gapc,.jpc{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;min-width:34px;text-align:right}
+.jpipe{display:grid;gap:8px;margin-bottom:8px}
+.jprow{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:13.5px}
+.jpl{display:flex;align-items:center;gap:6px}.jpl i{width:9px;height:9px;border-radius:3px}
+.jpb{height:14px}.jpb b{display:block;height:100%;border-radius:4px;min-width:2px}
+@media(max-width:600px){.gaprow{grid-template-columns:minmax(0,1fr) 54px auto;}.gaprow .gapbar{display:none}}
+/* Skill tracks (Settings) */
+.trrow{border:1px solid #efe6ec;border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+.trrow.off{opacity:.6}
+.trhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trcol{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;flex:none}
+.trname{flex:1 1 160px;min-width:0;font-weight:600}
+.trcnt{white-space:nowrap}
+.trles{margin-top:8px;border-top:1px solid #f4edf1;padding-top:6px}
+.trl{display:grid;grid-template-columns:18px minmax(0,1fr) 150px auto;gap:8px;align-items:center;padding:4px 0}
+.trl.off input{opacity:.5;text-decoration:line-through}
+.trck{color:#11907a;font-weight:700;text-align:center}
+.tradd .trck{color:#D6248F}
+@media(max-width:600px){.trl{grid-template-columns:16px minmax(0,1fr) auto;row-gap:4px;padding:6px 0;border-bottom:1px solid #f6eff3}
+  .trl input[type=text]{grid-column:2 / -1}.trl input[type=date]{grid-column:2;width:auto!important;justify-self:start}.trl .trck{grid-row:1}
+  .trhead .trname{flex:1 1 calc(100% - 44px)}.trhead{row-gap:6px}.trcnt{order:9;flex-basis:100%}}
+/* chatbot: câu trả lời + lộ trình */
+.aimsg.ans{white-space:normal;max-width:92%}
+.aimsg.ans .amh{font-weight:700;margin:8px 0 2px}
+.aimsg.ans .ali{position:relative;padding-left:14px;margin:2px 0}
+.aimsg.ans .ali:not(.num)::before{content:'';position:absolute;left:3px;top:.6em;width:5px;height:5px;border-radius:50%;background:#D6248F}
+.aimsg.ans .ali.num{padding-left:0}
+.aimsg.ans .asp{height:6px}
+.airm{margin-top:10px;padding-top:8px;border-top:1px solid rgba(214,36,143,.18);display:grid;gap:6px}
+.airmh{font-size:12.5px;font-weight:600;color:#7a0150}
 </style>
 </head>
 <body>
@@ -1187,8 +1252,8 @@ body.night .scd{background:#fff}
 
   <!-- CAREER -->
   <section id="tab-career" class="hide">
-    <div class="viewtoggle crtabs" id="crTabs">
-      <button data-c="projects">Projects</button><button data-c="jobs">Jobs</button><button data-c="vault">Career vault</button><button data-c="monthly">Monthly</button>
+    <div class="crtabs" id="crTabs">
+      <button data-c="jobs" class="crjobs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 4h6a2 2 0 0 1 2 2v1h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3V6a2 2 0 0 1 2-2zm0 3h6V6H9v1zm-5 5v6h16v-6h-6v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H4z"/></svg><span>Jobs</span><em id="crJobsN"></em></button><button data-c="projects"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg>Projects</button><button data-c="vault"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM8 12h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>Career vault</button><button data-c="monthly"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 9v10h14V9H5zm2 2h4v4H7v-4z"/></svg>Monthly</button>
     </div>
     <div id="crBody"></div>
   </section>
@@ -1206,6 +1271,12 @@ body.night .scd{background:#fff}
       <h2>YouTube playlist per level</h2>
       <div id="plList"></div>
       <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="plSave">Save links</button></div>
+    </div>
+    <div class="card" id="trMgr">
+      <h2>Skill tracks</h2>
+      <p class="small muted" style="margin-top:0">Add your own tracks, rename or recolor them, hide the ones you are not doing. Lessons with a due date show up in Skills and in Today's plan on Skills days.</p>
+      <div id="trList"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="trNew" type="button">+ New track</button></div>
     </div>
     <div class="card">
       <h2>Weekly skills schedule</h2>
@@ -1232,7 +1303,7 @@ body.night .scd{background:#fff}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.0</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.1</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -1389,11 +1460,27 @@ const RAW = {
 const BASE_DUE = {};
 for (const k in RAW) RAW[k].forEach(r=>BASE_DUE[r[0]]=r[1]);
 let CURR = {}, PLAN = [];
+let TRACKS_BASE = null, TRCOL_BASE = null;
+const TRACK_PAL = ['#c2246a','#6a55d8','#11907a','#d9822b','#2c8fa3','#9b4fc0','#b01a78','#5a6fd6'];
+const liveTracks = () => Object.keys(TRACKS).filter(k=>!TRACKS[k].hidden);
+const trName = k => (TRACKS[k]||{name:k==='zh'?'Chinese':'Other'}).name;
+function applyTracks(st){ // track gốc + track tự thêm trong S.tracks (tên, màu, ẩn)
+  if (!TRACKS_BASE){ TRACKS_BASE = JSON.parse(JSON.stringify(TRACKS)); TRCOL_BASE = {...TRACK_COLOR}; }
+  for (const k of Object.keys(TRACKS)) if (!TRACKS_BASE[k]) delete TRACKS[k];
+  for (const k in TRACKS_BASE){ TRACKS[k] = {...TRACKS_BASE[k]}; TRACK_COLOR[k] = TRCOL_BASE[k]; }
+  for (const [k,v] of Object.entries(st.tracks||{})){ if (!v) continue;
+    TRACKS[k] = {...(TRACKS[k]||{}), name: v.name || (TRACKS[k]||{}).name || 'New track', hidden: !!v.hidden, custom: !TRACKS_BASE[k]};
+    TRACK_COLOR[k] = v.color || TRCOL_BASE[k] || TRACK_PAL[Object.keys(TRACKS).indexOf(k)%TRACK_PAL.length];
+    NOTE_TRACKS[k] = TRACKS[k].name; }
+}
 function buildPlan(st){
-  const due = (st && st.tech && st.tech.due) || {}, cus = (st && st.tech && st.tech.custom) || {};
+  const due = (st && st.tech && st.tech.due) || {}, cus = (st && st.tech && st.tech.custom) || {}, over = (st && st.tech && st.tech.over) || {}, hide = (st && st.tech && st.tech.hide) || {};
+  if (st) applyTracks(st);
+  const off = k => TRACKS[k] && TRACKS[k].hidden;
   CURR = {};
-  for (const k in RAW) CURR[k] = RAW[k].map(([id,d0,t,u,d])=>({id, due:due[id]||d0, t, u, d, track:k}));
-  for (const [id,c] of Object.entries(cus)){ if (!c || !c.t) continue; const k = CURR[c.track] ? c.track : 'job'; CURR[k].push({id, due:c.due, t:c.t, u:c.u||'', d:c.d||'', track:k, min:c.min||60, custom:true}); }
+  for (const k in RAW) if (!off(k)) CURR[k] = RAW[k].filter(r=>!hide[r[0]]).map(([id,d0,t,u,d])=>({id, due:due[id]||d0, t:(over[id]&&over[id].t)||t, u, d, track:k}));
+  for (const k in TRACKS) if (!CURR[k] && !off(k)) CURR[k] = [];
+  for (const [id,c] of Object.entries(cus)){ if (!c || !c.t || hide[id]) continue; if (off(c.track)) continue; const k = CURR[c.track] ? c.track : 'job'; CURR[k].push({id, due:c.due, t:c.t, u:c.u||'', d:c.d||'', track:k, min:c.min||60, custom:true}); }
   for (const k in CURR) CURR[k].sort((a,b)=>a.due.localeCompare(b.due));
   PLAN = Object.values(CURR).flat().sort((a,b)=>a.due.localeCompare(b.due));
 }
@@ -1474,14 +1561,14 @@ function migrateNotes(x){
     parts.forEach(([k])=>delete E[k]);
   }
 }
-function normalize(x){ x.sessions=x.sessions||{}; x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly']) x.career[k]=x.career[k]||{}; return x; }
+function normalize(x){ x.sessions=x.sessions||{}; x.tracks=x.tracks||{}; x.tech=x.tech||{}; x.tech.over=x.tech.over||{}; x.tech.hide=x.tech.hide||{}; x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly']) x.career[k]=x.career[k]||{}; return x; }
 normalize(S);
 let snap = JSON.stringify(S);
 function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Could not save data'); } }
 function save(){ stampChanges(JSON.parse(snap), S); saveLocal(); scheduleSync(); }
 
 /* ---- đánh dấu thời gian thay đổi để gộp dữ liệu giữa các máy ---- */
-const MAPS = {ses:x=>x.sessions, prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
+const MAPS = {trk:x=>x.tracks, tov:x=>x.tech&&x.tech.over, thd:x=>x.tech&&x.tech.hide, ses:x=>x.sessions, prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
 const J = v => JSON.stringify(v);
 const noT = o => { const c={...o}; delete c.t; delete c.ts; return J(c); };
 function stampChanges(prev, cur){
@@ -1908,7 +1995,7 @@ function renderToday(){
       tag='<span class="tag zh">中文</span>'; title=zhLabel(it); desc=zhDesc(it); url = it.ph==='learn' ? zhLink(it.lv,it.n,'learn') : '';
     } else {
       const m = it.id ? modById(it.id) : null;
-      tag=`<span class="tag tech">${esc(TRACKS[it.track].name)}</span>`;
+      tag=`<span class="tag tech">${esc(trName(it.track))}</span>`;
       title = m ? m.t : 'Roadmap finished: review or pick your own lesson';
       desc = m ? [m.d, (m.due<TODAY && !it.done ? '<span style="color:var(--zh);font-weight:600">overdue · </span>' : '') + 'due ' + dmy(m.due)].filter(Boolean).join(' · ') : ''; url = m ? m.u : '';
     }
@@ -2060,7 +2147,7 @@ function renderOverview(){
   const doneN = inMonth.filter(m=>S.tech.done[m.id]).length, lateN = inMonth.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
   const pos = k => (Math.max(0, Math.min(dim, dnum(k)-dnum(first)))/dim*100);
   // spans per track
-  const spans = Object.keys(TRACKS).map(k=>{
+  const spans = liveTracks().filter(k=>CURR[k]).map(k=>{
     const items = CURR[k].filter(m=>START[m.id]<=last && m.due>=first);
     if (!items.length) return '';
     const st = items.map(m=>START[m.id]).sort()[0], en = items.map(m=>m.due).sort().at(-1);
@@ -2087,7 +2174,7 @@ function renderOverview(){
   const selHtml = ovSel.slice(0,7)===ym ? `<div class="ov-day"><div class="small" style="font-weight:600;margin-bottom:4px">${selItems.length?`${selItems.length} due · ~${fmtMin(selMin)} · `:''}Due ${new Date(dnum(ovSel)*864e5).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}</div>${
     selItems.length ? selItems.map(m=>`<div class="ovrow"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${TRACK_COLOR[m.track]};flex:none"></i><span class="small" style="flex:1;min-width:0">${S.tech.done[m.id]?'<s>':''}${esc(m.t)}${S.tech.done[m.id]?'</s>':''} <span class="muted">· ${esc(TRACKS[m.track].name)} · ~${fmtMin(modMin(m))}</span></span><input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline">${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>`).join('') : '<div class="small muted">Nothing due this day.</div>'}
     <div class="ovadd ${ovAdding===ovSel?'':'hide'}" id="ovAdd"><input type="text" id="ovT" placeholder="What needs doing? e.g. Draft case study outline">
-      <select id="ovTr">${Object.entries(TRACKS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}</select>
+      <select id="ovTr">${liveTracks().map(k=>[k,TRACKS[k]]).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}</select>
       <select id="ovMin"><option value="30">30 min</option><option value="60" selected>1h</option><option value="90">1h 30m</option><option value="120">2h</option><option value="180">3h</option></select>
       <button class="btn sm" id="ovSave">Add</button></div>
     ${ovAdding===ovSel?'':`<button class="btn ghost sm" id="ovOpen" style="margin-top:8px">+ Add on this day</button>`}
@@ -2158,7 +2245,7 @@ function renderRoad(){
   const plannedIds = new Set((S.days[TODAY]?.items||[]).map(i=>i.id).filter(Boolean));
   const modRow = (m, showTrack) => `<div class="mod ${S.tech.done[m.id]?'done':''}">
         <input type="checkbox" data-m="${m.id}" ${S.tech.done[m.id]?'checked':''} style="margin-top:3px">
-        <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]};color:#fff">${esc(TRACKS[m.track].name)}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due</span> <input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline"> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
+        <div style="flex:1"><div class="mt">${showTrack?`<span class="tag tech" style="background:${TRACK_COLOR[m.track]};color:#fff">${esc(trName(m.track))}</span>`:''}${esc(m.t)}</div><div class="md"><span style="${!S.tech.done[m.id]&&m.due<TODAY?'color:var(--zh);font-weight:600':''}">due</span> <input type="date" class="duein" data-due="${m.id}" value="${m.due}" title="Change deadline"> · ~${fmtMin(modMin(m))}${m.d?' · '+esc(m.d):''}</div></div>
         <div class="row">${m.u?`<a class="btn sm" target="_blank" rel="noopener" href="${esc(m.u)}">Open</a>`:''}
         ${!S.tech.done[m.id] && !plannedIds.has(m.id)?`<button class="btn ghost sm" data-add="${m.id}" data-tr="${m.track}">+ Today</button>`:''}${m.custom?`<button class="x" data-delc="${m.id}" title="Delete">×</button>`:''}</div>
       </div>`;
@@ -2168,7 +2255,7 @@ function renderRoad(){
       ${roadView==='date'?`<label class="small muted" style="margin-left:auto"><input type="checkbox" id="hideDone" ${hideDone?'checked':''}> hide done</label>`:''}</div>`;
   let body = '';
   if (roadView==='track'){
-    body = Object.entries(TRACKS).map(([k,tr])=>{
+    body = liveTracks().filter(k=>CURR[k]).map(k=>[k,TRACKS[k]]).map(([k,tr])=>{
       const mods = CURR[k]; const done = mods.filter(m=>S.tech.done[m.id]).length;
       const late = mods.filter(m=>!S.tech.done[m.id] && m.due<TODAY).length;
       const last = mods.length ? dmy(mods[mods.length-1].due) : '';
@@ -2296,7 +2383,7 @@ function renderSync(){
   if (window.renderPush) renderPush();
 }
 function renderSettings(){
-  renderSync(); renderPush();
+  renderSync(); renderPush(); renderTracksMgr();
   const cur = currentLesson() || {lv:5,n:36};
   document.getElementById('sLv').innerHTML = [2,3,4,5].map(l=>`<option ${l===cur.lv?'selected':''}>${l}</option>`).join('');
   document.getElementById('sLesson').value = cur.n;
@@ -2315,6 +2402,61 @@ function renderAll(){
 
 /* ================== STATS / REPORT ================== */
 const CAT = {zh:{name:'中文', c:'#c2246a'}, skills:{name:'Skills', c:'#6a55d8'}, job:{name:'Job search', c:'#11907a'}};
+/* ---- quản lý track (Settings) ---- */
+let trOpen = null;
+function trLessons(k){ // mọi bài của track, kể cả bài đã ẩn
+  const hide=S.tech.hide||{}, over=S.tech.over||{}, due=S.tech.due||{};
+  const base=(RAW[k]||[]).map(([id,d0,t])=>({id, t:(over[id]&&over[id].t)||t, due:due[id]||d0, hidden:!!hide[id], custom:false}));
+  const cus=Object.entries(S.tech.custom||{}).filter(([,c])=>c&&c.t&&c.track===k).map(([id,c])=>({id, t:c.t, due:c.due, min:c.min, hidden:!!hide[id], custom:true}));
+  return base.concat(cus).sort((a,b)=>a.due.localeCompare(b.due));
+}
+function trSet(k, patch){ S.tracks[k]={...(S.tracks[k]||{}), ...patch}; save(); renderAll(); renderTracksMgr(); }
+function renderTracksMgr(){
+  const box=document.getElementById('trList'); if(!box) return;
+  const keys=Object.keys(TRACKS);
+  box.innerHTML=keys.map(k=>{ const t=TRACKS[k], L=trLessons(k), live=L.filter(x=>!x.hidden), dn=live.filter(x=>S.tech.done[x.id]).length, open=trOpen===k;
+    return `<div class="trrow${t.hidden?' off':''}${open?' open':''}">
+      <div class="trhead"><input type="color" class="trcol" data-trcol="${k}" value="${TRACK_COLOR[k]||'#9b4fc0'}" title="Color">
+        <input type="text" class="trname" data-trname="${k}" value="${esc(t.name)}" aria-label="Track name">
+        <span class="small muted trcnt">${live.length} lesson${live.length===1?'':'s'}${dn?` · ${dn} done`:''}${t.hidden?' · hidden':''}</span>
+        <button class="btn ghost sm" type="button" data-tropen="${k}">${open?'Close':'Lessons'}</button>
+        <button class="btn ghost sm" type="button" data-trhide="${k}">${t.hidden?'Show':'Hide'}</button>
+        ${t.custom?`<button class="btn ghost sm" type="button" data-trdel="${k}">Delete</button>`:''}</div>
+      ${open?`<div class="trles">${L.map(x=>`<div class="trl${x.hidden?' off':''}"><span class="trck">${S.tech.done[x.id]?'✓':''}</span>
+          <input type="text" data-tlt="${x.id}" data-tc="${x.custom?1:0}" value="${esc(x.t)}" aria-label="Lesson title">
+          <input type="date" data-tld="${x.id}" value="${x.due}" aria-label="Due date">
+          ${x.custom?`<button class="x" type="button" data-tldel="${x.id}" title="Delete lesson">×</button>`:`<button class="btn ghost sm" type="button" data-tlhide="${x.id}">${x.hidden?'Show':'Hide'}</button>`}</div>`).join('')||'<p class="small muted">No lessons yet.</p>'}
+        <div class="trl tradd"><span class="trck">+</span><input type="text" id="trAddT" placeholder="New lesson, e.g. Intro to NLP: tokenization"><input type="date" id="trAddD" value="${(()=>{ const last=L.filter(x=>x.due>=TODAY).pop(); return last?addDays(last.due,2):addDays(TODAY,1); })()}"><button class="btn sm" type="button" id="trAdd">Add</button></div>
+      </div>`:''}</div>`; }).join('');
+  const $q=sel=>box.querySelectorAll(sel);
+  $q('[data-trcol]').forEach(i=>i.onchange=()=>trSet(i.dataset.trcol,{color:i.value}));
+  $q('[data-trname]').forEach(i=>{ i.onblur=()=>{ const v=i.value.trim(); if(v && v!==TRACKS[i.dataset.trname].name) trSet(i.dataset.trname,{name:v}); }; enterTo(i,()=>i.blur()); });
+  $q('[data-tropen]').forEach(b=>b.onclick=()=>{ trOpen = trOpen===b.dataset.tropen ? null : b.dataset.tropen; renderTracksMgr(); });
+  $q('[data-trhide]').forEach(b=>b.onclick=()=>{ const k=b.dataset.trhide; trSet(k,{hidden:!TRACKS[k].hidden}); toast(TRACKS[k].hidden?'Track hidden':'Track shown'); });
+  $q('[data-trdel]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.trdel, n=trLessons(k).filter(x=>x.custom).length;
+    if(!await askConfirm(`Delete the track "${TRACKS[k].name}"${n?` and its ${n} lesson${n>1?'s':''}`:''}?`)) return;
+    Object.keys(S.tech.custom).forEach(id=>{ if(S.tech.custom[id].track===k){ delete S.tech.custom[id]; delete S.tech.done[id]; } }); delete S.tracks[k]; if(trOpen===k) trOpen=null; save(); renderAll(); renderTracksMgr(); toast('Track deleted'); });
+  $q('[data-tlt]').forEach(i=>{ i.onblur=()=>{ const id=i.dataset.tlt, v=i.value.trim(); if(!v) return;
+      if(i.dataset.tc==='1'){ if(S.tech.custom[id].t!==v){ S.tech.custom[id]={...S.tech.custom[id], t:v}; save(); renderAll(); } }
+      else { const orig=((Object.values(RAW).flat().find(r=>r[0]===id))||[])[2]; const cur=(S.tech.over[id]||{}).t||orig; if(v!==cur){ if(v===orig) delete S.tech.over[id]; else S.tech.over[id]={t:v}; save(); renderAll(); } } };
+    enterTo(i,()=>i.blur()); });
+  $q('[data-tld]').forEach(i=>i.onchange=()=>{ const id=i.dataset.tld, d=i.value; if(!d) return;
+    if(S.tech.custom[id]){ S.tech.custom[id]={...S.tech.custom[id], due:d}; } else { const orig=BASE_DUE[id]; if(orig===d) delete S.tech.due[id]; else S.tech.due[id]=d; } save(); renderAll(); renderTracksMgr(); });
+  $q('[data-tlhide]').forEach(b=>b.onclick=()=>{ const id=b.dataset.tlhide; if(S.tech.hide[id]) delete S.tech.hide[id]; else S.tech.hide[id]=1; save(); renderAll(); renderTracksMgr(); });
+  $q('[data-tldel]').forEach(b=>b.onclick=async()=>{ if(!await askConfirm('Delete this lesson?')) return; delCustom(b.dataset.tldel); renderTracksMgr(); });
+  const add=document.getElementById('trAdd'); if(add){ const go=()=>{ const t=document.getElementById('trAddT').value.trim(), d=document.getElementById('trAddD').value; if(!t||!d) return;
+      S.tech.custom['c'+uid()]={t, track:trOpen, due:d, min:60}; save(); renderAll(); renderTracksMgr(); setTimeout(()=>{ const x=document.getElementById('trAddT'); x&&x.focus(); },30); };
+    add.onclick=go; enterTo(document.getElementById('trAddT'),go); }
+}
+function newTrack(name, lessons){ // lessons: [{title, week, minutes, url, note}] -> bài có hạn chót, bắt đầu từ thứ Hai tới
+  const id='u'+uid(); S.tracks[id]={name, color:TRACK_PAL[(Object.keys(TRACKS).length)%TRACK_PAL.length]};
+  if (lessons && lessons.length){ let mon=addDays(TODAY,1); while(wday(mon)!==1) mon=addDays(mon,1); const perWeek={};
+    lessons.forEach(x=>{ const w=Math.max(1,+x.week||1), i=perWeek[w]=(perWeek[w]||0)+1; const due=addDays(mon,(w-1)*7+Math.min(i-1,4));
+      S.tech.custom['c'+uid()]={t:String(x.title||'Lesson').slice(0,160), track:id, due, min:Math.max(15,Math.min(240,+x.minutes||60)), u:x.url||'', d:x.note||''}; }); }
+  save(); renderAll(); return id;
+}
+document.getElementById('trNew').onclick=async()=>{ const v=await askText('New track',[{label:'Name',placeholder:'e.g. NLP & AI, Python, Portfolio'}]); const n=(v&&v[0]||'').trim(); if(!n) return;
+  trOpen=newTrack(n); renderTracksMgr(); toast('Track added. Now add its lessons.'); };
 /* ================== LOCK IN: đồng hồ học ==================
    Mỗi buổi: S.sessions[id] = {sub, note, d:'YYYY-MM-DD' (ngày bắt đầu), segs:[[start,end|0]...], st:'run'|'pause'|'done', ps (lúc bắt đầu nghỉ), rem (số lần đã nhắc), e}
    Thời gian học = tổng các đoạn segs (đoạn đang chạy tính tới bây giờ). */
@@ -2322,8 +2464,9 @@ const LK_PAUSE = 10*60*1000;
 const LKC = {zh:{name:'中文',c:'#c2246a'}, skills:{name:'Skills',c:'#6a55d8'}, job:{name:'Job search',c:'#11907a'}, other:{name:'Other',c:'#d9822b'}};
 const LK_ORDER = ['zh','skills','job','other'];
 const LK_SHORT = {zh:'中文', ga4:'GA4', sql:'SQL', growth:'A/B & growth', ai:'AI', crm:'CRM', job:'Job search', proj:'Project', other:'Other'};
-const lkSubs = () => [['zh','中文'], ...Object.keys(TRACKS).map(k=>[k, LK_SHORT[k]||TRACKS[k].name]), ['other','Other']];
-const lkName = k => LK_SHORT[k] || (TRACKS[k] ? TRACKS[k].name : 'Other');
+const lkShort = k => (S.tracks&&S.tracks[k]&&S.tracks[k].name) || LK_SHORT[k] || (TRACKS[k] ? TRACKS[k].name : 'Other');
+const lkSubs = () => [['zh','中文'], ...liveTracks().map(k=>[k, lkShort(k)]), ['other','Other']];
+const lkName = k => k==='zh'||k==='other' ? LK_SHORT[k] : lkShort(k);
 const lkCat = k => k==='zh' ? 'zh' : k==='job' ? 'job' : (TRACKS[k] ? 'skills' : 'other');
 const sesMs = (x, now=Date.now()) => (x.segs||[]).reduce((a,g)=>a+Math.max(0,(g[1]||now)-g[0]),0);
 const lkActive = () => { for (const [id,x] of Object.entries(S.sessions||{})) if (x && x.st!=='done') return [id,x]; return null; };
@@ -2614,6 +2757,7 @@ function renderStats(){
       <div class="snav"><button class="btn ghost sm" id="rvPrev">‹</button><b>${label}</b><button class="btn ghost sm" id="rvNext" ${RV.off>=0?'disabled':''}>›</button></div>
     </div>
     ${studyTimeHtml(r, pr)}
+    ${jobPipelineHtml(r)}
     <h3 class="sh3">Lessons and tasks</h3>
     <p class="ssum">${summary}</p>
     <div class="kpis">
@@ -3502,9 +3646,11 @@ function seedDemo(){
       logs:{l1:{d:d(-40), x:'Wrote hypothesis and success metric.', ts:ts(-40)}, l2:{d:d(-25), x:'Presented results to the class.', ts:ts(-25)}}}
   };
   c.jobs = {
-    jd1:{url:'https://example.com/jobs/1', title:'Marketing Analytics Intern', company:'Sample Co.', note:'Likes SQL + GA4', status:'applied', added:d(-5), applied:d(-4)},
-    jd2:{url:'https://example.com/jobs/2', title:'CRM Executive', company:'Demo Retail', note:'', status:'saved', added:d(-1)},
-    jd3:{url:'https://example.com/jobs/3', title:'Growth Marketing Trainee', company:'Example Labs', note:'Second round next week', status:'interview', added:d(-12), applied:d(-11)}
+    jd1:{url:'https://example.com/jobs/1', title:'Marketing Analytics Intern', company:'Sample Co.', note:'Likes SQL + GA4', status:'applied', added:d(-5), applied:d(-4), fit:68, summary:'Support the team with weekly reporting and campaign analysis.', matches:['GA4 basics','Campaign reporting'], gaps:['Advanced SQL for reporting','Looker Studio dashboards'], jd:'Sample job description for the demo.'},
+    jd2:{url:'https://example.com/jobs/2', title:'CRM Executive', company:'Demo Retail', note:'', status:'saved', added:d(-1), fit:61, summary:'Run email and app campaigns for a retail brand.', matches:['Email marketing'], gaps:['Hands-on Salesforce or HubSpot','A/B testing of email journeys','SQL to build segments'], jd:'Sample job description for the demo.'},
+    jd3:{url:'https://example.com/jobs/3', title:'Growth Marketing Trainee', company:'Example Labs', note:'Second round next week', status:'interview', added:d(-12), applied:d(-11), fit:74, summary:'Rotate across growth, CRM and analytics teams.', matches:['Content strategy','Funnel tracking'], gaps:['Experimentation / A/B tests','Python or SQL'], jd:'Sample job description for the demo.'},
+    jd4:{url:'https://example.com/jobs/4', title:'Social Media Analyst', company:'Sample Agency', note:'', status:'rejected', added:d(-30), applied:d(-28), fit:55, matches:['Social reporting'], gaps:['Tableau or Power BI','Paid social (Meta ads)'], jd:'Sample job description for the demo.'},
+    jd5:{url:'https://example.com/jobs/5', title:'Lifecycle Marketing Associate', company:'Demo Fintech', note:'', status:'applied', added:d(-8), applied:d(-6), fit:70, matches:['Email flows'], gaps:['Braze or another CRM tool','SQL'], jd:'Sample job description for the demo.'}
   };
   c.vault = {base:{x:'Sample CV (demo)\n\nAlex Demo, marketing student.\nSkills: GA4, SQL basics, email marketing, content planning.\nExperience: social media assistant at a sample company (6 months).', ts:ts(-30)},
     v1:{x:'Ran a sample Instagram campaign that grew followers by 15% in 2 months.', ts:ts(-20)}};
@@ -3525,7 +3671,7 @@ migrate(); renderAll();
 if (DEMO){
   const OK_IN = '#sbEmail,#sbPass,#nbSearch,#hideDone,#tShowDone,#mSel,#wbPy';
   const LOCK_IN = 'input,textarea,select,[contenteditable]';
-  const LOCK_BTN = ['#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
+  const LOCK_BTN = ['#trMgr button','#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
     '#ovSave','#ovOpen','#syncBtn','#replan','#reset','#exp','#wReset','#pTpl','#pReset','#pRen','#pQ','#pNudge','#pLi','#pDescAI','#pDel','#nbRename','#nbNew','#nbDel',
     '#pushOn','#pushTest','#pushOff','#aiFab','#aiPanel','label:has(#imp)','[data-add]','[data-delc]','[data-tdel]','[data-vdel]','[data-ldel]','[data-msk]','[data-jdel]',
     '[data-jan]','[data-jtail]','[data-edit]','[data-nbl]'].join(',');
@@ -3650,7 +3796,17 @@ async function ai(action, body){
   if (!r.ok || d.error) throw new Error(d.error || d.message || ('AI error '+r.status));
   return d;
 }
-function busy(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l=btn.textContent; btn.textContent=label||'Thinking...'; btn.disabled=true; } else { btn.textContent=btn.dataset.l||btn.textContent; btn.disabled=false; } }
+let BUSY_N=0;
+function busyBar(on){ BUSY_N=Math.max(0,BUSY_N+(on?1:-1)); let b=document.getElementById('busyBar'); if(!b){ b=document.createElement('div'); b.id='busyBar'; document.body.appendChild(b); } b.classList.toggle('on', BUSY_N>0); }
+// busy(nút, true, 'Chữ' hoặc ['Bước 1…','Bước 2…']) : vòng xoay trong nút, chữ đổi mỗi 4 giây, thanh chạy trên đầu trang
+function busy(btn, on, label){ if(!btn) return;
+  if(on){ if(btn.dataset.busy) return; btn.dataset.busy='1'; btn.dataset.l=btn.innerHTML; const steps=[].concat(label||'Thinking…'); let i=0;
+    const draw=()=>{ btn.innerHTML=`<span class="spin" aria-hidden="true"></span><span>${esc(steps[Math.min(i,steps.length-1)])}</span>`; };
+    draw(); btn.disabled=true; btn.classList.add('isbusy'); btn.setAttribute('aria-busy','true'); busyBar(true);
+    if(steps.length>1) btn._bt=setInterval(()=>{ if(i<steps.length-1){ i++; draw(); } }, 4000);
+  } else { if(!btn.dataset.busy) return; clearInterval(btn._bt); delete btn.dataset.busy; btn.innerHTML=btn.dataset.l||btn.innerHTML; btn.disabled=false; btn.classList.remove('isbusy'); btn.removeAttribute('aria-busy'); busyBar(false); }
+}
+function busyOld(btn, on, label){ if(!btn) return; if(on){ btn.dataset.l=btn.textContent; btn.textContent=label||'Thinking...'; btn.disabled=true; } else { btn.textContent=btn.dataset.l||btn.textContent; btn.disabled=false; } }
 function itemTitle(it){
   if (it.kind==='daily') return (DAILY.find(d=>d.id===it.id)||{}).t||it.id;
   if (it.kind==='zh') return zhLabel(it);
@@ -3684,21 +3840,41 @@ const TOOL_RUN = {
   add_job: i => { C().jobs['j'+uid()] = {url:i.url||'', title:i.title||'', company:i.company||'', note:i.note||'', status:'saved', added:TODAY}; return `Job saved: ${[i.title,i.company].filter(Boolean).join(' · ')||i.url||'new job'}`; },
   add_idea: i => { const b=findOrMakeBook('Ideas'); appendPage(b, i.text); return 'Idea → Ideas notebook'; },
 };
+const isQuestion = t => /[?？]\s*$/.test(t) || /(lộ trình|roadmap|làm sao|làm thế nào|thế nào|nên học|nên làm|có nên|là gì|giải thích|gợi ý|tư vấn|giúp (t|mình|tôi|em)\b|how (do|can|should|to)|what is|what are|should i|explain|recommend|plan for)/i.test(t) || /(ko|không|hông|hok|chưa|nhỉ|ạ)\s*[?？.]?\s*$/i.test(t);
 async function runDump(){
   const ta=document.getElementById('dumpText'), out=document.getElementById('dumpOut'), btn=document.getElementById('dumpGo');
   const text=ta.value.trim(); if(!text) return;
   aiPush('me', text); ta.value=''; ta.style.height='';
-  busy(btn,true,'...'); out.textContent='';
+  if (isQuestion(text)) return runAsk(text);
+  return runSort(text);
+}
+async function runAsk(text){
+  const btn=document.getElementById('dumpGo'); busy(btn,true,['Thinking…','Writing the answer…','Almost done…']);
+  try{
+    const hist=AIL.slice(-7,-1).map(m=>`${m.who==='me'?'Julia':'Assistant'}: ${String(m.text).slice(0,600)}`).join('\n');
+    const d=await ai('ask',{question:text, history:hist, context:{today:TODAY, weekday:new Date().toLocaleDateString('en-GB',{weekday:'long'}),
+      tracks:liveTracks().map(k=>TRACKS[k].name), goal:GOAL.title+' · target roles: '+GOAL.tiers.map(t=>t[1]).join(', '), week:S.week, vault:vaultText().slice(0,4000)}});
+    aiPush('ai', d.answer||'(no answer)', {ans:1, rm:(d.roadmap&&(d.roadmap.lessons||[]).length)?d.roadmap:null});
+    if (d.to_sort && d.to_sort.trim()) await runSort(d.to_sort.trim(), true);
+  }catch(e){
+    if (/unknown action/i.test(e.message)){ aiPush('err','To get answers and learning plans, update the "assistant" function on Supabase (Julia: ask Claude Code for the latest assistant.ts). Sorting the note instead.'); await runSort(text, true); }
+    else aiPush('err', e.message);
+  }
+  busy(btn,false);
+}
+async function runSort(text, quiet){
+  const ta=document.getElementById('dumpText'), out=document.getElementById('dumpOut'), btn=document.getElementById('dumpGo');
+  if(!quiet) busy(btn,true,'Sorting…'); out.textContent='';
   try{
     const d = await ai('dump', {text, context:{today:TODAY, weekday:new Date().toLocaleDateString('en-GB',{weekday:'long'}),
       notebooks:Object.values(S.nb.books).map(b=>b.name), projects:Object.values(C().projects).map(p=>p.name),
-      tracks:Object.entries(TRACKS).map(([k,v])=>k+' ('+v.name+')').concat('zh (Chinese)','other')}});
+      tracks:liveTracks().map(k=>k+' ('+TRACKS[k].name+')').concat('zh (Chinese)','other')}});
     const lines = (d.calls||[]).map(c => TOOL_RUN[c.name] ? '✓ '+TOOL_RUN[c.name](c.input||{}) : '• Not supported yet: '+c.name);
     if (!lines.length) lines.push('Nothing to sort. Try adding a bit more detail.');
     save(); renderAll();
     aiPush('ai', lines.join('\n'));
-  }catch(e){ aiPush('err', e.message); if(!ta.value) ta.value=text; }
-  busy(btn,false);
+  }catch(e){ aiPush('err', e.message); if(!quiet && !ta.value) ta.value=text; }
+  if(!quiet) busy(btn,false);
 }
 
 /* ================== CAREER TAB ================== */
@@ -3731,10 +3907,12 @@ Skills shown: (for CV: analysis, storytelling, stakeholder work...)
 Links / files: (Drive link to report, slides, code)`;
 const DOC_KINDS = ['Report','Workflow / process','System / tool','Campaign','Presentation','Certificate','Other'];
 const STATUS = {saved:'Saved', applied:'Applied', interview:'Interview', offer:'Offer', rejected:'Rejected'};
+const STATUS_C = {saved:'#8a7a86', applied:'#6a55d8', interview:'#d9822b', offer:'#11907a', rejected:'#c0392b'};
 const PSTATUS = {active:'Active', paused:'Paused', done:'Done'};
 
 function renderCareer(){
   document.querySelectorAll('#crTabs button').forEach(b=>{ b.classList.toggle('on', b.dataset.c===crView); b.onclick=()=>{ crView=b.dataset.c; crProj=null; try{localStorage.setItem(LS+'_cr',crView);}catch(e){} renderCareer(); }; });
+  const jn=Object.values(C().jobs||{}).filter(j=>j.status!=='rejected').length, je=document.getElementById('crJobsN'); if(je) je.textContent=jn||'';
   const body=document.getElementById('crBody');
   ({projects:renderProjects, jobs:renderJobs, vault:renderVault, monthly:renderMonthly})[crView](body);
 }
@@ -3805,62 +3983,124 @@ function renderProject(body, id){
     t.value=(t.value.trim()?t.value.trim()+'\n\n':'')+PROJ_TPL; t.focus(); t.setSelectionRange(t.value.indexOf(':')+2, t.value.indexOf(':')+2); setProj(id,{desc:t.value}); };
   $('pDescAI').onclick=async()=>{ const b=$('pDescAI'); setProj(id,{desc:$('pDesc').value}); const q=C().projects[id];
     if(!logsText(q)&&!q.desc){ toast('Add a few log entries first'); return; }
-    busy(b,true,'Writing...'); try{ const d=await ai('project_desc',{name:q.name, kind:q.kind, desc:q.desc, logs:logsText(q)}); setProj(id,{desc:d.text}); renderCareer(); toast('Draft ready: edit it as you like'); }catch(e){ toast(e.message); } busy(b,false); };
+    busy(b,true,['Reading your log…','Writing…']); try{ const d=await ai('project_desc',{name:q.name, kind:q.kind, desc:q.desc, logs:logsText(q)}); setProj(id,{desc:d.text}); renderCareer(); toast('Draft ready: edit it as you like'); }catch(e){ toast(e.message); } busy(b,false); };
   $('pQ').onclick=async()=>{ const b=$('pQ'); const q=C().projects[id]; busy(b,true); try{ const d=await ai('reflect_questions',{name:q.name, desc:q.desc, logs:logsText(q)}); setProj(id,{refl:{...(q.refl||{}), q:d.questions||[], a:[], nudges:[]}}); renderCareer(); }catch(e){ toast(e.message); } busy(b,false); };
   $('pNudge').onclick=async()=>{ const b=$('pNudge'); setProj(id,{refl:{...(C().projects[id].refl||{}), text:$('pRefl').value}}); const q=C().projects[id], r=q.refl||{};
     busy(b,true); try{ const d=await ai('reflect_nudge',{name:q.name, qa:(r.q||[]).map((x,i)=>({q:x,a:(r.a||[])[i]})), draft:r.text}); setProj(id,{refl:{...r, nudges:d.nudges||[]}}); renderCareer(); }catch(e){ toast(e.message); } busy(b,false); };
   $('pLi').onclick=async()=>{ const b=$('pLi'); const q=C().projects[id]; if(!q.desc){ toast('Write the description first'); return; }
-    busy(b,true,'Drafting...'); try{ const d=await ai('linkedin',{name:q.name, kind:q.kind, desc:q.desc, reflection:(q.refl||{}).text}); setProj(id,{li:d.text}); renderCareer(); }catch(e){ toast(e.message); } busy(b,false); };
+    busy(b,true,['Drafting…','Polishing…']); try{ const d=await ai('linkedin',{name:q.name, kind:q.kind, desc:q.desc, reflection:(q.refl||{}).text}); setProj(id,{li:d.text}); renderCareer(); }catch(e){ toast(e.message); } busy(b,false); };
   const cp=$('pLiCopy'); if(cp) cp.onclick=()=>{ navigator.clipboard.writeText($('pLiText').value).then(()=>toast('Copied')); };
 }
 
 /* ---- jobs ---- */
 const BOOKMARKLET = "javascript:window.open('https://julia-nguyen-84.github.io/juli-up-app/#job='+encodeURIComponent(location.href))";
 let jobPrefill = '';
+/* ---- kỹ năng còn thiếu: cộng dồn "gaps" AI đã lưu ở từng job ---- */
+const SKILL_KW = [['SQL',/\bsql\b/],['Python',/\bpython\b/],['R',/\b(r programming|in r\b|\br\b(?= ?(and|or|,)))/],['Excel',/\bexcel|spreadsheet/],
+  ['GA4 / Google Analytics',/\bga4\b|google analytics/],['Tag Manager',/tag manager|\bgtm\b/],['Looker / BI dashboards',/looker|tableau|power ?bi|dashboard/],
+  ['A/B testing',/a\/b|ab test|experiment/],['CRM tools (Salesforce, HubSpot…)',/\bcrm\b|salesforce|hubspot|braze|klaviyo|marketo/],['Email & lifecycle',/email|lifecycle|retention|crm campaign/],
+  ['Paid ads (Meta, Google)',/paid (social|search|media|ads)|meta ads|google ads|facebook ads|\bsem\b|ppc|performance marketing/],['SEO',/\bseo\b/],
+  ['Data analysis',/data analy|analytical|statistic|quantitative/],['Marketing automation',/automation|zapier|workflow/],['AI tools',/\bai\b|llm|machine learning|genai|generative/],
+  ['Mandarin',/mandarin|chinese/],['Stakeholder management',/stakeholder/],['Project management',/project manage|agile|scrum/],['Copywriting & content',/copywrit|content (strategy|creation|marketing)/],
+  ['Singapore work experience',/singapore (experience|market)|local experience/],['Years of experience',/\d\+? ?years?/],['B2B / SaaS',/\bb2b\b|saas/],['E-commerce',/e-?commerce|marketplace/]];
+function gapStats(){
+  const jobs=Object.entries(C().jobs||{}).filter(([,j])=>(j.gaps||[]).length);
+  const map={};
+  jobs.forEach(([id,j])=>{ const seen=new Set();
+    (j.gaps||[]).forEach(g=>{ const low=String(g).toLowerCase(); const hits=SKILL_KW.filter(([,re])=>re.test(low)).map(([n])=>n);
+      (hits.length?hits:['Other: '+String(g).replace(/^(no |limited |lacks? |missing )/i,'').slice(0,60)]).forEach(n=>{ if(seen.has(n)) return; seen.add(n); (map[n]=map[n]||{n, jobs:[], ex:g}).jobs.push(j.title||'Untitled'); }); }); });
+  return {total:jobs.length, rows:Object.values(map).sort((a,b)=>b.jobs.length-a.jobs.length || a.n.localeCompare(b.n))};
+}
+function gapCard(){
+  const g=gapStats(); if(!g.total) return '';
+  const top=g.rows.filter(r=>!r.n.startsWith('Other:')).slice(0,8), other=g.rows.filter(r=>r.n.startsWith('Other:'));
+  const row=r=>{ const pct=Math.round(r.jobs.length/g.total*100); return `<div class="gaprow" title="${esc(r.jobs.join(' · '))}"><span class="gapn">${esc(r.n.replace(/^Other: /,''))}</span>
+      <span class="gapbar"><i style="width:${Math.max(6,pct)}%"></i></span><span class="gapc">${r.jobs.length}/${g.total}</span>
+      <button class="btn ghost sm" data-gplan="${esc(r.n.replace(/^Other: /,''))}" title="Ask the assistant for a learning plan">Plan it</button></div>`; };
+  return `<div class="card"><h2>Skills employers ask for that you don't show yet <span class="small muted" style="font-weight:400">from ${g.total} analyzed job${g.total>1?'s':''}</span></h2>
+    ${top.length?top.map(row).join(''):'<p class="small muted">No common gaps yet.</p>'}
+    ${other.length?`<details class="small" style="margin-top:6px"><summary>Other gaps (${other.length})</summary>${other.slice(0,15).map(row).join('')}</details>`:''}
+    <p class="small muted" style="margin:8px 0 0">${g.total<10?`Only ${g.total} job${g.total>1?'s':''} so far. The more jobs you analyze, the more reliable this gets.`:'Tap Plan it to get a learning plan and add it to Skills.'}</p></div>`;
+}
+/* ---- Stats: tiến độ ứng tuyển ---- */
+function jobPipelineHtml(r){
+  const jobs=Object.values(C().jobs||{}); if(!jobs.length) return '';
+  const order=['saved','applied','interview','offer','rejected'], cnt={}; order.forEach(k=>cnt[k]=jobs.filter(j=>(j.status||'saved')===k).length);
+  const reached=k=>jobs.filter(j=>{ const st=j.status||'saved'; const lvl={saved:0,applied:1,interview:2,offer:3,rejected:1}; const h=j.hist||{}; return lvl[st]>=({applied:1,interview:2,offer:3})[k] || h[k] || (k==='interview' && h.offer); }).length;
+  const applied=reached('applied'), interview=reached('interview'), offer=reached('offer'), max=Math.max(1,...order.map(k=>cnt[k]));
+  const inR=d=>d && d>=r.from && d<=r.to, appIn=jobs.filter(j=>inR(j.applied)).length, addIn=jobs.filter(j=>inR(j.added)).length;
+  const bars=order.map(k=>`<div class="jprow"><span class="jpl"><i style="background:${STATUS_C[k]}"></i>${STATUS[k]}</span><span class="jpb"><b style="width:${cnt[k]/max*100}%;background:${STATUS_C[k]}"></b></span><span class="jpc">${cnt[k]}</span></div>`).join('');
+  const rate=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+  return `<h3 class="sh3">Job applications</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="kv">${addIn}</div><div class="kl">Jobs saved</div><div class="ks">${RV.mode==='year'?'this year':'this '+RV.mode}</div></div>
+      <div class="kpi"><div class="kv">${appIn}</div><div class="kl">Applied</div><div class="ks">${RV.mode==='year'?'this year':'this '+RV.mode}</div></div>
+      <div class="kpi"><div class="kv">${rate(interview,applied)}</div><div class="kl">Interview rate</div><div class="ks">${interview} of ${applied} applied, all time</div></div>
+      <div class="kpi"><div class="kv">${offer}</div><div class="kl">Offers</div><div class="ks">all time</div></div>
+    </div>
+    <div class="small muted" style="margin-bottom:4px">Where each job is now (all time)</div>
+    <div class="jpipe">${bars}</div>`;
+}
 function renderJobs(body){
   const jobs=Object.entries(C().jobs).sort((a,b)=>(b[1].added||'').localeCompare(a[1].added||''));
   body.innerHTML = `<div class="card"><h2>Add a job</h2>
       <div class="row"><input type="url" id="jUrl" placeholder="Paste the job link (NUS TalentConnect, LinkedIn, JobStreet, company site)" style="flex:1;min-width:220px" value="${esc(jobPrefill)}"><button class="btn" id="jGo">Analyze</button></div>
-      <details id="jPasteBox" style="margin-top:8px"><summary class="small">Or paste the job description</summary><textarea id="jPaste" rows="6" placeholder="LinkedIn often hides the page from apps. Copy the job description and paste it here."></textarea></details>
+      <label class="small jdlab" for="jPaste">Job description <span class="muted">(paste it here: LinkedIn often hides the page from apps)</span></label>
+      <textarea id="jPaste" rows="5" placeholder="Copy the whole job description from the job page and paste it here."></textarea>
       <div class="small muted" style="margin-top:8px">One-click from any job page: drag this to your bookmarks bar → <a class="bmk" href="${BOOKMARKLET}">Send to JuliUp</a>. AI uses only facts in your career vault.</div>
       <div id="jMsg" class="small" style="margin-top:6px"></div></div>
+    ${gapCard()}
     ${jobs.length?fold('jobs', jobs.map(([id,j])=>jobCard(id,j)), Math.max(0, jobs.findIndex(([id])=>id===crJob)), 'jobs'):'<div class="card"><div class="empty">No jobs yet.</div></div>'}`;
   jobPrefill='';
   const $=x=>document.getElementById(x);
   setTimeout(()=>{ enterTo($('jUrl'),()=>$('jGo').click()); enterTo($('jPaste'),()=>$('jGo').click()); },0);
+  // dán nhầm cả đoạn mô tả vào ô link: tự chuyển sang ô mô tả
+  const moveJD=()=>{ const v=$('jUrl').value, isUrl=/^\s*(https?:\/\/|www\.)\S+\s*$/i.test(v); if(v && !isUrl && (v.length>80 || /\s\S+\s/.test(v))){
+    const jp=$('jPaste'); jp.value=(jp.value.trim()?jp.value.trim()+'\n\n':'')+v.trim(); $('jUrl').value=''; jp.focus(); $('jMsg').innerHTML='<span class="muted">That looked like a job description, so it moved to the description box.</span>'; } };
+  $('jUrl').addEventListener('input', ()=>setTimeout(moveJD,0));
   $('jGo').onclick=async()=>{ const b=$('jGo'), url=$('jUrl').value.trim(), jd=$('jPaste').value.trim(); if(!url&&!jd) return;
     if(!vaultText()){ $('jMsg').textContent='Add your CV in Career vault first, so AI can compare.'; return; }
-    busy(b,true,'Reading...'); $('jMsg').textContent='';
+    busy(b,true,['Reading the job…','Comparing with your vault…','Scoring the fit…','Almost done…']); $('jMsg').textContent='';
     try{ let d;
       try{ d=await ai('job_analyze',{url, jd, vault:vaultText()}); }
       catch(err){ if(!/JSON/i.test(err.message)) throw err;
         // AI trả lời bị cắt/hỏng: thử lại 1 lần, gửi mô tả gọn hơn (bỏ phần quy trình/phúc lợi ở cuối)
         $('jMsg').textContent='AI reply was cut off, trying again with a shorter description…';
         d=await ai('job_analyze',{url: jd?'':url, jd: jd.replace(/\n{3,}/g,'\n\n').slice(0,6000), vault:vaultText()}); }
-      if(d.needPaste){ $('jPasteBox').open=true; $('jMsg').innerHTML='<span style="color:var(--zh)">Could not read that page. Paste the job description below and press Analyze again.</span>'; }
+      if(d.needPaste){ $('jPaste').focus(); $('jMsg').innerHTML='<span style="color:var(--zh)">Could not read that page. Paste the job description below and press Analyze again.</span>'; }
       else { const id='j'+uid(); C().jobs[id]={url, title:d.title, company:d.company, location:d.location, deadline:d.deadline||'', summary:d.summary, fit:d.fit, matches:d.matches, gaps:d.gaps, jd:d.jd||jd, status:'saved', added:TODAY}; save(); crJob=id; renderCareer(); }
     }catch(e){ $('jMsg').textContent=e.message; }
     busy(b,false); };
   body.querySelectorAll('[data-jopen]').forEach(b=>b.onclick=()=>{ crJob = crJob===b.dataset.jopen ? null : b.dataset.jopen; renderCareer(); });
-  body.querySelectorAll('[data-jst]').forEach(s=>s.onchange=()=>{ const j=C().jobs[s.dataset.jst]; setJob(s.dataset.jst,{status:s.value, ...(s.value!=='saved'&&!j.applied?{applied:TODAY}:{})}); renderHeader(); });
+  body.querySelectorAll('[data-jst]').forEach(s=>s.onchange=()=>{ const j=C().jobs[s.dataset.jst]; setJob(s.dataset.jst,{status:s.value, ...(s.value!=='saved'&&!j.applied?{applied:TODAY}:{}), hist:{...(j.hist||{}), [s.value]:TODAY}}); renderHeader(); renderCareer(); });
   body.querySelectorAll('[data-jdel]').forEach(b=>b.onclick=async()=>{ if(await askConfirm('Delete this job?')){ delete C().jobs[b.dataset.jdel]; save(); renderCareer(); } });
   body.querySelectorAll('[data-jan]').forEach(b=>b.onclick=()=>{ const j=C().jobs[b.dataset.jan]; jobPrefill=j.url||''; delete C().jobs[b.dataset.jan]; save(); renderCareer(); });
   body.querySelectorAll('[data-jcov]').forEach(t=>t.onblur=()=>setJob(t.dataset.jcov,{cover:t.value}));
   body.querySelectorAll('[data-jcopy]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(C().jobs[b.dataset.jcopy].cover||'').then(()=>toast('Cover letter copied')));
   body.querySelectorAll('[data-jcv]').forEach(b=>b.onclick=()=>openCV(C().jobs[b.dataset.jcv]));
+  body.querySelectorAll('[data-gplan]').forEach(b=>b.onclick=()=>{ aiToggle(true); const t=document.getElementById('dumpText'); t.value=`Lên lộ trình học "${b.dataset.gplan}" cho mình để đáp ứng yêu cầu tuyển dụng`; t.focus(); t.dispatchEvent(new Event('input')); });
+  body.querySelectorAll('[data-jre]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.jre, j=C().jobs[id];
+    if(!vaultText()){ toast('Add your CV in Career vault first'); return; }
+    busy(b,true,['Re-reading the job…','Comparing with your vault…','Scoring…']);
+    try{ const d=await ai('job_analyze',{url:'', jd:j.jd, vault:vaultText()}); if(d.needPaste) throw new Error('The saved description is too short to score again.');
+      const was=j.fit; setJob(id,{fit:d.fit, matches:d.matches, gaps:d.gaps, summary:d.summary||j.summary, checked:TODAY, fitWas:was}); renderCareer();
+      toast(was!=null && d.fit!=null ? `Fit ${was}% → ${d.fit}%` : 'Fit updated'); }
+    catch(e){ toast(e.message); } busy(b,false); });
   body.querySelectorAll('[data-jtail]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.jtail, j=C().jobs[id];
-    busy(b,true,'Tailoring...'); try{ const d=await ai('job_tailor',{title:j.title, company:j.company, jd:j.jd, vault:vaultText()}); setJob(id,{cv:d.cv, cover:d.cover, notes:d.notes}); renderCareer(); toast('CV and cover letter ready'); }catch(e){ toast(e.message); } busy(b,false); });
+    busy(b,true,['Picking your best facts…','Writing the CV…','Writing the cover letter…','Almost done…']); try{ const d=await ai('job_tailor',{title:j.title, company:j.company, jd:j.jd, vault:vaultText()}); setJob(id,{cv:d.cv, cover:d.cover, notes:d.notes}); renderCareer(); toast('CV and cover letter ready'); }catch(e){ toast(e.message); } busy(b,false); });
 }
 function jobCard(id, j){
   const open = crJob===id;
-  return `<div class="card jcard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">
+  return `<div class="card jcard st-${j.status||'saved'}" style="--st:${STATUS_C[j.status||'saved']}"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">
     <button class="jhead" data-jopen="${id}"><b>${esc(j.title||'Untitled role')}</b><span class="small muted"> · ${esc(j.company||'')}${j.deadline?' · apply by '+dmy(j.deadline):''}</span></button>
-    <div class="row">${j.fit!=null?`<span class="fit" style="--f:${j.fit}">${j.fit}% fit</span>`:''}<select data-jst="${id}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${j.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div class="row">${j.fit!=null?`<span class="fit" style="--f:${j.fit}">${j.fit}% fit</span>`:''}<select class="jst" data-jst="${id}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${j.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
     ${open?`<div class="jbody">
       ${j.summary?`<p class="small">${esc(j.summary)}</p>`:`<p class="small muted">Saved from the dump box. ${j.note?esc(j.note):''} <button class="btn ghost sm" data-jan="${id}">Analyze this job</button></p>`}
+      ${j.checked?`<p class="small muted">Fit re-checked ${dmy(j.checked)}${j.fitWas!=null&&j.fit!=null?` (was ${j.fitWas}%)`:''}</p>`:''}
       ${(j.matches||[]).length?`<div class="small"><b>Matches</b><ul>${j.matches.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
       ${(j.gaps||[]).length?`<div class="small"><b>Gaps</b><ul>${j.gaps.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
       <div class="row" style="margin:8px 0">${j.url?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(j.url)}">Job page</a>`:''}
+        ${j.jd?`<button class="btn ghost sm" data-jre="${id}" title="Score again with your latest career vault">Re-check fit</button>`:''}
         ${j.jd?`<button class="btn sm" data-jtail="${id}">${j.cv?'Redo CV + cover letter':'Tailor CV + cover letter'}</button>`:''}
         ${j.cv?`<button class="btn ghost sm" data-jcv="${id}">Open CV (print to PDF)</button><button class="btn ghost sm" data-jcopy="${id}">Copy cover letter</button>`:''}
         <button class="btn ghost sm" data-jdel="${id}">Delete</button></div>
@@ -3966,18 +4206,25 @@ function renderMonthly(body){
   body.querySelectorAll('[data-mf]').forEach(t=>t.onblur=()=>{ C().monthly[m]={...(C().monthly[m]||{}), [t.dataset.mf]:t.value}; save(); });
   body.querySelectorAll('[data-msk]').forEach(b=>b.onclick=()=>{ const s=[...(C().monthly[m].skills||[])]; s.splice(+b.dataset.msk,1); C().monthly[m]={...C().monthly[m], skills:s}; save(); renderCareer(); });
   $('mGo').onclick=async()=>{ const b=$('mGo'); if(!md.notes && !md.logs && !md.done){ $('mMsg').textContent='Nothing recorded this month yet.'; return; }
-    busy(b,true,'Reading your month...'); try{ const d=await ai('monthly',{month:label, ...md}); C().monthly[m]={...(C().monthly[m]||{}), ...d}; save(); renderCareer(); }catch(e){ $('mMsg').textContent=e.message; } busy(b,false); };
+    busy(b,true,['Reading your month…','Summarizing…','Almost done…']); try{ const d=await ai('monthly',{month:label, ...md}); C().monthly[m]={...(C().monthly[m]||{}), ...d}; save(); renderCareer(); }catch(e){ $('mMsg').textContent=e.message; } busy(b,false); };
 }
 
 /* ---- phím Enter thống nhất: ô 1 dòng → Enter; ô nhiều dòng → Cmd/Ctrl+Enter ---- */
 function enterTo(el, fn){ if(!el) return; el.addEventListener('keydown',e=>{ if(e.key!=='Enter'||e.isComposing) return; const multi=el.tagName==='TEXTAREA'; if(!multi || e.metaKey || e.ctrlKey){ e.preventDefault(); fn(); } }); }
 /* ---- chat bubble ---- */
 let AIL=[]; try{ AIL=JSON.parse(localStorage.getItem(LS+'_ai'))||[]; }catch(e){}
-function aiPush(who, text){ AIL.push({who, text, t:Date.now()}); AIL=AIL.slice(-40); try{ localStorage.setItem(LS+'_ai', J(AIL)); }catch(e){} aiRender(); }
+function aiPush(who, text, extra){ AIL.push({who, text, t:Date.now(), ...(extra||{})}); AIL=AIL.slice(-40); try{ localStorage.setItem(LS+'_ai', J(AIL)); }catch(e){} aiRender(); }
+// định dạng nhẹ cho câu trả lời: **đậm**, dòng "- " thành gạch đầu dòng, "## " thành tiêu đề nhỏ
+function mdLite(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^#{1,4} /.test(l)?`<div class="amh">${l.replace(/^#+ /,'')}</div>`:/^\s*[-•] /.test(l)?`<div class="ali">${l.replace(/^\s*[-•] /,'')}</div>`:/^\s*\d+[.)] /.test(l)?`<div class="ali num">${l.trim()}</div>`:(l?`<div>${l}</div>`:'<div class="asp"></div>')).join(''); }
 function aiRender(){
   const el=document.getElementById('aiLog');
-  el.innerHTML = AIL.length ? AIL.map(m=>`<div class="aimsg ${m.who}">${esc(m.text)}</div>`).join('') : `<div class="aimsg ai">Hi Julia. Type anything you need to remember: tasks, deadlines, what you learned, project progress, a job link. I'll put each piece in the right place.</div>`;
+  el.innerHTML = AIL.length ? AIL.map((m,i)=>`<div class="aimsg ${m.who}${m.ans?' ans':''}">${m.ans?mdLite(m.text):esc(m.text)}${m.rm&&(m.rm.lessons||[]).length?`<div class="airm">
+      <div class="airmh">${esc(m.rm.track||'New track')} · ${m.rm.lessons.length} lessons over ${Math.max(...m.rm.lessons.map(x=>+x.week||1))} weeks</div>
+      ${m.added&&TRACKS[m.added]?`<button class="btn ghost sm" type="button" data-rmopen="${i}">Added ✓ · open Skills</button>`:`<button class="btn sm" type="button" data-rmadd="${i}">Add to Skills as a new track</button>`}</div>`:''}</div>`).join('') : `<div class="aimsg ai">Hi Julia. Type anything you need to remember: tasks, deadlines, what you learned, project progress, a job link. I'll put each piece in the right place.</div>`;
   el.scrollTop = el.scrollHeight;
+  el.querySelectorAll('[data-rmadd]').forEach(b=>b.onclick=()=>{ const m=AIL[+b.dataset.rmadd]; if(!m||!m.rm) return; const id=newTrack(m.rm.track||'New track', m.rm.lessons); m.added=id;
+    try{ localStorage.setItem(LS+'_ai', J(AIL)); }catch(e){} aiRender(); toast(`Added "${m.rm.track}" with ${m.rm.lessons.length} lessons to Skills`); });
+  el.querySelectorAll('[data-rmopen]').forEach(b=>b.onclick=()=>{ aiToggle(false); showTab('road'); });
 }
 function aiToggle(open){ const p=document.getElementById('aiPanel'); const on = open===undefined ? p.classList.contains('hide') : open;
   p.classList.toggle('hide', !on); document.getElementById('aiFab').classList.toggle('on', on); if(on){ aiRender(); setTimeout(()=>document.getElementById('dumpText').focus(), 50); } }
