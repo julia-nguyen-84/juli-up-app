@@ -309,6 +309,15 @@ nav.tabs button.on{color:#6b0144;border-bottom-color:#6b0144}
 .misstag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#d32f5b;border-radius:6px;padding:1px 7px;margin-right:6px}
 .missbanner{background:#fdeef2;border:1px solid #f2b8c8;color:#8a1440;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .missbanner .btn{margin-left:auto}
+.missbanner .row .btn{margin-left:0}
+.zhplan{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 10px}
+.zhplan .btn{margin-left:auto}
+.zhfins{display:inline-flex;flex-wrap:wrap;gap:4px 10px}
+.zhfin{font-size:13px;color:#5a2a4a}.zhfin b{font-weight:600;color:#c2246a}
+.paceopts{display:grid;gap:8px;margin:8px 0 4px}
+.paceopt{display:grid;gap:4px;text-align:left;background:#fff;border:1px solid #ecd3e2;border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;color:#3a1030}
+.paceopt.on{border-color:#D6248F;box-shadow:inset 0 0 0 1px #D6248F;background:#fff6fb}
+.pacehd{font-weight:600}.pacefin{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:#6b4a60}
 .flow{display:grid;gap:6px;margin:0 0 12px}.fstep{display:flex;gap:10px;align-items:center;background:#faf7fb;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
 .fstep>b{width:22px;height:22px;border-radius:50%;background:var(--tech);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}.fstep>div{flex:1}
 .wtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.wtype{display:grid;grid-template-columns:auto 1fr;column-gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff}
@@ -1261,6 +1270,7 @@ body.night .dt-wsum{border-color:transparent}
   <section id="tab-zh" class="hide">
     <div class="card">
       <h2>HSK progress <span class="small muted" id="zhRule"></span></h2>
+      <div class="zhplan"><span class="small muted">Expected finish</span><span id="zhPlanFin" class="zhfins"></span><button class="btn ghost sm" id="replanZh" type="button">Replan Chinese</button></div>
       <div class="lvtabs" id="lvTabs"></div>
       <div class="bar zh" style="margin-bottom:12px"><b id="lvBar" style="width:0"></b></div>
       <div class="tblwrap"><table>
@@ -1346,6 +1356,7 @@ body.night .dt-wsum{border-color:transparent}
         <button class="btn" id="sSetPos">Set as starting lesson</button>
       </div>
       <p class="small muted">Earlier lessons will be marked as done. Today's plan updates automatically.</p>
+      <div class="zhplan"><span class="small muted" id="sZhPace"></span><span id="sZhFin" class="zhfins"></span><button class="btn ghost sm" id="sReplanZh" type="button">Replan Chinese</button></div>
     </div>
     <div class="card">
       <h2>YouTube playlist per level</h2>
@@ -1361,6 +1372,8 @@ body.night .dt-wsum{border-color:transparent}
     <div class="card">
       <h2>Weekly skills schedule</h2>
       <div class="week" id="weekEdit"></div>
+      <div class="row" style="margin-top:10px"><label class="small" for="sSkCap">Missed Skills items moved to one day, at most</label><select id="sSkCap"></select></div>
+      <p class="small muted" style="margin:4px 0 0">Extra missed items wait for the next days, earliest due date first.</p>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" id="weekSave">Save schedule</button></div>
     </div>
     <div class="card">
@@ -1383,7 +1396,7 @@ body.night .dt-wsum{border-color:transparent}
       </div>
     </div>
     <div class="card">
-      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.3</span></h2>
+      <h2>Notifications <span class="small muted" style="font-weight:400">JuliUp 4.4</span></h2>
       <p class="small" style="margin-top:0">Reminders at 8:00 (today's plan), 15:00 (what's left) and 23:15 (wrap-up). Turn on once on each device.</p>
       <div class="small syncStatus2" id="pushStatus" style="margin-bottom:8px"></div>
       <div class="row">
@@ -1430,6 +1443,9 @@ if (DEMO){
 const LS = 'julia_study_v1';
 const HSK = {2:15, 3:20, 4:20, 5:36};
 const STEPS_PER_DAY = {2:2, 3:2, 4:1, 5:1};
+// 4.4: chosen Chinese pace after "Replan Chinese" (steps a day); default is the level rule above
+const zhPace = lv => (S.zhset && +S.zhset.pace) || STEPS_PER_DAY[lv];
+const skCap = () => (S.cfg && +S.cfg.skCap) || 2;
 const YT = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 const GG = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
 
@@ -1643,14 +1659,14 @@ function migrateNotes(x){
     parts.forEach(([k])=>delete E[k]);
   }
 }
-function normalize(x){ x.courses=x.courses||{}; x.cdl=x.cdl||{}; x.sessions=x.sessions||{}; x.tracks=x.tracks||{}; x.tech=x.tech||{}; x.tech.over=x.tech.over||{}; x.tech.hide=x.tech.hide||{}; x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly','scans']) x.career[k]=x.career[k]||{}; return x; }
+function normalize(x){ x.courses=x.courses||{}; x.cdl=x.cdl||{}; x.sessions=x.sessions||{}; x.tracks=x.tracks||{}; x.tech=x.tech||{}; x.tech.over=x.tech.over||{}; x.tech.hide=x.tech.hide||{}; x.zhset=x.zhset||{}; x.cfg=x.cfg||{}; x.clock=x.clock||{}; x.deleted=x.deleted||{}; x.zh.links=x.zh.links||{}; x.zh.playlists=x.zh.playlists||{}; x.notes=x.notes||[]; x.tasks=x.tasks||[]; migrateNotes(x); x.week=x.week||{...DEFAULT_WEEK}; x.tech.due=x.tech.due||{}; x.tech.custom=x.tech.custom||{}; x.career=x.career||{}; for (const k of ['projects','jobs','vault','monthly','scans']) x.career[k]=x.career[k]||{}; return x; }
 normalize(S);
 let snap = JSON.stringify(S);
 function saveLocal(){ snap = JSON.stringify(S); try{ localStorage.setItem(LS, snap); }catch(e){ toast('Could not save data'); } }
 function save(){ stampChanges(JSON.parse(snap), S); saveLocal(); scheduleSync(); }
 
 /* ---- đánh dấu thời gian thay đổi để gộp dữ liệu giữa các máy ---- */
-const MAPS = {crs:x=>x.courses, cdl:x=>x.cdl, scn:x=>x.career&&x.career.scans, trk:x=>x.tracks, tov:x=>x.tech&&x.tech.over, thd:x=>x.tech&&x.tech.hide, ses:x=>x.sessions, prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
+const MAPS = {zst:x=>x.zhset, cfg:x=>x.cfg, crs:x=>x.courses, cdl:x=>x.cdl, scn:x=>x.career&&x.career.scans, trk:x=>x.tracks, tov:x=>x.tech&&x.tech.over, thd:x=>x.tech&&x.tech.hide, ses:x=>x.sessions, prj:x=>x.career&&x.career.projects, job:x=>x.career&&x.career.jobs, vlt:x=>x.career&&x.career.vault, mon:x=>x.career&&x.career.monthly, tdu:x=>x.tech&&x.tech.due, tcu:x=>x.tech&&x.tech.custom, zd:x=>x.zh.done, td:x=>x.tech.done, zl:x=>x.zh.links, pl:x=>x.zh.playlists, wk:x=>x.week, nbb:x=>x.nb&&x.nb.books, nbe:x=>x.nb&&x.nb.entries};
 const J = v => JSON.stringify(v);
 const noT = o => { const c={...o}; delete c.t; delete c.ts; return J(c); };
 function stampChanges(prev, cur){
@@ -1846,7 +1862,7 @@ function zhItem(x){ return {kind:'zh', key:stepKey(x), lv:x.lv, n:x.n, ph:x.ph, 
 function genZh(){
   const u = undoneSteps();
   if (!u.length) return [];
-  return u.slice(0, STEPS_PER_DAY[u[0].lv]).map(zhItem);
+  return u.slice(0, zhPace(u[0].lv)).map(zhItem);
 }
 
 /* ================== TECH LOGIC ================== */
@@ -1904,18 +1920,19 @@ function ensureToday(){
 // missed items from earlier days (last 14) that are still not done get moved onto today, flagged red
 function missedItems(){
   const day=S.days[TODAY], dis=new Set(day.dismissed||[]), zh={}, tech={};
+  const replanned=!!(S.zhset&&S.zhset.from); // after Replan Chinese, missed 中文 steps are not carried forward
   for (let i=14;i>=1;i--){
     const k=addDays(TODAY,-i), d=S.days[k]; if(!d) continue;
     d.items.forEach(it=>{
       if (it.done) return;
-      if (it.kind==='zh' && !S.zh.done[it.key] && !dis.has(it.key)) zh[it.key]=zh[it.key]||k;
+      if (it.kind==='zh' && !replanned && !S.zh.done[it.key] && !dis.has(it.key)) zh[it.key]=zh[it.key]||k;
       if (it.kind==='tech' && it.id && MOD[it.id] && !S.tech.done[it.id] && !dis.has(it.id)) tech[it.id]=tech[it.id]||k;
     });
   }
   // days the app was never opened: the Chinese quota for that day counts as missed
   let virt=0, vfrom=null;
-  for (let i=14;i>=1;i--){ const k=addDays(TODAY,-i); if (k<S.start || S.days[k]) continue; const u=undoneSteps(); if(!u.length) break; virt+=STEPS_PER_DAY[u[0].lv]; vfrom=vfrom||k; }
-  if (day.dismissed && day.dismissed.includes('virt')) virt=0;
+  for (let i=14;i>=1;i--){ const k=addDays(TODAY,-i); if (k<S.start || S.days[k]) continue; const u=undoneSteps(); if(!u.length) break; virt+=zhPace(u[0].lv); vfrom=vfrom||k; }
+  if (replanned || (day.dismissed && day.dismissed.includes('virt'))) virt=0;
   // roadmap items past their due date
   overdue().forEach(m=>{ if(!dis.has(m.id) && !m.id.startsWith('jc') && !m.id.startsWith('ja')) tech[m.id]=tech[m.id]||m.due; });
   return {zh,tech,virt,vfrom};
@@ -1923,7 +1940,7 @@ function missedItems(){
 function carryOver(){
   const day=S.days[TODAY]; if(!day) return;
   const {zh,tech,virt,vfrom}=missedItems();
-  const sig=JSON.stringify([Object.keys(zh).sort(),Object.keys(tech).sort(),virt,day.dismissed||[]]);
+  const sig=JSON.stringify([Object.keys(zh).sort(),Object.keys(tech).sort(),virt,day.dismissed||[],skCap(),S.zhset||{}]);
   if (day.carrySig===sig) return;
   day.carrySig=sig;
   // Chinese: today's quota + every missed step, in course order
@@ -1931,12 +1948,18 @@ function carryOver(){
   if (nMiss){
     const doneZh=day.items.filter(i=>i.kind==='zh'&&i.done);
     const u=undoneSteps(new Set(doneZh.map(i=>i.key)));
-    const quota=u.length?STEPS_PER_DAY[u[0].lv]:0;
+    const quota=u.length?zhPace(u[0].lv):0;
     const want=u.slice(0, nMiss+Math.max(0,quota-doneZh.length)).map((x,i)=>Object.assign(zhItem(x), zh[stepKey(x)]?{from:zh[stepKey(x)]}:(i<nMiss&&vfrom?{from:vfrom}:{})));
     day.items=[...doneZh, ...want, ...day.items.filter(i=>i.kind!=='zh')];
   } else day.items.forEach(i=>{ if(i.kind==='zh') delete i.from; });
-  // skills: add each missed item, keep today's own item
-  for (const id in tech){
+  // skills: at most skCap() missed items land today (earliest due first); the rest come on the next days
+  const dueOf = id => (MOD[id]&&MOD[id].due) || tech[id];
+  const order = Object.keys(tech).sort((a,b)=>dueOf(a)<dueOf(b)?-1:dueOf(a)>dueOf(b)?1:0);
+  const doneCarry = day.items.filter(i=>i.kind==='tech'&&i.from&&i.done).length;
+  const take = new Set(order.slice(0, Math.max(0, skCap()-doneCarry)));
+  day.techLater = order.length - take.size;
+  day.items = day.items.filter(i=>!(i.kind==='tech'&&i.from&&!i.done&&!take.has(i.id)));
+  for (const id of take){
     const ex=day.items.find(i=>i.kind==='tech'&&i.id===id);
     if (ex) ex.from=tech[id];
     else day.items.push({kind:'tech', track:MOD[id].track, id, done:false, from:tech[id]});
@@ -2062,12 +2085,63 @@ function renderHeader(){
 }
 
 function confirmSkip(){ return true; }
+/* ---- 4.4 Replan Chinese: continue from the current lesson at 1/2/3 steps a day ---- */
+function zhFinish(pace){
+  // projected finish date per HSK level, counting from today (today's done 中文 steps are already counted as done)
+  const day=S.days[TODAY], doneToday=day?day.items.filter(i=>i.kind==='zh'&&i.done).length:0;
+  const u=undoneSteps(), out={}; let cum=0;
+  for (const lv of [2,3,4,5]){
+    const n=u.filter(x=>x.lv===lv).length; if (!n) continue;
+    cum+=n; out[lv]={left:n, date:addDays(TODAY, Math.max(0, Math.ceil((cum+doneToday)/pace)-1))};
+  }
+  return out;
+}
+const fmtD = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); };
+function zhFinishHtml(pace){
+  const f=zhFinish(pace), ks=Object.keys(f);
+  if (!ks.length) return '<span class="small muted">All HSK lessons are done.</span>';
+  return ks.map(lv=>`<span class="zhfin"><b>HSK ${lv}</b> ${fmtD(f[lv].date)}</span>`).join('');
+}
+function openReplanZh(){
+  const cur=currentLesson(), curPace=S.zhset&&S.zhset.pace ? +S.zhset.pace : 0;
+  let pick=curPace||2;
+  const missed=(S.days[TODAY]||{items:[]}).items.filter(i=>i.kind==='zh'&&i.from&&!i.done).length;
+  const ov=document.createElement('div'); ov.className='askov';
+  ov.innerHTML=`<div class="askbox lesbox" role="dialog" aria-label="Replan Chinese"><b>Replan Chinese</b>
+    <div class="small muted">${missed?`Drop the ${missed} missed step${missed>1?'s':''} and c`:'C'}ontinue from ${cur?`HSK ${cur.lv} lesson ${cur.n}`:'where you are'}. One step = a new lesson or its exercise set. Missed steps will not pile up on later days any more.</div>
+    <div class="paceopts">${[1,2,3].map(p=>`<button type="button" class="paceopt${p===pick?' on':''}" data-p="${p}"><span class="pacehd">${p} step${p>1?'s':''} a day${p===curPace?' · current':''}</span><span class="pacefin">Finish: ${zhFinishHtml(p)}</span></button>`).join('')}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn ghost sm" data-c type="button">Cancel</button><button class="btn sm" data-ok type="button">Replan</button></div></div>`;
+  document.body.appendChild(ov);
+  const done=()=>{ ov.remove(); document.removeEventListener('keydown',key,true); };
+  const key=e=>{ if(e.key==='Escape'){ e.preventDefault(); done(); } };
+  document.addEventListener('keydown',key,true);
+  ov.querySelectorAll('.paceopt').forEach(b=>b.onclick=()=>{ pick=+b.dataset.p; ov.querySelectorAll('.paceopt').forEach(x=>x.classList.toggle('on', x===b)); });
+  ov.querySelector('[data-c]').onclick=done;
+  ov.onclick=e=>{ if(e.target===ov) done(); };
+  ov.querySelector('[data-ok]').onclick=()=>{ done(); applyZhReplan(pick); };
+  setTimeout(()=>ov.querySelector('.paceopt.on').focus(),30);
+}
+function applyZhReplan(pace){
+  S.zhset.pace=pace; S.zhset.from=TODAY;
+  const day=ensureToday();
+  const doneZh=day.items.filter(i=>i.kind==='zh'&&i.done);
+  const add=undoneSteps(new Set(doneZh.map(i=>i.key))).slice(0, Math.max(0, pace-doneZh.length)).map(zhItem);
+  const rest=day.items.filter(i=>i.kind!=='zh');
+  day.items=[...doneZh, ...add, ...rest];
+  day.carrySig=null;
+  save(); renderAll(); if (!document.getElementById('tab-settings').classList.contains('hide')) renderSettings();
+  const f=zhFinish(pace), last=Object.keys(f).pop();
+  toast(`Chinese: ${pace} step${pace>1?'s':''} a day`+(last?` · HSK ${last} done by ${fmtD(f[last].date)}`:''));
+}
 function renderToday(){
   const day = ensureToday();
   const box = document.getElementById('todayList');
   if (!day.items.length){ box.innerHTML='<div class="empty">Nothing planned for today.</div>'; return; }
   const nMissed = day.items.filter(i=>i.from&&!i.done).length;
-  const banner = nMissed ? `<div class="missbanner"><b>You missed ${nMissed} task${nMissed>1?'s':''}.</b> ${nMissed>1?'They were':'It was'} moved to today, marked in red. <button class="btn ghost sm" id="skipMissed">Skip missed</button></div>` : '';
+  const zhMissed = day.items.some(i=>i.kind==='zh'&&i.from&&!i.done), later = day.techLater||0;
+  const laterTxt = later ? ` <span class="small">${later} more Skills item${later>1?'s':''} will come on the next days (max ${skCap()} a day).</span>` : '';
+  const banner = nMissed ? `<div class="missbanner"><span><b>You missed ${nMissed} task${nMissed>1?'s':''}.</b> ${nMissed>1?'They were':'It was'} moved to today, marked in red.${laterTxt}</span><span class="row" style="margin-left:auto;gap:6px">${zhMissed?'<button class="btn sm" id="replanZhT" type="button">Replan Chinese</button>':''}<button class="btn ghost sm" id="skipMissed">Skip missed</button></span></div>`
+    : later ? `<div class="missbanner"><span>${laterTxt.trim()}</span></div>` : '';
   box.innerHTML = banner + day.items.map((it,i)=>{
     let tag,title,desc,url;
     if (it.kind==='daily'){
@@ -2097,6 +2171,7 @@ function renderToday(){
   { // tóm tắt cho thông báo đẩy (server đọc data.agenda)
     const ag = {d:TODAY, items:day.items.map(it=>({t: it.kind==='daily' ? ((DAILY.find(d=>d.id===it.id)||{}).t||it.id) : it.kind==='zh' ? zhLabel(it) : ((it.id && modById(it.id))||{t:'Pick your own lesson'}).t, done:!!it.done}))};
     if (J(S.agenda)!==J(ag)){ S.agenda=ag; saveLocal(); scheduleSync(); } }
+  const rz=document.getElementById('replanZhT'); if (rz) rz.onclick=openReplanZh;
   const sk=document.getElementById('skipMissed');
   if (sk) sk.onclick=()=>{ if(!confirmSkip()) return; day.dismissed=[...new Set([...(day.dismissed||[]), 'virt', ...day.items.filter(i=>i.from&&!i.done).map(i=>i.key||i.id)])]; day.items=day.items.filter(i=>!(i.from&&!i.done)&&!(i.kind==='zh'&&!i.done)); if(!day.items.some(i=>i.kind==='zh'&&i.done)) day.items.unshift(...genZh()); day.carrySig=null; save(); renderAll(); toast('Missed tasks skipped for today'); };
   box.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
@@ -2157,7 +2232,9 @@ let zhAll = false;  // false: chỉ hiện bài đang học + bài trước + b�
 function renderZh(){
   const cur = currentLesson();
   if (viewLv===null) viewLv = cur ? cur.lv : 5;
-  document.getElementById('zhRule').textContent = viewLv<=3 ? 'HSK 2–3: one new lesson + one exercise set a day' : 'HSK 4–5: new lesson one day, exercises the next';
+  const pc=S.zhset&&+S.zhset.pace;
+  document.getElementById('zhRule').textContent = pc ? `Your pace: ${pc} step${pc>1?'s':''} a day` : viewLv<=3 ? 'HSK 2–3: one new lesson + one exercise set a day' : 'HSK 4–5: new lesson one day, exercises the next';
+  document.getElementById('zhPlanFin').innerHTML = zhFinishHtml(pc || zhPace((currentLesson()||{lv:5}).lv));
   document.getElementById('lvTabs').innerHTML = [2,3,4,5].map(l=>`<button data-lv="${l}" class="${l===viewLv?'on':''}">HSK ${l}</button>`).join('');
   document.querySelectorAll('#lvTabs button').forEach(b=>b.onclick=()=>{viewLv=+b.dataset.lv; renderZh();});
   document.getElementById('lvYt').href = S.zh.playlists[viewLv] || YT(`Tiếng Trung Lý Dinh Trân HSK${viewLv}`);
@@ -2576,6 +2653,10 @@ function renderSettings(){
   const cur = currentLesson() || {lv:5,n:36};
   document.getElementById('sLv').innerHTML = [2,3,4,5].map(l=>`<option ${l===cur.lv?'selected':''}>${l}</option>`).join('');
   document.getElementById('sLesson').value = cur.n;
+  const pc=S.zhset&&+S.zhset.pace;
+  document.getElementById('sZhPace').textContent = pc ? `Pace: ${pc} step${pc>1?'s':''} a day · finish` : 'Default pace · finish';
+  document.getElementById('sZhFin').innerHTML = zhFinishHtml(pc || zhPace(cur.lv));
+  document.getElementById('sSkCap').innerHTML = [1,2,3,4,5].map(n=>`<option value="${n}" ${n===skCap()?'selected':''}>${n} a day</option>`).join('');
   document.getElementById('plList').innerHTML = [2,3,4,5].map(l=>`<div class="row" style="margin-bottom:6px"><span style="width:60px">HSK ${l}</span><input type="url" data-pl="${l}" value="${esc(S.zh.playlists[l]||'')}" placeholder="https://www.youtube.com/playlist?list=..." style="flex:1"></div>`).join('');
   document.getElementById('weekEdit').innerHTML = [1,2,3,4,5,6,0].map(d=>`<div><label>${WD[d]}</label><select data-wd="${d}">
     ${Object.entries(WEEK_MODES).map(([k,v])=>`<option value="${k}" ${S.week[d]===k?'selected':''}>${v}</option>`).join('')}</select></div>`).join('');
@@ -3816,6 +3897,9 @@ document.getElementById('sSetPos').onclick=()=>{
   if (!day.items.some(i=>i.kind==='zh')) day.items.unshift(...genZh());
   viewLv=lv; save(); renderAll(); renderSettings(); toast(`Starting from HSK ${lv} lesson ${n}`);
 };
+document.getElementById('replanZh').onclick=openReplanZh;
+document.getElementById('sReplanZh').onclick=openReplanZh;
+document.getElementById('sSkCap').onchange=e=>{ S.cfg.skCap=+e.target.value; const d=ensureToday(); d.carrySig=null; carryOver(); renderAll(); toast(`At most ${S.cfg.skCap} missed Skills item${S.cfg.skCap>1?'s':''} a day`); };
 document.getElementById('plSave').onclick=()=>{
   document.querySelectorAll('[data-pl]').forEach(i=>{ const v=i.value.trim(); if(v) S.zh.playlists[i.dataset.pl]=v; else delete S.zh.playlists[i.dataset.pl]; });
   save(); renderAll(); toast('Links saved');
@@ -3900,7 +3984,7 @@ migrate(); renderAll();
 if (DEMO){
   const OK_IN = '#sbEmail,#sbPass,#nbSearch,#hideDone,#tShowDone,#mSel,#wbPy';
   const LOCK_IN = 'input,textarea,select,[contenteditable]';
-  const LOCK_BTN = ['#dmScan','#crsAdd','[data-cdladd]','[data-cdledit]','[data-crsedit]','[data-crsnb]','[data-ledit]','[data-tledit]','#trMgr button','#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
+  const LOCK_BTN = ['#dmScan','#crsAdd','[data-cdladd]','[data-cdledit]','[data-crsedit]','[data-crsnb]','[data-ledit]','[data-tledit]','#trMgr button','#lkIn','#lkPause','#lkResume','#lkOut','#lkDiscard','[data-lksub]','#extraZh','#skipMissed','#replanZh','#replanZhT','#sReplanZh','#sSkCap','#weekSave','#vExAdd','#tAdd','#sSetPos','#qnSave','#plSave','#pLogAdd','#npAdd','#mGo','#jGo','#dumpGo','#dAdd',
     '#ovSave','#ovOpen','#syncBtn','#replan','#reset','#exp','#wReset','#pTpl','#pReset','#pRen','#pQ','#pNudge','#pLi','#pDescAI','#pDel','#nbRename','#nbNew','#nbDel',
     '#pushOn','#pushTest','#pushOff','#aiFab','#aiPanel','label:has(#imp)','[data-add]','[data-delc]','[data-tdel]','[data-vdel]','[data-ldel]','[data-msk]','[data-jdel]',
     '[data-jan]','[data-jtail]','[data-edit]','[data-nbl]'].join(',');
